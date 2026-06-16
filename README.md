@@ -79,7 +79,7 @@ This information is used throughout the semester for communication, grading, and
 |:------:|:---------:|:----------:|:---------------:|:----------------:|:------:|:---------------:|
 | #1 | | | | | Team Lead | No |
 | #2 | (contact details removed) |
-| #3 | | | | | | No |
+| #3 | (contact details removed) |
 | #4 | | | | | | No |
 | #5 | | | | | | No |
 | #6 | | | | | | No |
