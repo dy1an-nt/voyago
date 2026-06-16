@@ -82,8 +82,6 @@ This information is used throughout the semester for communication, grading, and
 | #3 | (contact details removed) |
 | #4 |Yuya Hamase |[removed] |YuyaHamase |Yuya Hamase | Technical Writer, Frontend| Yes |
 | #5 | | | | | | No |
-| #6 | | | | | | No |
-| #7 | | | | | | No |
 
 ## 
 
