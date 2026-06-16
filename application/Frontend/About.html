@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>About Us</title>
+    <link rel="stylesheet" href="About.css">
+</head>
+
+<body>
+    <div class="slider">
+        <div class="items-group">
+            <section class="item active" data-image="https://vastphotos.com/files/uploads/photos/11923/coral-reef-fine-art-photo-l.jpg?v=20240909075407">
+            ">
+                <div class="blur"></div>
+                <div class="bg"></div>
+                <article class="block">
+                    <span class="circleLight"></span>
+                    <div class="text">
+                        <p class="eyebrow">About Us</p>
+                        <h2>What is VoyaGo?</h2>
+                        <p>Your new Trip Mate planning an itinerary based on your desire.</p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="item" data-image="https://vastphotos.com/files/uploads/photos/11730/trevi-fountain-rome-italy-l.jpg?v=20240219105044">
+                <div class="blur"></div>
+                <div class="bg"></div>
+                <article class="block">
+                    <span class="circleLight"></span>
+                    <div class="text">
+                        <p class="eyebrow">About Us</p>
+                        <h2>VoyaGo team</h2>
+                        <p>Dylan, Yuya, Gokul</p>
+                        <p>  Rosa, Patricia </p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="item" data-image="https://vastphotos.com/files/uploads/photos/10144/central-park-panorama-l.jpg?v=20220712043521">
+                <div class="blur"></div>
+                <div class="bg"></div>
+                <article class="block">
+                    <span class="circleLight"></span>
+                    <div class="text">
+                        <p class="eyebrow">About Us</p>
+                        <h2>Target</h2>
+                        <p>Anyone who wants to build a solid schedule with a minimum effort.</p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="item" data-image="https://vastphotos.com/files/uploads/photos/10556/lake-landscape-photo-l.jpg?v=20230830054557">
+                <div class="blur"></div>
+                <div class="bg"></div>
+                <article class="block">
+                    <span class="circleLight"></span>
+                    <div class="text">
+                        <p class="eyebrow">About Us</p>
+                        <h2>Why VoyaGo?</h2>
+                        <p>As unique features, it provides vaccination requirement, advisory level, and customizable itinerary</p>
+                    </div>
+                </article>
+            </section>
+
+        </div>
+
+        <nav class="navigations" aria-label="Team member cards">
+            <ul class="dots"></ul>
+        </nav>
+    </div>
+
+    <script>
+        const items = Array.from(document.querySelectorAll(".item"));
+        const dots = document.querySelector(".dots");
+        const mouse = { x: 0, y: 0, cx: 0, cy: 0 };
+
+        items.forEach((item, index) => {
+            const image = item.dataset.image;
+            const block = item.querySelector(".block");
+            const bg = item.querySelector(".bg");
+            const blur = item.querySelector(".blur");
+            const dot = document.createElement("li");
+            const button = document.createElement("button");
+
+            block.style.backgroundImage = `url("${image}")`;
+            bg.style.backgroundImage = `url("${image}")`;
+            blur.style.backgroundImage = `url("${image}")`;
+
+            button.type = "button";
+            button.setAttribute("aria-label", `Show ${item.querySelector("h2").textContent}`);
+            if (item.classList.contains("active")) {
+                button.classList.add("active");
+            }
+
+            button.addEventListener("click", () => showSlide(index));
+            dot.appendChild(button);
+            dots.appendChild(dot);
+        });
+
+        function showSlide(index) {
+            items.forEach((item, itemIndex) => {
+                item.classList.toggle("active", itemIndex === index);
+            });
+
+            document.querySelectorAll(".dots button").forEach((button, buttonIndex) => {
+                button.classList.toggle("active", buttonIndex === index);
+            });
+        }
+
+        document.querySelectorAll(".block").forEach((block) => {
+            block.addEventListener("mousemove", (event) => {
+                const rect = block.getBoundingClientRect();
+                mouse.x = event.clientX - rect.left - rect.width / 2;
+                mouse.y = event.clientY - rect.top - rect.height / 2;
+            });
+
+            block.addEventListener("mouseleave", () => {
+                mouse.x = 0;
+                mouse.y = 0;
+            });
+        });
+
+        setInterval(() => {
+            const activeBlock = document.querySelector(".item.active .block");
+            const activeLight = document.querySelector(".item.active .circleLight");
+
+            if (!activeBlock || !activeLight) {
+                return;
+            }
+
+            mouse.cy += (mouse.y - mouse.cy) / 12;
+            mouse.cx += (mouse.x - mouse.cx) / 12;
+
+            activeLight.style.background = `radial-gradient(circle at ${mouse.x + activeBlock.offsetWidth / 2}px ${mouse.y + activeBlock.offsetHeight / 2}px, #fff, transparent 42%)`;
+            activeBlock.style.transform = `scale(1.03) translate(${mouse.cx * 0.05}px, ${mouse.cy * 0.05}px) rotateX(${-mouse.cy * 0.04}deg) rotateY(${mouse.cx * 0.04}deg)`;
+        }, 20);
+    </script>
+</body>
+
+</html>
