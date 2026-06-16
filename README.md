@@ -119,7 +119,7 @@ If the URL does not work at the time of testing, the team will receive **no cred
 
 | Team Alias | Project Name | Project URL | Decision Making Policy |
 |:----------:|:------------:|:-----------:|:----------------------:|
-| Sciber Dragons | VoyaGo | TODO | Consensus or Majority |
+| Sciber Dragons | VoyaGo | TODO | Majority |
 
 ---
 
