@@ -78,7 +78,7 @@ This information is used throughout the semester for communication, grading, and
 | Student | Full Name | SFSU Email | GitHub Username | Discord Username | Role(s) | Contract Signed |
 |:------:|:---------:|:----------:|:---------------:|:----------------:|:------:|:---------------:|
 | #1 | | | | | Team Lead | No |
-| #2 | | | | | | No |
+| #2 | (contact details removed) |
 | #3 | | | | | | No |
 | #4 | | | | | | No |
 | #5 | | | | | | No |
@@ -119,7 +119,7 @@ If the URL does not work at the time of testing, the team will receive **no cred
 
 | Team Alias | Project Name | Project URL | Decision Making Policy |
 |:----------:|:------------:|:-----------:|:----------------------:|
-| | | | Consensus or Majority |
+| Sciber Dragons | VoyaGo | TODO | Consensus or Majority |
 
 ---
 
@@ -219,9 +219,7 @@ The work you produce should be something you can confidently discuss in intervie
 
 ## Copyright
 
-© 2026 **Team Alias**. All rights reserved.
-
-Each team must replace **Team Alias** with their approved team alias. Repositories that do not update this section will be considered incomplete.
+© 2026 Sciber Dragons. All rights reserved.
 
 No part of this repository may be reproduced, distributed, or transmitted without prior written permission from the instructor or the owning team.
 
