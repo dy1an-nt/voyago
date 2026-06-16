@@ -77,7 +77,7 @@ This information is used throughout the semester for communication, grading, and
 
 | Student | Full Name | SFSU Email | GitHub Username | Discord Username | Role(s) | Contract Signed |
 |:------:|:---------:|:----------:|:---------------:|:----------------:|:------:|:---------------:|
-| #1 | | | | | Team Lead | No |
+| #1 | (contact details removed) |
 | #2 | (contact details removed) |
 | #3 | (contact details removed) |
 | #4 |Yuya Hamase |[removed] |YuyaHamase |Yuya Hamase | Technical Writer, Frontend| Yes |
