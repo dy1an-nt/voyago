@@ -1,0 +1,98 @@
+
+    .caption-right {
+      display: flex;       
+      align-items: center; 
+      gap: 15px;           
+      margin: 20px 0;      
+    }
+
+    .caption-right-img1 {
+      position: absolute;
+      top: 95%;
+      left: 30%;
+      width: 15%;     
+      height: 20%;       
+    }
+
+    .caption-right-img2 {
+      position: absolute;
+      top: 120%;
+      left: 30%;
+      width: 15%;     
+      height: 20%;       
+    }
+
+    .caption-right-img3 {
+      position: absolute;
+      top: 145%;
+      left: 30%;
+      width: 15%;     
+      height: 20%;       
+    }
+
+    .caption-right-img4 {
+      position: absolute;
+      top: 170%;
+      left: 30%;
+      width: 15%;     
+      height: 20%;       
+    }
+
+    .caption-right-img5 {
+      position: absolute;
+      top: 195%;
+      left: 30%;
+      width: 15%;     
+      height: 20%;       
+    }
+
+    .caption-right-figcaption1 {
+      position: absolute;
+      top: 95%;
+      left: 50%;
+      width: 25%;       
+      height: 20%;
+      font-size: 25px;
+    }
+
+    .caption-right-figcaption2 {
+      position: absolute;
+      top: 120%;
+      left: 50%;
+      width: 25%;       
+      height: 20%;
+      font-size: 25px;
+    }
+
+    .caption-right-figcaption3 {
+      position: absolute;
+      top: 145%;
+      left: 50%;
+      width: 25%;       
+      height: 20%;
+      font-size: 25px;
+    }
+
+    .caption-right-figcaption4 {
+      position: absolute;
+      top: 170%;
+      left: 50%;
+      width: 25%;       
+      height: 20%;
+      font-size: 25px;
+    }
+
+    .caption-right-figcaption5 {
+      position: absolute;
+      top: 195%;
+      left: 50%;
+      width: 25%;       
+      height: 20%;
+      font-size: 25px;
+    }
+
+    .highlight::first-line{
+        color:red;
+        font-weight: bold;
+    }
+  
