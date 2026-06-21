@@ -1,4 +1,5 @@
-## Git Guidelines
+# Git Guidelines
+**Author:**  [milo-pa](https://github.com/milo-pa)
 
 ### Commits
 
@@ -37,9 +38,10 @@
 
 ### Branches
 
+#### NOTE: until we implement the incremental process, all commits will be made to `master`.
+### *** DO NOT delete or merge the `feedback` branch! ***
+
 - **Make sure you are on the correct branch**
-  - We are following the git workflow, which has several branches and it’s easy to forget which one we are on. 
-    If you make a mistake you can switch branches, resetting and stashing changes if needed.
   - `git branch` to see all local
   - `git branch -all` to see all local and remote
   - `git branch --show-current` to show current
