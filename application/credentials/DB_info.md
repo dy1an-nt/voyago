@@ -2,19 +2,29 @@
 
 ### Milestone 1 Version 1 ###
 
-As it was not a requirement to set up tables, our server connects to an empty instance of a MySQL database. Furthermore, only the root user exists.
-
-*These instructions will be subject to change.* 
+*These instructions are subject to change.* 
 
 **Instructions:**
 
 - To connect to the database: 
 
-     - `sudo mysql -u root mysql`
+     - `sudo mysql -u root`
 
 - To check MySQL server status:
 
     - `sudo service mysql status`
 
 - To restart MySQL server: 
-     - ` sudo service mysql restart`
+     - `sudo service mysql restart`  
+    
+
+### Navigating VoyaGoDB ###
+
+- To view all databases in server:
+     - `SHOW DATABASES;`
+
+- To access VoyaGoDB:
+     - `USE VoyaGoDB;`
+
+- To view all tables:
+     - `SHOW TABLES;`
