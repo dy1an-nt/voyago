@@ -11,82 +11,82 @@
       top: 95%;
       left: 30%;
       width: 15%;     
-      height: 20%;       
+      height: 30%;       
     }
 
     .caption-right-img2 {
       position: absolute;
-      top: 120%;
+      top: 130%;
       left: 30%;
       width: 15%;     
-      height: 20%;       
+      height: 30%;       
     }
 
     .caption-right-img3 {
       position: absolute;
-      top: 145%;
+      top: 165%;
       left: 30%;
       width: 15%;     
-      height: 20%;       
+      height: 30%;       
     }
 
     .caption-right-img4 {
       position: absolute;
-      top: 170%;
+      top: 200%;
       left: 30%;
       width: 15%;     
-      height: 20%;       
+      height: 30%;       
     }
 
     .caption-right-img5 {
       position: absolute;
-      top: 195%;
+      top: 235%;
       left: 30%;
       width: 15%;     
-      height: 20%;       
+      height: 30%;       
     }
 
     .caption-right-figcaption1 {
       position: absolute;
       top: 95%;
       left: 50%;
-      width: 25%;       
+      width: 40%;       
       height: 20%;
       font-size: 25px;
     }
 
     .caption-right-figcaption2 {
       position: absolute;
-      top: 120%;
+      top: 130%;
       left: 50%;
-      width: 25%;       
+      width: 40%;       
       height: 20%;
       font-size: 25px;
     }
 
     .caption-right-figcaption3 {
       position: absolute;
-      top: 145%;
+      top: 165%;
       left: 50%;
-      width: 25%;       
+      width: 40%;       
       height: 20%;
       font-size: 25px;
     }
 
     .caption-right-figcaption4 {
       position: absolute;
-      top: 170%;
+      top: 200%;
       left: 50%;
-      width: 25%;       
+      width: 40%;       
       height: 20%;
       font-size: 25px;
     }
 
     .caption-right-figcaption5 {
       position: absolute;
-      top: 195%;
+      top: 235%;
       left: 50%;
-      width: 25%;       
+      width: 40%;       
       height: 20%;
       font-size: 25px;
     }
