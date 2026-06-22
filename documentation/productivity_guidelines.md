@@ -1,4 +1,4 @@
-# Workflow Guidelines
+# Productivity Guidelines
 
 - **Run code and pass test cases before pushing**
     - Prevents the entire repo from crashing for the rest when pulled

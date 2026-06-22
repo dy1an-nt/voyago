@@ -11,7 +11,7 @@
 - This page outlines the expectations for each team member of how to use Git responsibly :-) 
 - It contains Git commands that are crucial for our workflow and addresses how to resolve conflicts (which are guaranteed to happen at some point)
 
-### 2. [Workflow Guidelines](https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05/blob/master/documentation/workflow_guidelines.md) (WIP)
+### 2. [Productivity Guidelines](https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05/blob/master/documentation/productivity_guidelines.md) (WIP)
 - This page will contain step-by-step instructions for how to engage with tasks
 - Also includes steps for testing before deploying.
 - Frontend and Backend will have their respective checklist to follow before commiting to remote. 
