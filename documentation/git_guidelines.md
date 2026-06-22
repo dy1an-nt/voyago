@@ -1,6 +1,9 @@
 # Git Guidelines
 **Main Author:**  [milo-pa](https://github.com/milo-pa)
 
+*This page has been edited to meet the current project's expectations.* 
+
+
 ### Commits
 
 - **Keep short commit titles, details in description**
@@ -10,9 +13,6 @@
 
 - **Small, frequent commits grouped by concept.**
   - Makes it clear which files were changed for each feature. Saves work progress, and makes debugging easier.
-
-- **No pushing commits directly to `main` branch**
-  - Already enforced by branch rules. Changes will be pull requested and require review. All versions in main should be fully functional
 
 ### Pushes
 
