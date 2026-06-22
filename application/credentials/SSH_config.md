@@ -28,7 +28,7 @@ OR
 Scroll to the bottom of this config file and paste the following line:
 ```bash
 # server ssh alias 
-alias connect="ssh -i ~/.ssh/sciberdragonkey.pem ubuntu@3.141.244.65"
+alias connect="ssh -i /PATH/TO/sciberdragonkey.pem ubuntu@3.141.244.65"
 ```
 
 This allows you to SSH into our server with keyword `connect`, feel free to change it to whatever.
