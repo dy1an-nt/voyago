@@ -1,5 +1,5 @@
 # Git Guidelines
-**Author:**  [milo-pa](https://github.com/milo-pa)
+**Main Author:**  [milo-pa](https://github.com/milo-pa)
 
 ### Commits
 
