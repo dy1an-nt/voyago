@@ -5,7 +5,7 @@
 - Key: sciberdragonkey.pem (here in the credentials)
 
 ## Set Key Permissions (required before first use)
-chmod 400 /path/to/sciberdragonkey.pem
+`chmod 400 /PATH/TO/sciberdragonkey.pem`
 
 ## Connect
-ssh -i /path/to/sciberdragonkey.pem ubuntu@3.141.244.65
+`ssh -i /PATH/TO/sciberdragonkey.pem ubuntu@3.141.244.65`
