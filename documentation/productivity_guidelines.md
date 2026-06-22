@@ -1,6 +1,6 @@
 # Productivity Guidelines
 
-### *** All team members are expected to check Trello at least once a day for their respective tasks! ***
+### *** All team members are expected to check Trello and Discord at least once a day for their respective tasks! ***
 - This will become extremely important as we move onto M2 and M3 with feature implementation
 
 ## Trello Overview:
