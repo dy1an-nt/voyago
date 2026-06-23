@@ -4,12 +4,35 @@
 - User: ubuntu
 - Key: sciberdragonkey.pem (here in the credentials)
 
-### Set Key Permissions (required before first use)
+## Handling the PEM File
+
+The `sciberdragonkey.pem` private key is included in this folder. Before you
+can use it to connect, you must restrict its file permissions. SSH refuses to
+use a key that other users on your computer could read, so this step is
+crucial, connecting will fail without it.
+
+### Step 1 — Locate the key
+The key is at `application/credentials/sciberdragonkey.pem` in the repository.
+Use the full path to it and use that path instead.
+
+### Step 2 — Set the permissions 
+
+**macOS / Linux:**
 ```bash
 chmod 400 /<PATH>/<TO>/sciberdragonkey.pem
 ```
+This makes the key readable only by you.
 
-### Connect
+**Windows (WSL):**
+Use WSL (Windows Subsystem for Linux) and run the same command from inside it:
+```bash
+chmod 400 /<PATH>/<TO>/sciberdragonkey.pem
+```
+Important: copy the key into your WSL home folder (`~/`) first. `chmod` does not
+reliably apply to files on the mounted Windows drive (`/mnt/c/...`), and SSH
+will still reject the key if the permissions don't stick.
+
+### Step 3 — Connect
 ```bash
 ssh -i /<PATH>/<TO>/sciberdragonkey.pem ubuntu@3.141.244.65
 ```
