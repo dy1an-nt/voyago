@@ -1,0 +1,156 @@
+.auth_actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 24px;
+}
+
+.create_account_btn {
+        background: silver;
+        color: black;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-family: 'Arial', sans-serif;
+        transition: background-color 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+    /* Change background on hover or active */
+    .create_account_btn:hover {
+        background-color: greenyellow;
+    }
+
+.login_btn {
+        background: silver;
+        color: black;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-family: 'Arial', sans-serif;
+        transition: background-color 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+    /* Change background on hover or active */
+    .login_btn:hover {
+        background-color: greenyellow;
+    }
+
+     .modal {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+
+    .modal,
+    .modalCreate {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modalLogin {
+        display: none; /* Hidden by default */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+        /* Modal content box */
+    .modal-content {
+        background-color: #fff;
+        margin: 10% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        position: relative;
+    }
+
+
+    .close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 20px;
+        font-weight: bold;
+        color: #333;
+        cursor: pointer;
+    }
+    .close:hover {
+        color: red;
+    }
+
+ 
+.open_btn {       
+        background: gold;
+        color: black;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        position: absolute;
+        width: 30%; 
+        height: 10%;
+        top: 70%;
+        left: 35%;
+        font-size: 20px;
+        font-family: 'Arial', sans-serif;
+        transition: background-color 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+    /* Change background on hover or active */
+    .open_btn:hover {
+        background-color: #0056b3;
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+    }
+    label {
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    input, textarea {
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .submit-btn {
+        margin-top: 15px;
+        padding: 10px;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .submit-btn:hover {
+        background-color: #218838;
+    }

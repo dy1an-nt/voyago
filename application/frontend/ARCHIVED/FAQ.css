@@ -1,0 +1,222 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: #101010;
+}
+
+.slider {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 620px;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  perspective: 900px;
+}
+
+.items-group,
+.item {
+  width: 100%;
+  height: 100%;
+}
+
+.items-group {
+  position: relative;
+}
+
+.item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.item.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.bg,
+.blur {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  transform: scale(1.04);
+  transition: opacity 0.5s ease;
+}
+
+.bg {
+  opacity: 0.95;
+}
+
+.blur {
+  z-index: -3;
+  filter: blur(6px);
+}
+
+.item::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: rgba(0, 0, 0, 0.34);
+}
+
+.item:hover .bg {
+  opacity: 0.24;
+}
+
+.block {
+  position: relative;
+  width: min(78vw, 330px);
+  height: min(70vh, 470px);
+  min-height: 390px;
+  overflow: hidden;
+  padding: 24px;
+  color: #ffffff;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  box-shadow: none;
+  transform: scale(1.03);
+  transform-style: preserve-3d;
+  transition: box-shadow 0.5s ease;
+}
+
+.item:hover .block {
+  box-shadow: 0 0 54px rgba(0, 0, 0, 0.65);
+}
+
+.block:hover {
+  box-shadow: 0 0 74px rgba(0, 0, 0, 0.82);
+}
+
+.block::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.56));
+}
+
+.circleLight {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  opacity: 0;
+  border-radius: 10px;
+  background: radial-gradient(circle at 80px 40px, #fff, transparent 42%);
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.block:hover .circleLight {
+  opacity: 0.42;
+}
+
+.text {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.text h2 {
+  margin: 0;
+  font-size: clamp(32px, 13vw, 50px);
+  line-height: 0.92;
+}
+
+.text p {
+  width: min(100%, 260px);
+  margin: 18px auto 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.navigations {
+  position: absolute;
+  bottom: 26px;
+  left: 0;
+  width: 100%;
+  z-index: 10;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dots button {
+  display: block;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: width 0.3s ease, height 0.3s ease, filter 0.3s ease;
+}
+
+.dots button:hover {
+  filter: blur(2px);
+}
+
+.dots button.active {
+  width: 15px;
+  height: 15px;
+}
+
+.dots button.active:hover {
+  filter: blur(0);
+}
+
+@media (max-width: 620px) {
+  .slider {
+    min-height: 560px;
+  }
+
+  .block {
+    width: min(82vw, 300px);
+    height: 420px;
+    min-height: 420px;
+  }
+}
