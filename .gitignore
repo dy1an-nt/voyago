@@ -1,6 +1,22 @@
+# dependencies
+node_modules/
+
+# system files 
 .DS_Store
-node_modules
+
+# env files
 .env
+
+# from MySQL Workbench
+*.bak
+*.mwb.bak
+
+# logs
+logs
+*.log
+npm-debug.log*
+
+# IDE files and misc.
+.vscode/
+.idea
 desktop.ini
-.bak
-.mwb.bak
