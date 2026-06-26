@@ -14,28 +14,28 @@ Currently, we cannot access the DB as `root`, so we will SSH and connect to DB a
 
 ### In the pop-up window, the following MUST be entered:
 
-**Connection Name:** your personal distinguisher from other connections
+- **Connection Name:** your personal distinguisher from other connections
 (ex. "`voyago`", "`csc648`", etc)
 
-**Connection Method:** Standard TCP/IP over SSH
+- **Connection Method:** Standard TCP/IP over SSH
 
-**SSH Hostname:** `3.141.244.65`
+- **SSH Hostname:** `3.141.244.65`
 
-**SSH Username:** `ubuntu`
+- **SSH Username:** `ubuntu`
 
-**SSH Password:** *LEAVE BLANK*
+- **SSH Password:** *LEAVE BLANK*
 
-**SSH Key File:** *Enter the path of our .pem file; see SSH_config.md for details* 
+- **SSH Key File:** *Enter the path of our .pem file; see SSH_config.md for details* 
 
-**MySQL Hostname:** *Leave as is*
+- **MySQL Hostname:** *Leave as is*
 
-**MySQL Server Port:** *Leave as is*
+- **MySQL Server Port:** *Leave as is*
 
-**Username:** `admin`
+- **Username:** `admin`
 
-**Password:** *click `Store in Vault` and enter* `Password123!`
+- **Password:** *click `Store in Vault` and enter* `Password123!`
 
-**Default Schema:** *Leave blank*
+- **Default Schema:** *Leave blank*
 
 ### Your window should look almost exactly like this:
 ![ConnectionSetup.jpg](https://cdn.corenexis.com/files/b/6188888720.jpg)
