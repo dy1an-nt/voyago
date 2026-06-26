@@ -2,7 +2,7 @@
 
 *This page will be updated as we progress through milestones*
 
-We will be using MySQL Workbench v8.0 to create the ERD and database schema which can be done here:
+We will be using MySQL Workbench v8.0 to create the ERD and database schema which can be downloaded here:
 https://dev.mysql.com/downloads/workbench/
 
 Continue with the default setup; ping Rosa on Discord if you have questions! 
