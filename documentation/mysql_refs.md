@@ -50,3 +50,6 @@ On the left sidebar, click on the middle icon to access `Models`. Then click on 
 
 If successful, the ERD-priority1 diagram should open automatically along with the "Model Overview" (MySQLModel) tab. 
 ![AddModel.jpg](https://cdn.corenexis.com/f/ZpTg347Gr9x.png)
+
+### ** PLEASE NOTE **
+The .mwb is a BINARY FILE, which means Git cannot track diffs (line changes) between commits. ESPECIALLY HERE PLEASE be as detailed as possible where applicable when editing this file. <3
