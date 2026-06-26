@@ -16,7 +16,7 @@
 - Useful for basic navigation and manipulation of DB
 - See the [MySQL Reference Manual](https://dev.mysql.com/doc/refman/8.4/en/introduction.html) for all commands (MySQL v8.0)
 
-- ### 3. [Productivity Guidelines](https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05/blob/master/documentation/productivity_guidelines.md)
+### 3. [Productivity Guidelines](https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05/blob/master/documentation/productivity_guidelines.md)
 - This page contains step-by-step instructions on how to engage with assigned tasks
 - Also includes steps for testing before deploying.
 - Frontend and Backend will have their respective checklist to follow before commiting to remote. 
