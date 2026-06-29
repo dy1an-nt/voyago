@@ -53,6 +53,14 @@ h2 {
   margin: 0;
 }
 
+.company-logo {
+  display: block;
+  width: 50%
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
 .team-photo {
   display: block;
   width: 100%;
