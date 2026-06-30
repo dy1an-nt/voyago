@@ -55,10 +55,11 @@ h2 {
 
 .company-logo {
   display: block;
-  width: 50%
+  width: 40%;
   aspect-ratio: 1/1;
   object-fit: cover;
   border-radius: 8px;
+  justify-self: center;
 }
 
 .team-photo {
