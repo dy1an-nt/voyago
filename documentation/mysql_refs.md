@@ -33,7 +33,7 @@ Currently, we cannot access the DB as `root`, so we will SSH and connect to DB a
 
 - **Username:** `admin`
 
-- **Password:** *click `Store in Vault` and enter* `Password123!`
+- **Password:** *click `Store in Vault` and enter* `<CHECK DISCORD FOR CREDENTIALS>`
 
 - **Default Schema:** *Leave blank*
 
