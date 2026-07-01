@@ -1,0 +1,2 @@
+-- VoyaGo database schema
+-- TODO: Rosa's DDL goes here

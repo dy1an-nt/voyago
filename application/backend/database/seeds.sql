@@ -1,0 +1,2 @@
+-- VoyaGo seed data
+-- TODO: add seed inserts
