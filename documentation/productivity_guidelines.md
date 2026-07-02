@@ -8,8 +8,6 @@
 - Each list of tasks is color-coded in order of priority, with RED being the highest priority.
 - Each team member has a color label corresponding with their font color in writeups.   
 
-
-
 ## Developer Expectations
 ### Run code and pass test cases before pushing
  - Prevents the entire repo from crashing for the rest when pulled
