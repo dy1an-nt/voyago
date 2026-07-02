@@ -26,7 +26,7 @@ echo "==> Pulling latest code"
 git -C "$REPO_DIR" pull --ff-only
 
 echo "==> Building and starting containers"
-docker-compose -f "$APP_DIR/docker-compose.yml" up -d --build
+docker compose -f "$APP_DIR/docker-compose.yml" up -d --build
 
 echo "==> Validating nginx config"
 sudo nginx -t
