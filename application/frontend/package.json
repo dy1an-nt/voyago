@@ -18,5 +18,8 @@
   "bugs": {
     "url": "https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05/issues"
   },
-  "homepage": "https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05#readme"
+  "homepage": "https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05#readme",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
 }
