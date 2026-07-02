@@ -49,6 +49,29 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Profile` (
     ON UPDATE CASCADE)
 ENGINE = InnoDB;
 
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Destination`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Destination` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
+  `destination_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trip_id` INT UNSIGNED NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `location_name` VARCHAR(100) NULL DEFAULT NULL,
+  `address` VARCHAR(255) NULL DEFAULT NULL,
+  `latitude` DECIMAL(9,6) NULL DEFAULT NULL,
+  `longitude` DECIMAL(9,6) NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`destination_id`),
+  INDEX `FK_DESTINATION_TRIPID_idx` (`trip_id` ASC) VISIBLE,
+  CONSTRAINT `FK_DESTINATION_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Trip`
