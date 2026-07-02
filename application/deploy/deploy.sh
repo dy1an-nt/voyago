@@ -44,11 +44,14 @@ else
 fi
 
 echo "==> Verifying /api/health"
-health=$(curl -s "$HEALTH_URL")
+for i in $(seq 1 10); do
+  health=$(curl -s "$HEALTH_URL")
+  if echo "$health" | grep -q '"db":true'; then
+    echo "OK: backend healthy and DB reachable"
+    exit 0
+  fi
+  sleep 3
+done
+echo "WARNING: $HEALTH_URL did not report a healthy DB after 30s" >&2
 echo "$health"
-if echo "$health" | grep -q '"db":true'; then
-  echo "OK: backend healthy and DB reachable"
-else
-  echo "WARNING: $HEALTH_URL did not report a healthy DB" >&2
-  exit 1
-fi
+exit 1
