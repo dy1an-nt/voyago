@@ -1,2 +1,99 @@
--- VoyaGo database schema
--- TODO: Rosa's DDL goes here
+-- VoyaGo database schema 
+-- MySQL Workbench Forward Engineering
+
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+-- -----------------------------------------------------
+-- Schema VoyaGoDB
+-- -----------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS `VoyaGoDB` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci ;
+USE `VoyaGoDB` ;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Traveler`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Traveler` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Traveler` (
+  `traveler_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `age` TINYINT UNSIGNED NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`traveler_id`))
+ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Profile`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Profile` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Profile` (
+  `profile_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `traveler_id` INT UNSIGNED NOT NULL,
+  `email` VARCHAR(100) NOT NULL,
+  `username` VARCHAR(45) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
+  `profile_picture` VARCHAR(255) NULL DEFAULT NULL COMMENT 'URL or path only; binary media is not stored in MySQL',
+  `bio` VARCHAR(264) NULL DEFAULT NULL,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`profile_id`),
+  UNIQUE INDEX `UQ_PROFILE_TRAVELERID` (`traveler_id` ASC) VISIBLE,
+  UNIQUE INDEX `UQ_PROFILE_EMAIL` (`email` ASC) VISIBLE,
+  UNIQUE INDEX `UQ_PROFILE_USERNAME` (`username` ASC) VISIBLE,
+  CONSTRAINT `FK_PROFILE_TRAVELERID`
+    FOREIGN KEY (`traveler_id`)
+    REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Trip`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Trip` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Trip` (
+  `trip_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `traveler_id` INT UNSIGNED NOT NULL,
+  `trip_status_id` TINYINT UNSIGNED NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `description` VARCHAR(255) NULL DEFAULT NULL,
+  `start_date` DATE NULL DEFAULT NULL,
+  `end_date` DATE NULL DEFAULT NULL,
+  `interest_keywords` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Stores traveler-entered planning keywords/interests without creating a separate entity',
+  `traveler_count` SMALLINT UNSIGNED NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`trip_id`),
+  INDEX `FK_TRIP_TRAVELERID_idx` (`traveler_id` ASC) VISIBLE,
+  INDEX `FK_TRIP_STATUSID_idx` (`trip_status_id` ASC) VISIBLE,
+  CONSTRAINT `FK_TRIP_TRAVELERID`
+    FOREIGN KEY (`traveler_id`)
+    REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_TRIP_STATUSID`
+    FOREIGN KEY (`trip_status_id`)
+    REFERENCES `VoyaGoDB`.`TripStatus` (`trip_status_id`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`TripStatus`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`TripStatus` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`TripStatus` (
+  `trip_status_id` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `status` ENUM('planning', 'upcoming', 'in progress', 'completed') NOT NULL,
+  PRIMARY KEY (`trip_status_id`),
+  UNIQUE INDEX `UQ_TRIPSTATUS_STATUS` (`status` ASC) VISIBLE)
+ENGINE = InnoDB;
+
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
