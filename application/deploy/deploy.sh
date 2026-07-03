@@ -30,6 +30,15 @@ HEALTH_URL="$SITE_URL/api/health"
 echo "==> Pulling latest code"
 git -C "$REPO_DIR" pull --ff-only
 
+# This script just rewrote itself via the pull above. A bash process reads
+# its script from disk as it goes, so continuing in this same process can
+# execute a corrupted mix of the old and new file. Re-exec the freshly
+# pulled copy in a new process before doing anything else.
+if [ -z "${DEPLOY_REEXECED:-}" ]; then
+  echo "==> Re-executing updated deploy script"
+  exec env DEPLOY_REEXECED=1 bash "$APP_DIR/deploy/deploy.sh"
+fi
+
 echo "==> Logging in to GHCR"
 echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 
