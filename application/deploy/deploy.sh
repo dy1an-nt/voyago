@@ -6,11 +6,16 @@
 #
 # What it does:
 #   1. Pulls the latest code
-#   2. Builds and (re)starts the mysql + backend containers via Docker Compose
+#   2. Pulls the prebuilt backend image (built by CI) and (re)starts the
+#      mysql + backend containers via Docker Compose
 #   3. Validates the nginx config BEFORE touching the live server
 #   4. Reloads nginx only if the config is valid
 #   5. Verifies the frontend responds with 200 OK
 #   6. Verifies GET /api/health reports the DB as reachable
+#
+# The backend image is built in GitHub Actions and pushed to GHCR instead of
+# being built on this (memory-constrained) instance. GHCR_USER/GHCR_TOKEN are
+# injected by the deploy workflow for the registry login below.
 #
 # If any step fails, the script stops (set -e) so a broken deploy
 # never silently goes live.
@@ -25,8 +30,17 @@ HEALTH_URL="$SITE_URL/api/health"
 echo "==> Pulling latest code"
 git -C "$REPO_DIR" pull --ff-only
 
-echo "==> Building and starting containers"
-docker compose -f "$APP_DIR/docker-compose.yml" up -d --build
+echo "==> Logging in to GHCR"
+echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+echo "==> Pulling latest images"
+docker compose -f "$APP_DIR/docker-compose.yml" pull
+
+echo "==> Starting containers"
+docker compose -f "$APP_DIR/docker-compose.yml" up -d
+
+echo "==> Cleaning up old images"
+docker image prune -f
 
 echo "==> Validating nginx config"
 sudo nginx -t

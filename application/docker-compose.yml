@@ -17,7 +17,7 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
+    image: ghcr.io/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05-backend:latest
     restart: unless-stopped
     env_file:
       - ./backend/.env
