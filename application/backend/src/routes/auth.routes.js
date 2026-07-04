@@ -12,7 +12,7 @@ function isNonEmptyString(value) {
 
 router.post("/register", async (req, res, next) => {
   try {
-    const { name, age, email, username, password } = req.body ?? {};
+    const { name, email, username, password } = req.body ?? {};
 
     if (!isNonEmptyString(name)) {
       throw new AppError(400, "name is required");
@@ -26,13 +26,9 @@ router.post("/register", async (req, res, next) => {
     if (!isNonEmptyString(password) || password.length < 8) {
       throw new AppError(400, "password must be at least 8 characters");
     }
-    if (age !== undefined && age !== null && (!Number.isInteger(age) || age < 0 || age > 255)) {
-      throw new AppError(400, "age must be a whole number between 0 and 255");
-    }
 
     const result = await authService.register({
       name: name.trim(),
-      age: age ?? null,
       email: email.trim().toLowerCase(),
       username: username.trim(),
       password,

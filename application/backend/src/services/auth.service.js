@@ -5,7 +5,7 @@ const { signToken } = require("../utils/jwt");
 
 const SALT_ROUNDS = 10;
 
-async function register({ name, age, email, username, password }) {
+async function register({ name, email, username, password }) {
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
   const connection = await pool.getConnection();
@@ -13,14 +13,21 @@ async function register({ name, age, email, username, password }) {
     await connection.beginTransaction();
 
     const [travelerResult] = await connection.execute(
-      "INSERT INTO Traveler (name, age) VALUES (?, ?)",
-      [name, age ?? null]
+      "INSERT INTO Traveler (name) VALUES (?)",
+      [name]
     );
     const travelerId = travelerResult.insertId;
 
     const [profileResult] = await connection.execute(
       "INSERT INTO Profile (traveler_id, email, username, password_hash) VALUES (?, ?, ?, ?)",
       [travelerId, email, username, passwordHash]
+    );
+
+    // Traveler.profile_id is the "has an account" link (nullable - a
+    // Traveler can exist without ever signing up); set it now that this one has.
+    await connection.execute(
+      "UPDATE Traveler SET profile_id = ? WHERE traveler_id = ?",
+      [profileResult.insertId, travelerId]
     );
 
     await connection.commit();
