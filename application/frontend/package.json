@@ -4,7 +4,9 @@
   "description": "[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/VvX-fwym) # CSC648 / CSC848 — Software Engineering Repository",
   "main": "index.js",
   "scripts": {
-    "dev": "live-server . -p 8080 -c-1",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -20,6 +22,6 @@
   },
   "homepage": "https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05#readme",
   "devDependencies": {
-    "live-server": "^1.2.2"
+    "vite": "^8.1.3"
   }
 }

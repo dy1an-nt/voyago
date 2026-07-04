@@ -1,0 +1,14 @@
+import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
+
+// TODO: update entries as pages get added/restructured.
+export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        voyago: fileURLToPath(new URL("./VoyaGo.html", import.meta.url)),
+      },
+    },
+  },
+});
