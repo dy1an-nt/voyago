@@ -18,10 +18,15 @@ DROP TABLE IF EXISTS `VoyaGoDB`.`Traveler` ;
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Traveler` (
   `traveler_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
-  `age` TINYINT UNSIGNED NULL DEFAULT NULL,
+  `profile_id` INT UNSIGNED COMMENT 'optional FK if Traveler chooses to sign up & create account',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`traveler_id`))
+  PRIMARY KEY (`traveler_id`),
+    CONSTRAINT `FK_TRAVELER_PROFILED`
+    FOREIGN KEY (`profile_id`)
+    REFERENCES `VoyaGoDB`.`Profile` (`profile_id`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE)
 ENGINE = InnoDB;
 
 -- -----------------------------------------------------
@@ -45,18 +50,35 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Profile` (
   CONSTRAINT `FK_PROFILE_TRAVELERID`
     FOREIGN KEY (`traveler_id`)
     REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
-    ON DELETE CASCADE
+    ON DELETE RESTRICT
     ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Country`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Country`;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Country` (
+  `country_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `country_name` VARCHAR(100) NOT NULL,
+  `country_code` CHAR(2) NOT NULL COMMENT 'ISO 3166-1 Alpha-2 (ex, US - united states; RU - russia)',
+  `currency_code` CHAR(3) NOT NULL COMMENT 'ISO 4217 (USD, EUR, JPY, etc.)',
+  PRIMARY KEY (`country_id`),
+  UNIQUE INDEX `UQ_COUNTRY_NAME` (`country_name` ASC) VISIBLE,
+  UNIQUE INDEX `UQ_COUNTRY_CODE` (`country_code` ASC) VISIBLE
+)
 ENGINE = InnoDB;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Destination`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `VoyaGoDB`.`Destination` ;
+DROP TABLE IF EXISTS `VoyaGoDB`.`Destination`;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
   `destination_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `trip_id` INT UNSIGNED NOT NULL,
+  `country_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
   `location_name` VARCHAR(100) NULL DEFAULT NULL,
   `address` VARCHAR(255) NULL DEFAULT NULL,
@@ -66,13 +88,19 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`destination_id`),
   INDEX `FK_DESTINATION_TRIPID_idx` (`trip_id` ASC) VISIBLE,
+  INDEX `FK_DESTINATION_COUNTRYID_idx` (`country_id` ASC) VISIBLE,
   CONSTRAINT `FK_DESTINATION_TRIPID`
     FOREIGN KEY (`trip_id`)
     REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
     ON DELETE CASCADE
-    ON UPDATE CASCADE)
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_DESTINATION_COUNTRYID`
+    FOREIGN KEY (`country_id`)
+    REFERENCES `VoyaGoDB`.`Country` (`country_id`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+)
 ENGINE = InnoDB;
-
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Trip`
 -- -----------------------------------------------------
