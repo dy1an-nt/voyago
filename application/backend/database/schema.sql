@@ -77,7 +77,7 @@ DROP TABLE IF EXISTS `VoyaGoDB`.`Destination`;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
   `destination_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `trip_id` INT UNSIGNED NOT NULL,
+  `trip_id` INT UNSIGNED COMMENT 'optional FK to attach to Trip, but can exist alone for searches',
   `country_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
   `location_name` VARCHAR(100) NULL DEFAULT NULL,
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
   CONSTRAINT `FK_DESTINATION_TRIPID`
     FOREIGN KEY (`trip_id`)
     REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
-    ON DELETE CASCADE
+    ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `FK_DESTINATION_COUNTRYID`
     FOREIGN KEY (`country_id`)
