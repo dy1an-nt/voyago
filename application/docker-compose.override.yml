@@ -1,0 +1,7 @@
+# Local development override — auto-applied by plain `docker compose up`.
+# The server's deploy.sh uses `-f docker-compose.yml` so it never sees this file
+# and keeps pulling the prebuilt image from GHCR.
+services:
+  backend:
+    build: ./backend
+    image: voyago-backend-local
