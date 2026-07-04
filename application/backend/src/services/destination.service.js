@@ -12,17 +12,21 @@ async function search(q) {
     // Destination.country_id -> Country FK, this needs a JOIN Country c ON
     // c.country_id = Destination.country_id, and the two location_name
     // references below become c.name.
-    `SELECT destination_id, name, location_name, address, latitude, longitude,
-       CASE
-         WHEN LOWER(name) = LOWER(?) THEN 1
-         WHEN LOWER(name) LIKE LOWER(CONCAT(?, '%')) THEN 2
-         WHEN LOWER(name) LIKE LOWER(CONCAT('%', ?, '%')) THEN 3
-         WHEN LOWER(location_name) LIKE LOWER(CONCAT('%', ?, '%')) THEN 4 -- TODO(country-entity): swap for c.name
-         ELSE 5
-       END AS rank_tier
-     FROM Destination
-     WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
-        OR LOWER(location_name) LIKE LOWER(CONCAT('%', ?, '%')) -- TODO(country-entity): swap for c.name
+    `SELECT destination_id AS destinationId, name, location_name AS locationName,
+            address, latitude, longitude
+     FROM (
+       SELECT destination_id, name, location_name, address, latitude, longitude,
+         CASE
+           WHEN LOWER(name) = LOWER(?) THEN 1
+           WHEN LOWER(name) LIKE LOWER(CONCAT(?, '%')) THEN 2
+           WHEN LOWER(name) LIKE LOWER(CONCAT('%', ?, '%')) THEN 3
+           WHEN LOWER(location_name) LIKE LOWER(CONCAT('%', ?, '%')) THEN 4 -- TODO(country-entity): swap for c.name
+           ELSE 5
+         END AS rank_tier
+       FROM Destination
+       WHERE LOWER(name) LIKE LOWER(CONCAT('%', ?, '%'))
+          OR LOWER(location_name) LIKE LOWER(CONCAT('%', ?, '%')) -- TODO(country-entity): swap for c.name
+     ) ranked
      ORDER BY rank_tier ASC, name ASC
      LIMIT ${MAX_RESULTS}`,
     [q, q, q, q, q, q]
