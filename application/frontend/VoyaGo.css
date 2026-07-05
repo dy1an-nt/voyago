@@ -18,6 +18,24 @@
         box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
+    .about_us_btn {
+        background: silver;
+        color: black;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-family: 'Arial', sans-serif;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+    .about_us_btn:hover {
+        background-color: greenyellow;
+    }
+
     /* Change background on hover or active */
     .create_account_btn:hover {
         background-color: greenyellow;
@@ -115,7 +133,7 @@
         position: absolute;
         width: 30%; 
         height: 10%;
-        top: 70%;
+        top: 50%;
         left: 35%;
         font-size: 20px;
         font-family: 'Arial', sans-serif;
