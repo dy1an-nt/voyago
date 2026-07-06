@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const destination = urlParams.get("destination");
 
         if (destination) {
-           header.innerHTML = `Destination: <span class="highlight">${destination}</span> | Budget: | Number of Travelers: | Location:`;
+            header.innerHTML = `Destination: <span class="highlight">${destination}</span> | Budget: | Number of Travelers: | Location:`;
         }
     }
 
@@ -213,7 +213,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeCreateBtn = document.getElementById("closeModalCreateBtn");
     const closeLoginBtn = document.getElementById("closeModalLoginBtn");
 
-    const createAccountForm = document.getElementById("createAccount");
+    const createAccountForm = document.getElementById("createAccountForm");
+    const errorDisplay = document.getElementById('errorMessage');
 
     if (localStorage.getItem("currentUser") && openLoginBtn) {
         openLoginBtn.textContent = "Log out";
@@ -252,11 +253,35 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (createAccountForm) {
-        createAccountForm.addEventListener("click", (event) => {
-            const username = document.getElementById("username");
-            const password = document.getElementById("password");
+
+        createAccountForm.addEventListener("submit", (event) => {
+            event.preventDefault()
+            errorDisplay.style.display = 'none';
+            errorDisplay.textContent = '';
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
             if (username && password) {
-                console.log(username.value, password.value);
+
+                if (!/[A-Z]/.test(password)) {
+                    errorDisplay.innerHTML = "- Password must have at least one Capitalized letter";
+                    errorDisplay.style.display = 'block';
+                } 
+
+                if (!/\d/.test(password)) {
+                    errorDisplay.innerHTML += "<br/>- Password must have at least one Numerical character";
+                    errorDisplay.style.display = 'block';
+                } 
+                
+                if (password.length < 8) {
+                    errorDisplay.innerHTML += "<br/>- Password must have at least 8 characters";
+                    errorDisplay.style.display = 'block';
+                }
+
+                if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                    errorDisplay.innerHTML += "<br/>- Username must not contain special characters";
+                    errorDisplay.style.display = 'block';
+                }
+
             }
         });
     }
@@ -267,3 +292,4 @@ document.addEventListener("DOMContentLoaded", () => {
         if (event.target === modal) modal.style.display = "none";
     });
 });
+
