@@ -1,0 +1,148 @@
+<!doctype html>
+<html >
+  <head>
+    <meta charset="UTF-8" />
+    <title>Destination Entry</title>
+    <style>
+      .destination-search {
+        position: relative;
+        width: 25%;
+        margin: 0 auto;
+      }
+
+      #dest_search {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 10px;
+        text-align: center;
+      }
+
+      .suggestions {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+        background: white;
+        border: 1px solid #cccccc;
+        border-radius: 4px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        text-align: left;
+      }
+
+      .suggestions li {
+        padding: 10px;
+        cursor: pointer;
+        font-family: Arial, sans-serif;
+      }
+
+      .suggestions li:hover {
+        background-color: #f0f0f0;
+      }
+
+      .suggestion-name {
+        font-weight: bold;
+      }
+
+      .suggestion-details {
+        color: #555555;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body style = "background-color: slategray;">
+    <h1 style = "text-align: center">Enter your data</h1>
+    <div>
+    <div style = "text-align: center; font-size: 20px; font-family: 'Arial', sans-serif;">
+    <div class="destination-search">
+      <input type = "text" id = "dest_search" placeholder = "Enter Destination" autocomplete="off">
+      <ul id="destination_suggestions" class="suggestions"></ul>
+    </div>
+    <br>
+    <button style = "color:orange">Next</button>
+    </div>
+    </div>
+    <script>
+      const API_BASE_URL = "http://localhost:3000/api";
+      const searchInput = document.getElementById("dest_search");
+      const suggestionsList = document.getElementById("destination_suggestions");
+      let searchTimeout;
+
+      function hideSuggestions() {
+        suggestionsList.style.display = "none";
+        suggestionsList.innerHTML = "";
+      }
+
+      function showSuggestions(destinations) {
+        suggestionsList.innerHTML = "";
+
+        if (destinations.length === 0) {
+          hideSuggestions();
+          return;
+        }
+
+        destinations.forEach((destination) => {
+          const item = document.createElement("li");
+          const name = document.createElement("div");
+          const detailsElement = document.createElement("div");
+          const details = [destination.locationName, destination.countryName]
+            .filter(Boolean)
+            .join(", ");
+
+          name.className = "suggestion-name";
+          name.textContent = destination.name;
+          detailsElement.className = "suggestion-details";
+          detailsElement.textContent = details;
+
+          item.appendChild(name);
+          item.appendChild(detailsElement);
+
+          item.addEventListener("click", () => {
+            searchInput.value = destination.name;
+            hideSuggestions();
+          });
+
+          suggestionsList.appendChild(item);
+        });
+
+        suggestionsList.style.display = "block";
+      }
+
+      searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim();
+        clearTimeout(searchTimeout);
+
+        if (query.length < 2) {
+          hideSuggestions();
+          return;
+        }
+
+        searchTimeout = setTimeout(async () => {
+          try {
+            const response = await fetch(`${API_BASE_URL}/destinations/search?q=${encodeURIComponent(query)}`);
+
+            if (!response.ok) {
+              hideSuggestions();
+              return;
+            }
+
+            const data = await response.json();
+            showSuggestions(data.results || []);
+          } catch (error) {
+            hideSuggestions();
+          }
+        }, 250);
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".destination-search")) {
+          hideSuggestions();
+        }
+      });
+    </script>
+  </body>
+</html>
