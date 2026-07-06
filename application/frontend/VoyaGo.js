@@ -255,31 +255,62 @@ document.addEventListener("DOMContentLoaded", () => {
     if (createAccountForm) {
 
         createAccountForm.addEventListener("submit", (event) => {
+            var errorCheck;
             event.preventDefault()
             errorDisplay.style.display = 'none';
             errorDisplay.textContent = '';
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
             const username = document.getElementById("username").value;
             const password = document.getElementById("password").value;
             if (username && password) {
 
                 if (!/[A-Z]/.test(password)) {
+                    errorCheck = true;
                     errorDisplay.innerHTML = "- Password must have at least one Capitalized letter";
                     errorDisplay.style.display = 'block';
-                } 
+                }
 
                 if (!/\d/.test(password)) {
+                    errorCheck = true;
                     errorDisplay.innerHTML += "<br/>- Password must have at least one Numerical character";
                     errorDisplay.style.display = 'block';
-                } 
-                
+                }
+
                 if (password.length < 8) {
+                    errorCheck = true;
                     errorDisplay.innerHTML += "<br/>- Password must have at least 8 characters";
                     errorDisplay.style.display = 'block';
                 }
 
                 if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                    errorCheck = true;
                     errorDisplay.innerHTML += "<br/>- Username must not contain special characters";
                     errorDisplay.style.display = 'block';
+                }
+
+                if (!errorCheck) {
+
+                    const response = await fetch(API_BASE_URL + "/register", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            name: name,
+                            email: email,
+                            username: username,
+                            password: password,
+                        }),
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || "Registration failed");
+                    }
+
+                    console.log("Registered user:", data);
                 }
 
             }
