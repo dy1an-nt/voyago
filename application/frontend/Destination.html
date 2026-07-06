@@ -3,69 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <title>Destination Entry</title>
-    <style>
-      .destination-search {
-        position: relative;
-        width: 25%;
-        margin: 0 auto;
-      }
-
-      #dest_search {
-        box-sizing: border-box;
-        width: 100%;
-        padding: 10px;
-        text-align: center;
-      }
-
-      .suggestions {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        z-index: 10;
-        margin: 4px 0 0;
-        padding: 0;
-        list-style: none;
-        background: white;
-        border: 1px solid #cccccc;
-        border-radius: 4px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-        text-align: left;
-      }
-
-      .suggestions li {
-        padding: 10px;
-        cursor: pointer;
-        font-family: Arial, sans-serif;
-      }
-
-      .suggestions li:hover {
-        background-color: #f0f0f0;
-      }
-
-      .suggestion-name {
-        font-weight: bold;
-      }
-
-      .suggestion-details {
-        color: #555555;
-        font-size: 12px;
-      }
-    </style>
+    <link rel="stylesheet", href="VoyaGo.css">
   </head>
   <body style = "background-color: slategray;">
     <h1 style = "text-align: center">Enter your data</h1>
-    <div>
-    <div style = "text-align: center; font-size: 20px; font-family: 'Arial', sans-serif;">
-    <div class="destination-search">
-      <input type = "text" id = "dest_search" placeholder = "Enter Destination" autocomplete="off">
-      <ul id="destination_suggestions" class="suggestions"></ul>
-    </div>
-    <br>
-    <button style = "color:orange">Next</button>
-    </div>
-    </div>
+
+ <div style="text-align: center; font-size: 20px; font-family: 'Arial', sans-serif;">
+  <div class="destination-search">
+    <input type="text" id="dest_search" placeholder="Enter Destination" autocomplete="off">
+    <ul id="destination_suggestions" class="suggestions"></ul>
+  </div>
+  
+  <a class="next_btn" href="Itinerary.html">Next</a>
+</div>
+
     <script>
       const API_BASE_URL = "http://localhost:3000/api";
       const searchInput = document.getElementById("dest_search");

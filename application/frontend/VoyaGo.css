@@ -176,3 +176,74 @@
     .submit-btn:hover {
         background-color: #218838;
     }
+
+    .destination-search {
+        position: relative;
+        width: 25%;
+        margin: 0 auto;
+      }
+
+      #dest_search {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 10px;
+        text-align: center;
+      }
+
+      .suggestions {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+        background: white;
+        border: 1px solid #cccccc;
+        border-radius: 4px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        text-align: left;
+      }
+
+      .suggestions li {
+        padding: 10px;
+        cursor: pointer;
+        font-family: Arial, sans-serif;
+      }
+
+      .suggestions li:hover {
+        background-color: #f0f0f0;
+      }
+
+      .suggestion-name {
+        font-weight: bold;
+      }
+
+      .suggestion-details {
+        color: #555555;
+        font-size: 12px;
+      }
+
+      .next_btn{
+        background: orange;
+        color:#fff;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+      
+        width: 100px; 
+        font-size: 15px;
+        font-family: 'Arial', sans-serif;
+        transition: background-color 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        text-decoration: none;
+        
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height:35px;
+
+        margin: 15px auto;
+      }
