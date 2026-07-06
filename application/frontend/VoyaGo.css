@@ -247,3 +247,24 @@
 
         margin: 15px auto;
       }
+      .validation-message {
+        min-height: 18px;
+        margin: 8px 0 0;
+        color: #7f1d1d;
+        font-size: 13px;
+        font-family: Arial, sans-serif;
+      }
+
+      .next_btn.disabled,
+      .next_btn[aria-disabled="true"] {
+        background: #9ca3af;
+        cursor: not-allowed;
+        pointer-events: auto;
+      }
+
+    .highlight {
+    color: white; 
+    font-family: 'Italian', sans-serif; 
+    font-weight: bold;
+    font-size: 1.1em; 
+    }

@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+﻿import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
 
 // TODO: update entries as pages get added/restructured.
@@ -8,6 +8,8 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         voyago: fileURLToPath(new URL("./VoyaGo.html", import.meta.url)),
+        destination: fileURLToPath(new URL("./Destination.html", import.meta.url)),
+        itinerary: fileURLToPath(new URL("./Itinerary.html", import.meta.url)),
       },
     },
   },
