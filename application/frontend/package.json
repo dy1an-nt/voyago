@@ -1,11 +1,7 @@
 {
   "name": "csc648-848-su26-project-sciber-dragons-05",
   "version": "1.0.0",
-  "description": "[![Review Assignment Due Date](
-https://github.com
-)](
-https://github.com
-) # CSC648 / CSC848 — Software Engineering Repository",
+  "description": "Software Engineering Repository",
   "main": "index.js",
   "scripts": {
     "dev": "vite --open /VoyaGo.html",
@@ -22,14 +18,9 @@ https://github.com
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "
-https://github.com
-"
+    "url": "https://github.com"
   },
-  "homepage": "
-
-https://github.com
-",
+  "homepage": "https://github.com",
   "devDependencies": {
     "live-server": "^1.2.2"
   }
