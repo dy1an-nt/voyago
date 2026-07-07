@@ -101,6 +101,27 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
     ON UPDATE CASCADE
 )
 ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`DestinationSummary`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`DestinationSummary` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`DestinationSummary` (
+  `summary_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `destination_id` INT UNSIGNED NOT NULL,
+  `summary` VARCHAR(1000) NULL DEFAULT NULL,
+  `readiness_notes` VARCHAR(1000) NULL DEFAULT NULL,
+  `picture_url` VARCHAR(100) NULL DEFAULT NULL,
+  PRIMARY KEY (`summary_id`),
+  UNIQUE INDEX `UQ_DESTINATIONSUMMARY_DESTINATIONID` (`destination_id` ASC) VISIBLE,
+  CONSTRAINT `FK_DESTINATIONSUMMARY_DESTINATIONID`
+    FOREIGN KEY (`destination_id`)
+    REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB;
+
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Trip`
 -- -----------------------------------------------------
