@@ -22,6 +22,10 @@
   },
   "homepage": "https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05#readme",
   "devDependencies": {
+<<<<<<< Updated upstream:application/frontend/package.json
     "vite": "^8.1.3"
+=======
+    "live-server": "^1.2.2"
+>>>>>>> Stashed changes:application/Frontend/package.json
   }
 }
