@@ -226,6 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
         openLoginBtn.addEventListener("click", () => {
             if (openLoginBtn.textContent === "Log out") {
                 localStorage.removeItem("currentUser");
+                localStorage.removeItem("token");
                 openLoginBtn.textContent = "Login";
                 alert("You have been logged out.");
             } else {
@@ -254,67 +255,116 @@ document.addEventListener("DOMContentLoaded", () => {
         closeLoginBtn.addEventListener("click", () => { modalLogin.style.display = "none"; });
     }
 
+
     if (createAccountForm) {
 
         createAccountForm.addEventListener("submit", async (event) => {
-            var errorCheck;
-            event.preventDefault()
-            errorDisplay.style.display = 'none';
-            errorDisplay.textContent = '';
-            const name = document.getElementById("name").value;
-            const email = document.getElementById("email").value;
-            const username = document.getElementById("username").value;
+            event.preventDefault();
+
+            let errorCheck = false;
+            const errors = [];
+
+            errorDisplay.style.display = "none";
+            errorDisplay.textContent = "";
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const username = document.getElementById("username").value.trim();
             const password = document.getElementById("password").value;
-            if (username && password) {
 
-                if (!/[A-Z]/.test(password)) {
-                    errorCheck = true;
-                    errorDisplay.innerHTML = "- Password must have at least one Capitalized letter";
-                    errorDisplay.style.display = 'block';
-                }
+            if (!name || !email || !username || !password) {
+                errors.push("- Please fill out all fields");
+                errorCheck = true;
+            }
 
-                if (!/\d/.test(password)) {
-                    errorCheck = true;
-                    errorDisplay.innerHTML += "<br/>- Password must have at least one Numerical character";
-                    errorDisplay.style.display = 'block';
-                }
+            if (!/[A-Z]/.test(password)) {
+                errors.push("- Password must have at least one Capitalized letter");
+                errorCheck = true;
+            }
 
-                if (password.length < 8) {
-                    errorCheck = true;
-                    errorDisplay.innerHTML += "<br/>- Password must have at least 8 characters";
-                    errorDisplay.style.display = 'block';
-                }
+            if (!/\d/.test(password)) {
+                errors.push("- Password must have at least one Numerical character");
+                errorCheck = true;
+            }
 
-                if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-                    errorCheck = true;
-                    errorDisplay.innerHTML += "<br/>- Username must not contain special characters";
-                    errorDisplay.style.display = 'block';
-                }
+            if (password.length < 8) {
+                errors.push("- Password must have at least 8 characters");
+                errorCheck = true;
+            }
 
-                if (!errorCheck) {
+            if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                errors.push("- Username must not contain special characters");
+                errorCheck = true;
+            }
 
-                    const response = await fetch(API_BASE_URL + "/auth/register", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify({
-                            name: name,
-                            email: email,
-                            username: username,
-                            password: password,
-                        }),
-                    });
+            if (errorCheck) {
+                errorDisplay.innerHTML = errors.join("<br/>");
+                errorDisplay.style.display = "block";
+                return;
+            }
 
-                    const data = await response.json();
+            try {
+                const response = await fetch(API_BASE_URL + "/auth/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        username: username,
+                        password: password,
+                    }),
+                });
 
-                    if (!response.ok) {
-                        throw new Error(data.message || "Registration failed");
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    let message = "Registration failed";
+
+                    if (typeof data.message === "string") {
+                        message = data.message;
+                    } else if (typeof data.error === "string") {
+                        message = data.error;
+                    } else if (data.message && typeof data.message === "object") {
+                        message = Object.values(data.message).join(" ");
+                    } else if (data.error && typeof data.error === "object") {
+                        message = Object.values(data.error).join(" ");
                     }
 
-                    console.log("Registered user:", data);
+                    throw new Error(message);
                 }
 
+                // auto-login using the token returned by the backend
+                if (data.token) {
+                    localStorage.setItem("token", data.token);
+                }
+
+                const currentUser = data.user || data.traveler || {
+                    name: name,
+                    email: email,
+                    username: username
+                };
+
+                localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+                // update login button to Log out
+                if (openLoginBtn) {
+                    openLoginBtn.textContent = "Log out";
+                }
+
+                // clear form and close create account modal
+                createAccountForm.reset();
+
+                if (modalCreate) {
+                    modalCreate.style.display = "none";
+                }
+
+                alert("Account created successfully. You are now logged in.");
+
+            } catch (error) {
+                errorDisplay.textContent = error.message;
+                errorDisplay.style.display = "block";
             }
         });
     }
