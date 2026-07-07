@@ -254,7 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (createAccountForm) {
 
-        createAccountForm.addEventListener("submit", (event) => {
+        createAccountForm.addEventListener("submit", async (event) => {
             var errorCheck;
             event.preventDefault()
             errorDisplay.style.display = 'none';
