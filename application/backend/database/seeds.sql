@@ -68,3 +68,64 @@ ON DUPLICATE KEY UPDATE
     address = new.address,
     latitude = new.latitude,
     longitude = new.longitude;
+
+-- -----------------------------------------------------
+-- Seed data for `VoyaGoDB`.`DestinationSummary`
+-- -----------------------------------------------------
+INSERT INTO `VoyaGoDB`.`DestinationSummary`
+(`summary_id`, `destination_id`, `summary`, `readiness_notes`, `picture_url`)
+VALUES
+(1,1,'Manhattan is the cultural and financial heart of New York City, home to Central Park, Times Square, Broadway, and world-famous museums.','Expect heavy pedestrian traffic and extensive walking. Public transportation is the easiest way to navigate Manhattan.',NULL),
+
+(2,2,'The Golden Gate Bridge is San Francisco''s most recognizable landmark, offering scenic walking paths, panoramic bay views, and access to nearby parks.','Bring a jacket regardless of season, as the bridge is often windy and cool. Watch for bicycle traffic on pedestrian paths.',NULL),
+
+(3,3,'Shibuya Crossing is one of the busiest pedestrian intersections in the world, surrounded by shopping, restaurants, nightlife, and entertainment.','Crowds are heaviest during evenings and weekends. Keep personal belongings secure in busy areas.',NULL),
+
+(4,4,'Fushimi Inari Taisha is famous for thousands of vibrant red torii gates leading up Mount Inari, making it one of Kyoto''s most iconic shrines.','Wear comfortable walking shoes since the full shrine trail involves steep uphill walking.',NULL),
+
+(5,5,'The Eiffel Tower offers panoramic views of Paris from multiple observation decks and is one of the world''s most visited monuments.','Reserve tickets in advance whenever possible to reduce wait times during peak travel seasons.',NULL),
+
+(6,6,'The Promenade des Anglais stretches along Nice''s Mediterranean coastline and is popular for walking, cycling, beaches, and seaside dining.','Use sunscreen during warmer months and stay hydrated while exploring the waterfront.',NULL),
+
+(7,7,'The Colosseum is Rome''s most famous ancient amphitheater and a UNESCO World Heritage Site dating back nearly 2,000 years.','Purchase timed-entry tickets before arrival and expect extensive walking over uneven stone surfaces.',NULL),
+
+(8,8,'Rialto Bridge crosses Venice''s Grand Canal and is surrounded by historic markets, canals, and traditional Venetian architecture.','Crowds are busiest midday. Water taxis and vaporetto boats provide convenient transportation nearby.',NULL),
+
+(9,9,'Big Ben and the Palace of Westminster overlook the River Thames and represent one of London''s most recognizable historic districts.','The surrounding area is busy throughout the day. Walking and Underground stations provide excellent access.',NULL),
+
+(10,10,'Edinburgh Castle dominates the city skyline and showcases Scotland''s military history, crown jewels, and panoramic city views.','The castle sits atop steep terrain, so wear comfortable shoes and arrive early during festival season.',NULL),
+
+(11,11,'The Sagrada Família is Antoni Gaudí''s unfinished masterpiece and one of Barcelona''s most extraordinary architectural landmarks.','Purchase tickets online ahead of time to avoid long entry lines during tourist season.',NULL),
+
+(12,12,'Plaza Mayor is Madrid''s historic central square surrounded by restaurants, cafés, shops, and centuries-old architecture.','Many cultural events occur here throughout the year. Remain aware of crowds during festivals.',NULL),
+
+(13,13,'The CN Tower offers observation decks, glass floors, and panoramic views over Toronto and Lake Ontario.','Weather conditions may affect visibility from the observation deck. Advance reservations are recommended.',NULL),
+
+(14,14,'Stanley Park is Vancouver''s largest urban park, featuring beaches, forests, cycling paths, and scenic seawall views.','Cyclists and pedestrians share many pathways. Follow posted directional signs for safety.',NULL),
+
+(15,15,'The Zócalo is Mexico City''s historic central plaza surrounded by the National Palace, Metropolitan Cathedral, and cultural landmarks.','Large public gatherings may occur throughout the year. Stay aware of your surroundings in crowded areas.',NULL),
+
+(16,16,'Cancún''s Hotel Zone is home to luxury resorts, beaches, restaurants, shopping centers, and nightlife overlooking the Caribbean Sea.','Monitor weather conditions during hurricane season and stay hydrated in tropical climates.',NULL),
+
+(17,17,'Christ the Redeemer overlooks Rio de Janeiro from Corcovado Mountain, providing panoramic views of the city and coastline.','Purchase transportation tickets early and monitor weather since clouds may reduce visibility.',NULL),
+
+(18,18,'Paulista Avenue is São Paulo''s financial and cultural center, lined with museums, shopping, restaurants, and public events.','Traffic is heavy during weekdays. Walking and metro access are recommended.',NULL),
+
+(19,19,'The Sydney Opera House hosts world-renowned performances and offers guided tours overlooking Sydney Harbour.','Book performances or tours in advance during holiday seasons for best availability.',NULL),
+
+(20,20,'Federation Square is Melbourne''s central gathering place, hosting museums, restaurants, festivals, and outdoor events.','Events occur throughout the year. Check the local schedule before visiting.',NULL),
+
+(21,21,'The Grand Palace served as the official residence of Thai kings and remains one of Bangkok''s most important cultural landmarks.','Visitors must wear clothing that covers shoulders and knees to enter temple grounds.',NULL),
+
+(22,22,'Patong Beach is Phuket''s busiest beach, offering swimming, nightlife, shopping, restaurants, and water sports.','Observe beach safety flags before swimming and avoid strong currents during monsoon season.',NULL),
+
+(23,23,'Gyeongbokgung Palace is Seoul''s largest royal palace and features historic architecture, museums, and ceremonial guard changes.','Free guided tours are available in several languages. Wear comfortable shoes while exploring palace grounds.',NULL),
+
+(24,24,'The Brandenburg Gate is Berlin''s most recognizable monument and symbolizes German unity and European history.','The surrounding plaza is pedestrian-friendly and frequently hosts public celebrations.',NULL),
+
+(25,25,'The Acropolis of Athens preserves some of Ancient Greece''s most significant monuments, including the Parthenon.','Wear sturdy footwear since marble surfaces can become slippery, especially during hot weather.',NULL)
+AS new
+ON DUPLICATE KEY UPDATE
+summary = new.summary,
+readiness_notes = new.readiness_notes,
+picture_url = NULL;
