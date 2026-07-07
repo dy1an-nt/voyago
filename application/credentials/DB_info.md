@@ -20,6 +20,11 @@ Note that these are the only permissions available for this user, but all tables
 | GRANT SELECT, INSERT, CREATE, INDEX ON `VoyaGoDB`.* TO `professor`@`localhost` |
 +--------------------------------------------------------------------------------+
 ```
+Test commands: 
+
+`SELECT destination_id, country_id, name, location_name, address FROM Destination;`
+
+` SELECT * FROM Country;`
 
 ### Navigating VoyaGoDB
 
