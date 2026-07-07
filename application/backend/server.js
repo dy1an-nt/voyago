@@ -11,7 +11,22 @@ const { notFound, errorHandler } = require("./src/middleware/errorHandler");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
+// Whitelist local development ports dynamically and allow authorization tokens
+const allowedOrigins = ['http://localhost:5173', 'http://localhost:5174'];
+app.use(cors({
+  origin: function (origin, callback) {
+    // Allow server-to-server or curl requests (origin is undefined)
+    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true, // Crucial for passing cookies, authorization, and headers safely
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS']
+}));
+
+
 app.use(express.json());
 
 app.use("/api", healthRoutes);
