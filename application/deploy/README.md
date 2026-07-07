@@ -1,10 +1,10 @@
 # Deployment
 
 The site runs on an EC2 server behind **nginx**, serving the static frontend
-from `application/Frontend`.
+from `application/frontend`.
 
 - **Live URL:** http://3.141.244.65
-- **Web root on server:** `/var/www/voyago/application/Frontend`
+- **Web root on server:** `/var/www/voyago/application/frontend`
 - **Entry file:** `index.html` 
 
 ## How to deploy
