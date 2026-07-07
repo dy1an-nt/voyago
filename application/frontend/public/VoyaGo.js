@@ -1,4 +1,9 @@
-﻿const API_BASE_URL = "http://localhost:3000/api";
+﻿// Local dev: frontend (Vite, :5173) and backend (:3000) run on different
+// ports. Production: nginx serves both on the same origin and proxies /api/
+// to the backend (see deploy/nginx-voyago.conf), so a relative path works.
+const API_BASE_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://localhost:3000/api"
+    : "/api";
 
 function normalizeDestinationName(value) {
     return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -291,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (!errorCheck) {
 
-                    const response = await fetch(API_BASE_URL + "/register", {
+                    const response = await fetch(API_BASE_URL + "/auth/register", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
