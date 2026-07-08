@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VoyaGo</title>
     <link rel="stylesheet" href="VoyaGo.css">
-    <script src="VoyaGo.js"></script>
+    <script type="module" src="src/main.js"></script>
 </head>
 
 <body style="background-color: rgb(207, 251, 251);">
@@ -46,11 +46,12 @@
             <span class="close" id="closeModalLoginBtn">&times;</span>
             <h2>Please fill out the below sections</h2>
             <form id="loginForm">
-                <label for="username">Username:</label>
-                <input type="text" id="loginUsername" name="username" placeholder="Enter username" required>
+                <label for="loginEmail">Email:</label>
+                <input type="text" id="loginEmail" name="email" placeholder="Enter email" required>
 
-                <label for="password">Password:</label>
+                <label for="loginPassword">Password:</label>
                 <input type="password" id="loginPassword" name="password" placeholder="Enter password" required><br>
+                <div id="loginErrorMessage" style="color: red; display: none;"></div>
 
                 <button type="submit">Login</button>
             </form>
