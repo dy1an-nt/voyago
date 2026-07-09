@@ -48,7 +48,8 @@
   - `git checkout master`
   - `git fetch && git pull`
 
-  - Note `checkout` switches which branch you are currently editing/working on.
+
+(Note `checkout` switches which branch you are currently editing/working on)
 
 - **Make new branches for features**
   - Any sizable features should be worked on in their own branch.
@@ -59,6 +60,12 @@
   - When you're ready to push your commits:
 
     `git push -u origin <branch-name>`
+
+  - Additionally, you can run the command below so `git push` works in place of the above command: 
+  
+    `git config push.autoSetupRemote true`
+
+    This will automatically set the upstream branch to the default in remote. 
 
 - **Delete finished branches**
     - Keeps branches clean and easy to pick
