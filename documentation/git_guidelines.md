@@ -3,7 +3,6 @@
 
 *This page has been edited to meet the current project's expectations.* 
 
-
 ### Commits
 
 - **Keep short commit titles, details in description**
@@ -38,7 +37,6 @@
 
 ### Branches
 
-#### NOTE: until we implement the incremental process, all commits will be made to `master`.
 ### *** DO NOT delete or merge the `feedback` branch! ***
 
 - **Make sure you are on the correct branch**
@@ -46,10 +44,21 @@
   - `git branch -all` to see all local and remote
   - `git branch --show-current` to show current
 
+- **Pull from master before creating new branch**
+  - `git checkout master`
+  - `git fetch && git pull`
+
+  - Note `checkout` switches which branch you are currently editing/working on.
+
 - **Make new branches for features**
   - Any sizable features should be worked on in their own branch.
   - Name feature branches as `feature/<branch-name>`, in all lower case
   - `git branch <branch-name>`
+  - `git checkout <branch-name>`
+
+  - When you're ready to push your commits:
+
+    `git push -u origin <branch-name>`
 
 - **Delete finished branches**
     - Keeps branches clean and easy to pick
@@ -70,3 +79,4 @@
 ### **Resources**
 - https://www.youtube.com/@philomatics  
 - Git Workflow Explanation: https://nvie.com/posts/a-successful-git-branching-model/ 
+- Git Cheatsheet on Canvas: https://sfsu.instructure.com/courses/70136/files/9307025?module_item_id=3959119
