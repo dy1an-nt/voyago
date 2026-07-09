@@ -79,14 +79,12 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
   `destination_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `trip_id` INT UNSIGNED COMMENT 'optional FK to attach to Trip, but can exist alone for searches',
   `country_id` INT UNSIGNED NOT NULL,
-  `name` VARCHAR(100) NOT NULL,
+  `city` VARCHAR(100) NOT NULL,
   `location_name` VARCHAR(100) NULL DEFAULT NULL,
-  `address` VARCHAR(255) NULL DEFAULT NULL,
   `latitude` DECIMAL(9,6) NULL DEFAULT NULL,
   `longitude` DECIMAL(9,6) NULL DEFAULT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`destination_id`),
+  INDEX `IDX_DESTINATION_NAME` (`city` ASC) VISIBLE,
   INDEX `FK_DESTINATION_TRIPID_idx` (`trip_id` ASC) VISIBLE,
   INDEX `FK_DESTINATION_COUNTRYID_idx` (`country_id` ASC) VISIBLE,
   CONSTRAINT `FK_DESTINATION_TRIPID`
@@ -161,7 +159,7 @@ DROP TABLE IF EXISTS `VoyaGoDB`.`TripStatus` ;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`TripStatus` (
   `trip_status_id` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `status` ENUM('planning', 'upcoming', 'in progress', 'completed') NOT NULL,
+  `status` ENUM('Planning', 'Upcoming', 'In Progress', 'Completed') NOT NULL,
   PRIMARY KEY (`trip_status_id`),
   UNIQUE INDEX `UQ_TRIPSTATUS_STATUS` (`status` ASC) VISIBLE)
 ENGINE = InnoDB;
