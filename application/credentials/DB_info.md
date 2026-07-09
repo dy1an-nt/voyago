@@ -22,7 +22,7 @@ Note that these are the only permissions available for this user, but all tables
 ```
 Test commands: 
 
-`SELECT destination_id, country_id, name, location_name, address FROM Destination;`
+`SELECT destination_id, country_id, city, location_name FROM Destination;`
 
 ` SELECT * FROM Country;`
 
