@@ -1,18 +1,27 @@
-### Coding Standards
-
-- **Follow consistent formatting and naming conventions**
-  - Maintain consistent formatting across the frontend, backend, and database.
+# Coding Standards
+### Naming Conventions (variables, functions, classes)
+- **Be consistent with design document and use natural, easy to understand names for everything.**
+- Make the program “self documenting” by choosing clear, descriptive names.
   - Use Visual Studio Code's **Format Document** before committing or pushing code.
-  - `Shift + Alt + F` (Windows/Linux)
-  - `Shift + Option + F` (macOS)
+    - `Shift + Alt + F` (Windows/Linux)
+    - `Shift + Option + F` (macOS)
 
-- **Follow project naming conventions**
-  - Keeps the codebase consistent and easier to maintain.
+### File Naming and Organization
+- Group files of a similar purpose in folders named in lowercase.
+
+- **React JS Frontend**
+  - PascalCase for files with React syntax (e.g. `MyComponent.jsx`)
+  - camelCase for hook or utility files (e.g. `myFile.js`)
+  - kebab style for CSS files (e.g. `my-file.css`)
+
+### Code Formatting
+- **Ensure naming of objects, DB tables, variables, and methods adheres to M2 Database naming.**
   - Global constants use `SCREAMING_SNAKE_CASE`
   - Database tables and columns use `snake_case`
   - Variables and functions use `camelCase`
-  - Frontend components use `PascalCase`
-  - API route files use `kebab-case`
+- Language guides (do not need to follow everything, but they are good references):
+  - [Google's JavaScript Guide](https://google.github.io/styleguide/jsguide.html#jsdoc-top-file-level-comments)
+  - [AirBnb React/JS Guide](https://google.github.io/styleguide/jsguide.html#jsdoc-top-file-level-comments)
 
 - **Remove unnecessary code before committing**
   - Avoid unused variables, unnecessary `console.log()` statements, duplicate logic, and commented-out code.
