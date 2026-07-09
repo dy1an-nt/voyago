@@ -6,6 +6,7 @@ const healthRoutes = require("./src/routes/health.routes");
 const authRoutes = require("./src/routes/auth.routes");
 const travelerRoutes = require("./src/routes/traveler.routes");
 const destinationRoutes = require("./src/routes/destination.routes");
+const tripRoutes = require("./src/routes/trip.routes");
 const { notFound, errorHandler } = require("./src/middleware/errorHandler");
 
 const app = express();
@@ -18,6 +19,7 @@ app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/travelers", travelerRoutes);
 app.use("/api/destinations", destinationRoutes);
+app.use("/api/trips", tripRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
