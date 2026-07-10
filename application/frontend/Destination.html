@@ -3,58 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <title>Destination Entry</title>
-    <!-- Tailwind Play CDN: compiles utility classes in the browser, no build step. -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!--
-      Pattern for other pages:
-      - One-off layout/spacing goes inline as utility classes on the element.
-      - Classes that JS toggles (.disabled) or assigns to elements it creates
-        (.suggestion-name, .suggestion-details) are kept as named classes and
-        defined once here with @apply, since utility classes can't be
-        conditionally composed from JS without extra plumbing.
-    -->
-    <style type="text/tailwindcss">
-      @layer components {
-        .suggestions li {
-          @apply cursor-pointer px-3 py-2 font-sans hover:bg-gray-100;
-        }
-        .suggestion-name {
-          @apply font-bold;
-        }
-        .suggestion-details {
-          @apply text-xs text-gray-600;
-        }
-        .next_btn {
-          @apply mx-auto mt-4 flex h-9 w-24 items-center justify-center rounded-md bg-orange-500 font-sans text-sm text-white no-underline shadow transition-colors duration-300;
-        }
-        .next_btn:hover {
-          @apply bg-orange-600;
-        }
-        .next_btn.disabled,
-        .next_btn[aria-disabled="true"] {
-          @apply cursor-not-allowed bg-gray-400 hover:bg-gray-400;
-        }
-      }
-    </style>
-  </head>
-  <body class="min-h-screen bg-slate-500 font-sans">
-    <h1 class="pt-10 text-center text-3xl font-bold text-white">Enter your data</h1>
+    <link rel="stylesheet" href="VoyaGo.css">
+    </head>
+  <body style="background-color: slategray;">
+    <h1 style="text-align: center">Enter your data</h1>
 
-    <div class="mt-8 flex flex-col items-center px-4 text-center text-xl">
-      <div class="destination-search relative mx-auto w-full max-w-xs">
-        <input
-          type="text"
-          id="dest_search"
-          placeholder="Enter Destination"
-          autocomplete="off"
-          aria-describedby="destination_validation"
-          class="box-border w-full rounded-md border border-gray-300 px-3 py-2 text-center text-base"
-        />
-        <ul
-          id="destination_suggestions"
-          class="suggestions absolute inset-x-0 top-full z-10 mt-1 hidden list-none rounded-md border border-gray-300 bg-white text-left shadow-lg"
-        ></ul>
-        <p id="destination_validation" class="mt-2 min-h-[18px] font-sans text-sm text-red-900" aria-live="polite"></p>
+    <div style="text-align: center; font-size: 20px; font-family: 'Arial', sans-serif;">
+      <div class="destination-search">
+        <input type="text" id="dest_search" placeholder="Enter Destination" autocomplete="off" aria-describedby="destination_validation">
+        <ul id="destination_suggestions" class="suggestions"></ul>
+        <p id="destination_validation" class="validation-message" aria-live="polite"></p>
       </div>
       <a class="next_btn disabled" href="#" aria-disabled="true">Next</a>
     </div>
