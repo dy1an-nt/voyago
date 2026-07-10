@@ -8,10 +8,21 @@
 #   1. Pulls the latest code
 #   2. Pulls the prebuilt backend image (built by CI) and (re)starts the
 #      mysql + backend containers via Docker Compose
-#   3. Validates the nginx config BEFORE touching the live server
-#   4. Reloads nginx only if the config is valid
-#   5. Verifies the frontend responds with 200 OK
-#   6. Verifies GET /api/health reports the DB as reachable
+#   3. If schema.sql or seeds.sql changed in this pull, mysqldumps the
+#      current database to ~/voyago-db-backups/ on this server, then resets
+#      the mysql volume (down -v) so schema.sql/seeds.sql re-run against a
+#      fresh database. schema.sql is a DROP+CREATE script
+#      (that's how MySQL Workbench forward-engineers it), so it can only be
+#      safely (re)applied against an empty volume - it is NOT safe to run
+#      against a live database with existing rows. This project currently
+#      has no real user data worth preserving across schema changes, so a
+#      full reset is the deliberate tradeoff for keeping this simple; if
+#      that stops being true, this step needs to become a real migration
+#      instead of a reset.
+#   4. Validates the nginx config BEFORE touching the live server
+#   5. Reloads nginx only if the config is valid
+#   6. Verifies the frontend responds with 200 OK
+#   7. Verifies GET /api/health reports the DB as reachable
 #
 # The backend image is built in GitHub Actions and pushed to GHCR instead of
 # being built on this (memory-constrained) instance. GHCR_USER/GHCR_TOKEN are
@@ -27,16 +38,19 @@ APP_DIR="$REPO_DIR/application"
 SITE_URL="http://3.141.244.65"
 HEALTH_URL="$SITE_URL/api/health"
 
-echo "==> Pulling latest code"
-git -C "$REPO_DIR" pull --ff-only
-
-# This script just rewrote itself via the pull above. A bash process reads
-# its script from disk as it goes, so continuing in this same process can
-# execute a corrupted mix of the old and new file. Re-exec the freshly
-# pulled copy in a new process before doing anything else.
 if [ -z "${DEPLOY_REEXECED:-}" ]; then
+  PRE_PULL_COMMIT="$(git -C "$REPO_DIR" rev-parse HEAD)"
+
+  echo "==> Pulling latest code"
+  git -C "$REPO_DIR" pull --ff-only
+
+  # This script just rewrote itself via the pull above. A bash process reads
+  # its script from disk as it goes, so continuing in this same process can
+  # execute a corrupted mix of the old and new file. Re-exec the freshly
+  # pulled copy in a new process before doing anything else, carrying the
+  # pre-pull commit forward so we can still diff against it afterward.
   echo "==> Re-executing updated deploy script"
-  exec env DEPLOY_REEXECED=1 bash "$APP_DIR/deploy/deploy.sh"
+  exec env DEPLOY_REEXECED=1 PRE_PULL_COMMIT="$PRE_PULL_COMMIT" bash "$APP_DIR/deploy/deploy.sh"
 fi
 
 echo "==> Logging in to GHCR"
@@ -45,8 +59,30 @@ echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 echo "==> Pulling latest images"
 docker compose -f "$APP_DIR/docker-compose.yml" pull
 
-echo "==> Starting containers"
-docker compose -f "$APP_DIR/docker-compose.yml" up -d
+if git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/schema.sql application/backend/database/seeds.sql; then
+  echo "==> No database file changes - starting containers, keeping existing data"
+  docker compose -f "$APP_DIR/docker-compose.yml" up -d
+else
+  echo "==> Database files changed - resetting the DB volume and reseeding"
+  echo "WARNING: this destroys all existing rows (accounts, trips, etc.)" >&2
+
+  if docker compose -f "$APP_DIR/docker-compose.yml" exec -T mysql true 2>/dev/null; then
+    echo "==> Backing up database before reset"
+    BACKUP_DIR="$HOME/voyago-db-backups"
+    mkdir -p "$BACKUP_DIR"
+    BACKUP_FILE="$BACKUP_DIR/$(date +%Y%m%d-%H%M%S).sql"
+    DB_PW="$(grep -m1 '^MYSQL_ROOT_PASSWORD=' "$APP_DIR/backend/.env" | cut -d= -f2-)"
+    DB_NAME="$(grep -m1 '^DB_NAME=' "$APP_DIR/backend/.env" | cut -d= -f2-)"
+    docker compose -f "$APP_DIR/docker-compose.yml" exec -T mysql \
+      mysqldump --default-character-set=utf8mb4 -u root -p"$DB_PW" "$DB_NAME" > "$BACKUP_FILE"
+    echo "Backup saved to $BACKUP_FILE"
+  else
+    echo "==> No running mysql container to back up - skipping (first deploy?)"
+  fi
+
+  docker compose -f "$APP_DIR/docker-compose.yml" down -v
+  docker compose -f "$APP_DIR/docker-compose.yml" up -d
+fi
 
 echo "==> Cleaning up old images"
 docker image prune -f
