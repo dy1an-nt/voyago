@@ -1,6 +1,6 @@
 const pool = require("../db/pool");
 
-const MAX_RESULTS = 20;
+const MAX_RESULTS = 50;
 
 // Ranking tiers: exact name > prefix match > substring match > country
 // (Country.country_name, via Destination.country_id) match, alphabetical
@@ -31,4 +31,24 @@ async function search(q) {
   return rows;
 }
 
-module.exports = { search };
+const MAX_POPULAR_RESULTS = 5;
+
+// no popularity column yet, so rank by how often each city shows up
+async function getPopular(limit = MAX_POPULAR_RESULTS) {
+  const [rows] = await pool.execute(
+    `SELECT d.destination_id AS destinationId, d.city AS name, d.location_name AS locationName,
+            d.latitude, d.longitude, c.country_name AS countryName
+     FROM Destination d
+     JOIN Country c ON c.country_id = d.country_id
+     JOIN (
+       SELECT city, country_id, COUNT(*) AS popularity, MIN(destination_id) AS repId
+       FROM Destination
+       GROUP BY city, country_id
+     ) counts ON counts.repId = d.destination_id
+     ORDER BY counts.popularity DESC, d.city ASC
+     LIMIT ${Number(limit)}`
+  );
+  return rows;
+}
+
+module.exports = { search, getPopular };
