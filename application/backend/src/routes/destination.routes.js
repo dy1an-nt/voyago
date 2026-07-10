@@ -18,4 +18,16 @@ router.get("/search", async (req, res, next) => {
   }
 });
 
+router.get("/popular", async (req, res, next) => {
+  try {
+    const parsedLimit = Number.parseInt(req.query.limit, 10);
+    const limit = Number.isInteger(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 100) : undefined;
+
+    const results = await destinationService.getPopular(limit);
+    res.json({ results });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
