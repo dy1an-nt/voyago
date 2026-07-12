@@ -119,4 +119,16 @@ VALUES
     (2, 'In Progress'),
     (3, 'Upcoming'),
     (4, 'Completed')
-AS new
+AS new;
+
+
+-- -----------------------------------------------------
+-- ADDING USER `professor` AS PART OF DOCKER INIT
+-- -----------------------------------------------------
+CREATE USER IF NOT EXISTS 'professor'@'%' IDENTIFIED BY '';
+    GRANT SELECT ON *.* TO 'professor'@'%';
+
+    GRANT SELECT, CREATE, ALTER
+    ON VoyaGoDB.* TO 'professor'@'%';
+
+FLUSH PRIVILEGES;
