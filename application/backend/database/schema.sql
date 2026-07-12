@@ -14,9 +14,9 @@ USE `VoyaGoDB` ;
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Traveler`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `VoyaGoDB`.`Travelers` ;
+DROP TABLE IF EXISTS `VoyaGoDB`.`Traveler` ;
 
-CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Travelers` (
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Traveler` (
   `traveler_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `username` VARCHAR(45) NULL DEFAULT NULL,
   `email` VARCHAR(100) NULL DEFAULT NULL,
