@@ -4,6 +4,7 @@
 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+
 -- -----------------------------------------------------
 -- Schema VoyaGoDB
 -- -----------------------------------------------------
@@ -17,17 +18,26 @@ DROP TABLE IF EXISTS `VoyaGoDB`.`Traveler` ;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Traveler` (
   `traveler_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(100) NOT NULL,
+  `username` VARCHAR(45) NULL DEFAULT NULL,
+  `email` VARCHAR(100) NULL DEFAULT NULL,
+  `password` VARCHAR(255) NULL DEFAULT NULL,
+  `profile_image_url` VARCHAR(255) NULL DEFAULT NULL,
+  `display_name` VARCHAR(35) NULL DEFAULT NULL,
+  `first_name` VARCHAR(45) NULL DEFAULT NULL,
+  `last_name` VARCHAR(45) NULL DEFAULT NULL,
   `profile_id` INT UNSIGNED COMMENT 'optional FK if Traveler chooses to sign up & create account',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`traveler_id`),
+  UNIQUE INDEX `UQ_TRAVELER_EMAIL` (`email` ASC) VISIBLE,
+  UNIQUE INDEX `UQ_TRAVELER_USERNAME` (`username` ASC) VISIBLE,
     CONSTRAINT `FK_TRAVELER_PROFILED`
     FOREIGN KEY (`profile_id`)
     REFERENCES `VoyaGoDB`.`Profile` (`profile_id`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE)
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Profile`
@@ -37,22 +47,18 @@ DROP TABLE IF EXISTS `VoyaGoDB`.`Profile` ;
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Profile` (
   `profile_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `traveler_id` INT UNSIGNED NOT NULL,
-  `email` VARCHAR(100) NOT NULL,
-  `username` VARCHAR(45) NOT NULL,
-  `password_hash` VARCHAR(255) NOT NULL,
   `profile_picture` VARCHAR(255) NULL DEFAULT NULL COMMENT 'URL or path only; binary media is not stored in MySQL',
   `bio` VARCHAR(264) NULL DEFAULT NULL,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`profile_id`),
   UNIQUE INDEX `UQ_PROFILE_TRAVELERID` (`traveler_id` ASC) VISIBLE,
-  UNIQUE INDEX `UQ_PROFILE_EMAIL` (`email` ASC) VISIBLE,
-  UNIQUE INDEX `UQ_PROFILE_USERNAME` (`username` ASC) VISIBLE,
   CONSTRAINT `FK_PROFILE_TRAVELERID`
     FOREIGN KEY (`traveler_id`)
     REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE)
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Country`
@@ -68,7 +74,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Country` (
   UNIQUE INDEX `UQ_COUNTRY_NAME` (`country_name` ASC) VISIBLE,
   UNIQUE INDEX `UQ_COUNTRY_CODE` (`country_code` ASC) VISIBLE
 )
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Destination`
@@ -98,7 +105,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
     ON DELETE RESTRICT
     ON UPDATE CASCADE
 )
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`DestinationSummary`
@@ -118,7 +126,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`DestinationSummary` (
     REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Trip`
@@ -150,7 +159,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Trip` (
     REFERENCES `VoyaGoDB`.`TripStatus` (`trip_status_id`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE)
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`TripStatus`
@@ -162,7 +172,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`TripStatus` (
   `status` ENUM('Planning', 'Upcoming', 'In Progress', 'Completed') NOT NULL,
   PRIMARY KEY (`trip_status_id`),
   UNIQUE INDEX `UQ_TRIPSTATUS_STATUS` (`status` ASC) VISIBLE)
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;

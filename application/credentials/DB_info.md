@@ -5,26 +5,27 @@
 After adding Docker containers to our application, we are no longer accessing our MySQL server through the EC2 instance (where we SSH)
 
 **Instructions to access MySQL shell from Docker container:**
-
-From the base directory of project:
+First, SSH into our EC2 instance (see SSH_config.md)
+Once connected:
 ```
-cd application;
+cd /var/www/voyago/application
 docker compose exec mysql mysql -u professor VoyaGoDB 
 ```
 Note that these are the only permissions available for this user, but all tables can be viewed/accessed
 ```
-+--------------------------------------------------------------------------------+
-| Grants for professor@localhost                                                 |
-+--------------------------------------------------------------------------------+
-| GRANT USAGE ON *.* TO `professor`@`localhost`                                  |
-| GRANT SELECT, INSERT, CREATE, INDEX ON `VoyaGoDB`.* TO `professor`@`localhost` |
-+--------------------------------------------------------------------------------+
++------------------------------------------------------------------------+
+| Grants for professor@%                                                 |
++------------------------------------------------------------------------+
+| GRANT SELECT ON *.* TO `professor`@`%`                                 |
+| GRANT SELECT, INSERT, CREATE, INDEX ON `VoyaGoDB`.* TO `professor`@`%` |
++------------------------------------------------------------------------+
 ```
 Test commands: 
+```
+SELECT destination_id, country_id, city, location_name FROM Destination;
+SELECT * FROM Country;
 
-`SELECT destination_id, country_id, city, location_name FROM Destination;`
-
-` SELECT * FROM Country;`
+SELECT * FROM Traveler;
 
 ### Navigating VoyaGoDB
 
