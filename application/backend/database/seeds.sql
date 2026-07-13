@@ -6,10 +6,33 @@
 SET NAMES utf8mb4;
 
 -- -----------------------------------------------------
+-- Seed data for `VoyaGoDB`.`Currency`
+-- Country.currency_code is now a FK into this table, so it must be seeded first.
+-- -----------------------------------------------------
+INSERT INTO `VoyaGoDB`.`Currency`
+    (`currency_code`, `currency_name`, `symbol`)
+VALUES
+    ('USD','US Dollar','$'),
+    ('JPY','Japanese Yen','¥'),
+    ('EUR','Euro','€'),
+    ('GBP','British Pound','£'),
+    ('CAD','Canadian Dollar','$'),
+    ('MXN','Mexican Peso','$'),
+    ('BRL','Brazilian Real','R$'),
+    ('AUD','Australian Dollar','$'),
+    ('THB','Thai Baht','฿'),
+    ('KRW','South Korean Won','₩'),
+    ('AED','UAE Dirham','د.إ')
+AS new
+ON DUPLICATE KEY UPDATE
+    currency_name = new.currency_name,
+    symbol = new.symbol;
+
+-- -----------------------------------------------------
 -- Seed data for `VoyaGoDB`.`Country`
 -- -----------------------------------------------------
 INSERT INTO `VoyaGoDB`.`Country`
-    (`country_id`, `country_name`, `country_code`, `currency_code`)
+    (`country_id`, `name`, `country_code`, `currency_code`)
 VALUES
     (1,'United States','US','USD'),
     (2,'Japan','JP','JPY'),
@@ -28,7 +51,7 @@ VALUES
     (15,'United Arab Emirates','AE','AED')
 AS new
 ON DUPLICATE KEY UPDATE
-    country_name = new.country_name,
+    name = new.name,
     country_code = new.country_code,
     currency_code = new.currency_code;
 
@@ -36,36 +59,35 @@ ON DUPLICATE KEY UPDATE
 -- Seed data for `VoyaGoDB`.`Destination`
 -- -----------------------------------------------------
 INSERT INTO `VoyaGoDB`.`Destination`
-    (`destination_id`, `trip_id`, `country_id`, `city`, `location_name`, `latitude`, `longitude`)
+    (`destination_id`, `country_id`, `city`, `location_name`, `latitude`, `longitude`)
 VALUES
-    (1,NULL,1,'New York City','Manhattan',40.783100,-73.971200),
-    (2,NULL,1,'San Francisco','Golden Gate Bridge',37.819900,-122.478300),
-    (3,NULL,2,'Tokyo','Shibuya Crossing',35.659500,139.700500),
-    (4,NULL,2,'Kyoto','Fushimi Inari Taisha',34.967100,135.772700),
-    (5,NULL,3,'Paris','Eiffel Tower',48.858400,2.294500),
-    (6,NULL,3,'Nice','Promenade des Anglais',43.695000,7.265000),
-    (7,NULL,4,'Rome','Colosseum',41.890200,12.492200),
-    (8,NULL,4,'Venice','Rialto Bridge',45.438000,12.335800),
-    (9,NULL,5,'London','Big Ben',51.500700,-0.124600),
-    (10,NULL,5,'Edinburgh','Edinburgh Castle',55.948600,-3.199900),
-    (11,NULL,6,'Barcelona','Sagrada Familia',41.403600,2.174400),
-    (12,NULL,6,'Madrid','Plaza Mayor',40.415500,-3.707400),
-    (13,NULL,7,'Toronto','CN Tower',43.642600,-79.387100),
-    (14,NULL,7,'Vancouver','Stanley Park',49.304300,-123.144300),
-    (15,NULL,8,'Mexico City','Zócalo',19.432600,-99.133200),
-    (16,NULL,8,'Cancún','Hotel Zone',21.161900,-86.851500),
-    (17,NULL,9,'Rio de Janeiro','Christ the Redeemer',-22.951900,-43.210500),
-    (18,NULL,9,'São Paulo','Paulista Avenue',-23.561400,-46.655900),
-    (19,NULL,10,'Sydney','Sydney Opera House',-33.856800,151.215300),
-    (20,NULL,10,'Melbourne','Federation Square',-37.817900,144.969100),
-    (21,NULL,11,'Bangkok','Grand Palace',13.750000,100.491300),
-    (22,NULL,11,'Phuket','Patong Beach',7.896500,98.296600),
-    (23,NULL,12,'Seoul','Gyeongbokgung Palace',37.579600,126.977000),
-    (24,NULL,13,'Berlin','Brandenburg Gate',52.516300,13.377700),
-    (25,NULL,14,'Athens','Acropolis of Athens',37.971500,23.725700)
+    (1,1,'New York City','Manhattan',40.783100,-73.971200),
+    (2,1,'San Francisco','Golden Gate Bridge',37.819900,-122.478300),
+    (3,2,'Tokyo','Shibuya Crossing',35.659500,139.700500),
+    (4,2,'Kyoto','Fushimi Inari Taisha',34.967100,135.772700),
+    (5,3,'Paris','Eiffel Tower',48.858400,2.294500),
+    (6,3,'Nice','Promenade des Anglais',43.695000,7.265000),
+    (7,4,'Rome','Colosseum',41.890200,12.492200),
+    (8,4,'Venice','Rialto Bridge',45.438000,12.335800),
+    (9,5,'London','Big Ben',51.500700,-0.124600),
+    (10,5,'Edinburgh','Edinburgh Castle',55.948600,-3.199900),
+    (11,6,'Barcelona','Sagrada Familia',41.403600,2.174400),
+    (12,6,'Madrid','Plaza Mayor',40.415500,-3.707400),
+    (13,7,'Toronto','CN Tower',43.642600,-79.387100),
+    (14,7,'Vancouver','Stanley Park',49.304300,-123.144300),
+    (15,8,'Mexico City','Zócalo',19.432600,-99.133200),
+    (16,8,'Cancún','Hotel Zone',21.161900,-86.851500),
+    (17,9,'Rio de Janeiro','Christ the Redeemer',-22.951900,-43.210500),
+    (18,9,'São Paulo','Paulista Avenue',-23.561400,-46.655900),
+    (19,10,'Sydney','Sydney Opera House',-33.856800,151.215300),
+    (20,10,'Melbourne','Federation Square',-37.817900,144.969100),
+    (21,11,'Bangkok','Grand Palace',13.750000,100.491300),
+    (22,11,'Phuket','Patong Beach',7.896500,98.296600),
+    (23,12,'Seoul','Gyeongbokgung Palace',37.579600,126.977000),
+    (24,13,'Berlin','Brandenburg Gate',52.516300,13.377700),
+    (25,14,'Athens','Acropolis of Athens',37.971500,23.725700)
 AS new
 ON DUPLICATE KEY UPDATE
-    trip_id = new.trip_id,
     country_id = new.country_id,
     city = new.city,
     location_name = new.location_name,
