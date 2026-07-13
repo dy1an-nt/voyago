@@ -17,7 +17,7 @@ function isValidDate(value) {
 
 router.post("/", requireAuth, async (req, res, next) => {
   try {
-    const { name, description, startDate, endDate, interestKeywords, travelerCount } = req.body ?? {};
+    const { name, description, startDate, endDate } = req.body ?? {};
 
     if (!isNonEmptyString(name)) {
       throw new AppError(400, "name is required");
@@ -28,17 +28,12 @@ router.post("/", requireAuth, async (req, res, next) => {
     if (!isValidDate(endDate)) {
       throw new AppError(400, "endDate must be in YYYY-MM-DD format");
     }
-    if (travelerCount !== undefined && travelerCount !== null && !Number.isInteger(travelerCount)) {
-      throw new AppError(400, "travelerCount must be an integer");
-    }
 
     const trip = await tripService.create(req.traveler.travelerId, {
       name: name.trim(),
       description: isNonEmptyString(description) ? description.trim() : null,
       startDate: startDate ?? null,
       endDate: endDate ?? null,
-      interestKeywords: isNonEmptyString(interestKeywords) ? interestKeywords.trim() : null,
-      travelerCount: travelerCount ?? null,
     });
 
     res.status(201).json(trip);

@@ -19,18 +19,11 @@ async function register({ name, email, username, password }) {
     );
     const travelerId = travelerResult.insertId;
 
-    // Profile only carries profile_picture/bio now (and future roles/permissions),
-    // but we still create the row so every account has one to attach those to.
+    // Profile is now mandatory 1:1 with Traveler (schema comment: "exactly 1"),
+    // linked only via Profile.traveler_id - Traveler no longer has a profile_id FK.
     const [profileResult] = await connection.execute(
       "INSERT INTO Profile (traveler_id) VALUES (?)",
       [travelerId]
-    );
-
-    // Traveler.profile_id is the "has an account" link (nullable - a
-    // Traveler can exist without ever signing up); set it now that this one has.
-    await connection.execute(
-      "UPDATE Traveler SET profile_id = ? WHERE traveler_id = ?",
-      [profileResult.insertId, travelerId]
     );
 
     await connection.commit();
@@ -53,9 +46,10 @@ async function register({ name, email, username, password }) {
 
 async function login({ email, password }) {
   const [rows] = await pool.execute(
-    `SELECT traveler_id, display_name, profile_id, email, username, password
-     FROM Traveler
-     WHERE email = ?`,
+    `SELECT t.traveler_id, t.display_name, t.email, t.username, t.password, p.profile_id
+     FROM Traveler t
+     JOIN Profile p ON p.traveler_id = t.traveler_id
+     WHERE t.email = ?`,
     [email]
   );
 
