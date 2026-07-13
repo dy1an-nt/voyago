@@ -1,14 +1,63 @@
--- VoyaGo database schema 
+-- VoyaGo database schema
 -- MySQL Workbench Forward Engineering
-
 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
--- -----------------------------------------------------
--- Schema VoyaGoDB
--- -----------------------------------------------------
+
 CREATE SCHEMA IF NOT EXISTS `VoyaGoDB` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci ;
 USE `VoyaGoDB` ;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Currency`
+-- needs to be made first since Traveler references
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Currency` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Currency` (
+  `currency_code` CHAR(3) NOT NULL COMMENT 'ISO 4217 currency code (ex. USD, EUR, JPY)',
+  `currency_name` VARCHAR(100) NOT NULL,
+  `symbol` VARCHAR(10) NULL DEFAULT NULL,
+  PRIMARY KEY (`currency_code`)
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Country`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Country` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Country` (
+  `country_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `country_code` CHAR(2) NOT NULL COMMENT 'ISO 3166-1 Alpha-2 (ex. US, JP, FR)',
+  `currency_code` CHAR(3) NOT NULL COMMENT 'default/local currency for this country',
+  PRIMARY KEY (`country_id`),
+  UNIQUE INDEX `UQ_COUNTRY_NAME` (`name` ASC) VISIBLE,
+  UNIQUE INDEX `UQ_COUNTRY_CODE` (`country_code` ASC) VISIBLE,
+  INDEX `FK_COUNTRY_CURRENCYCODE_idx` (`currency_code` ASC) VISIBLE,
+  CONSTRAINT `FK_COUNTRY_CURRENCYCODE`
+    FOREIGN KEY (`currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`TripStatus`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`TripStatus` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`TripStatus` (
+  `trip_status_id` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `status` ENUM('Planning', 'Upcoming', 'In Progress', 'Completed') NOT NULL,
+  PRIMARY KEY (`trip_status_id`),
+  UNIQUE INDEX `UQ_TRIPSTATUS_STATUS` (`status` ASC) VISIBLE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Traveler`
@@ -17,88 +66,118 @@ DROP TABLE IF EXISTS `VoyaGoDB`.`Traveler` ;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Traveler` (
   `traveler_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(100) NOT NULL,
-  `profile_id` INT UNSIGNED COMMENT 'optional FK if Traveler chooses to sign up & create account',
+  `username` VARCHAR(45) NULL DEFAULT NULL,
+  `email` VARCHAR(100) NULL DEFAULT NULL,
+  `password` VARCHAR(255) NULL DEFAULT NULL,
+  `display_name` VARCHAR(45) NULL DEFAULT NULL,
+  `first_name` VARCHAR(45) NULL DEFAULT NULL,
+  `last_name` VARCHAR(45) NULL DEFAULT NULL,
+  `home_country_id` INT UNSIGNED NULL DEFAULT NULL,
+  `home_currency_code` CHAR(3) NULL DEFAULT NULL COMMENT 'Traveler preferred/home currency',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`traveler_id`),
-    CONSTRAINT `FK_TRAVELER_PROFILED`
-    FOREIGN KEY (`profile_id`)
-    REFERENCES `VoyaGoDB`.`Profile` (`profile_id`)
-    ON DELETE RESTRICT
-    ON UPDATE CASCADE)
-ENGINE = InnoDB;
+  UNIQUE INDEX `UQ_TRAVELER_EMAIL` (`email` ASC) VISIBLE,
+  UNIQUE INDEX `UQ_TRAVELER_USERNAME` (`username` ASC) VISIBLE,
+  INDEX `FK_TRAVELER_HOMECOUNTRYID_idx` (`home_country_id` ASC) VISIBLE,
+  INDEX `FK_TRAVELER_HOMECURRENCYCODE_idx` (`home_currency_code` ASC) VISIBLE,
+  CONSTRAINT `FK_TRAVELER_HOMECOUNTRYID`
+    FOREIGN KEY (`home_country_id`)
+    REFERENCES `VoyaGoDB`.`Country` (`country_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_TRAVELER_HOMECURRENCYCODE`
+    FOREIGN KEY (`home_currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Profile`
+-- 1 to 1 between Profile and Traveler (exactly 1)
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `VoyaGoDB`.`Profile` ;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Profile` (
   `profile_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `traveler_id` INT UNSIGNED NOT NULL,
-  `email` VARCHAR(100) NOT NULL,
-  `username` VARCHAR(45) NOT NULL,
-  `password_hash` VARCHAR(255) NOT NULL,
   `profile_picture` VARCHAR(255) NULL DEFAULT NULL COMMENT 'URL or path only; binary media is not stored in MySQL',
-  `bio` VARCHAR(264) NULL DEFAULT NULL,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`profile_id`),
   UNIQUE INDEX `UQ_PROFILE_TRAVELERID` (`traveler_id` ASC) VISIBLE,
-  UNIQUE INDEX `UQ_PROFILE_EMAIL` (`email` ASC) VISIBLE,
-  UNIQUE INDEX `UQ_PROFILE_USERNAME` (`username` ASC) VISIBLE,
   CONSTRAINT `FK_PROFILE_TRAVELERID`
     FOREIGN KEY (`traveler_id`)
     REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
-    ON DELETE RESTRICT
-    ON UPDATE CASCADE)
-ENGINE = InnoDB;
-
--- -----------------------------------------------------
--- Table `VoyaGoDB`.`Country`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `VoyaGoDB`.`Country`;
-
-CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Country` (
-  `country_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `country_name` VARCHAR(100) NOT NULL,
-  `country_code` CHAR(2) NOT NULL COMMENT 'ISO 3166-1 Alpha-2 (ex, US - united states; RU - russia)',
-  `currency_code` CHAR(3) NOT NULL COMMENT 'ISO 4217 (USD, EUR, JPY, etc.)',
-  PRIMARY KEY (`country_id`),
-  UNIQUE INDEX `UQ_COUNTRY_NAME` (`country_name` ASC) VISIBLE,
-  UNIQUE INDEX `UQ_COUNTRY_CODE` (`country_code` ASC) VISIBLE
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
 )
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Trip`
+-- traveler_count and is_group_trip omitted since they can
+-- be referenced from GroupTrip and GroupTraveler.
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Trip` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Trip` (
+  `trip_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trip_owner` INT UNSIGNED NOT NULL COMMENT 'traveler_id of Traveler that created this Trip entry',
+  `trip_status_id` TINYINT UNSIGNED NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `description` VARCHAR(255) NULL DEFAULT NULL,
+  `start_date` DATE NULL DEFAULT NULL,
+  `end_date` DATE NULL DEFAULT NULL,
+  `notes` VARCHAR(1000) NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`trip_id`),
+  INDEX `FK_TRIP_TRIPOWNER_idx` (`trip_owner` ASC) VISIBLE,
+  INDEX `FK_TRIP_STATUSID_idx` (`trip_status_id` ASC) VISIBLE,
+  CONSTRAINT `FK_TRIP_TRIPOWNER`
+    FOREIGN KEY (`trip_owner`)
+    REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_TRIP_STATUSID`
+    FOREIGN KEY (`trip_status_id`)
+    REFERENCES `VoyaGoDB`.`TripStatus` (`trip_status_id`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_TRIP_DATES`
+    CHECK (`end_date` IS NULL OR `start_date` IS NULL OR `end_date` >= `start_date`)
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Destination`
+-- see note for TripDestination for omission of trip_id
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `VoyaGoDB`.`Destination`;
+DROP TABLE IF EXISTS `VoyaGoDB`.`Destination` ;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
   `destination_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `trip_id` INT UNSIGNED COMMENT 'optional FK to attach to Trip, but can exist alone for searches',
   `country_id` INT UNSIGNED NOT NULL,
   `city` VARCHAR(100) NOT NULL,
   `location_name` VARCHAR(100) NULL DEFAULT NULL,
   `latitude` DECIMAL(9,6) NULL DEFAULT NULL,
   `longitude` DECIMAL(9,6) NULL DEFAULT NULL,
   PRIMARY KEY (`destination_id`),
-  INDEX `IDX_DESTINATION_NAME` (`city` ASC) VISIBLE,
-  INDEX `FK_DESTINATION_TRIPID_idx` (`trip_id` ASC) VISIBLE,
+  INDEX `DESTINATION_NAME_idx` (`city` ASC) VISIBLE,
   INDEX `FK_DESTINATION_COUNTRYID_idx` (`country_id` ASC) VISIBLE,
-  CONSTRAINT `FK_DESTINATION_TRIPID`
-    FOREIGN KEY (`trip_id`)
-    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
-    ON DELETE SET NULL
-    ON UPDATE CASCADE,
   CONSTRAINT `FK_DESTINATION_COUNTRYID`
     FOREIGN KEY (`country_id`)
     REFERENCES `VoyaGoDB`.`Country` (`country_id`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE
 )
-ENGINE = InnoDB;
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`DestinationSummary`
@@ -117,52 +196,290 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`DestinationSummary` (
     FOREIGN KEY (`destination_id`)
     REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
     ON DELETE CASCADE
-    ON UPDATE CASCADE)
-ENGINE = InnoDB;
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
--- Table `VoyaGoDB`.`Trip`
+-- Table `VoyaGoDB`.`TripInterest`
+-- 1NF fix: keyword interests moved out of Trip.interest_keywords.
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `VoyaGoDB`.`Trip` ;
+DROP TABLE IF EXISTS `VoyaGoDB`.`TripInterest` ;
 
-CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Trip` (
-  `trip_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`TripInterest` (
+  `trip_interest_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trip_id` INT UNSIGNED NOT NULL,
+  `keyword` VARCHAR(100) NOT NULL,
+  PRIMARY KEY (`trip_interest_id`),
+  UNIQUE INDEX `UQ_TRIPINTEREST_TRIP_KEYWORD` (`trip_id`, `keyword` ASC) VISIBLE,
+  CONSTRAINT `FK_TRIPINTEREST_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`TripDestination`
+-- associative entity for the many-to-many relationship between Trip and Destination.
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`TripDestination` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`TripDestination` (
+  `trip_destination_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trip_id` INT UNSIGNED NOT NULL,
+  `destination_id` INT UNSIGNED NOT NULL,
+  `is_primary` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'bool flag for primary destination if a trip contains many destinations',
+  PRIMARY KEY (`trip_destination_id`),
+  UNIQUE INDEX `UQ_TRIPDESTINATION_TRIP_DESTINATION` (`trip_id`, `destination_id` ASC) VISIBLE,
+  INDEX `FK_TRIPDESTINATION_DESTINATIONID_idx` (`destination_id` ASC) VISIBLE,
+  CONSTRAINT `FK_TRIPDESTINATION_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_TRIPDESTINATION_DESTINATIONID`
+    FOREIGN KEY (`destination_id`)
+    REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`GroupTrip`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`GroupTrip` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`GroupTrip` (
+  `group_trip_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trip_id` INT UNSIGNED NOT NULL,
+  `group_name` VARCHAR(100) NOT NULL,
+  PRIMARY KEY (`group_trip_id`),
+  UNIQUE INDEX `UQ_GROUPTRIP_TRIPID` (`trip_id` ASC) VISIBLE,
+  CONSTRAINT `FK_GROUPTRIP_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`GroupTraveler`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`GroupTraveler` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`GroupTraveler` (
+  `group_traveler_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `group_trip_id` INT UNSIGNED NOT NULL,
   `traveler_id` INT UNSIGNED NOT NULL,
-  `trip_status_id` TINYINT UNSIGNED NOT NULL,
-  `name` VARCHAR(100) NOT NULL,
-  `description` VARCHAR(255) NULL DEFAULT NULL,
-  `start_date` DATE NULL DEFAULT NULL,
-  `end_date` DATE NULL DEFAULT NULL,
-  `interest_keywords` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Stores traveler-entered planning keywords/interests without creating a separate entity',
-  `traveler_count` SMALLINT UNSIGNED NULL DEFAULT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`trip_id`),
-  INDEX `FK_TRIP_TRAVELERID_idx` (`traveler_id` ASC) VISIBLE,
-  INDEX `FK_TRIP_STATUSID_idx` (`trip_status_id` ASC) VISIBLE,
-  CONSTRAINT `FK_TRIP_TRAVELERID`
+  `role` ENUM('Coordinator', 'Member') NOT NULL DEFAULT 'Member',
+  `joined_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`group_traveler_id`),
+  UNIQUE INDEX `UQ_GROUPTRAVELER_GROUP_TRAVELER` (`group_trip_id`, `traveler_id` ASC) VISIBLE,
+  INDEX `FK_GROUPTRAVELER_TRAVELERID_idx` (`traveler_id` ASC) VISIBLE,
+  CONSTRAINT `FK_GROUPTRAVELER_GROUPID`
+    FOREIGN KEY (`group_trip_id`)
+    REFERENCES `VoyaGoDB`.`GroupTrip` (`group_trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_GROUPTRAVELER_TRAVELERID`
+    FOREIGN KEY (`traveler_id`)
+    REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`HealthRequirement`
+-- Country-level health requirement.
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`HealthRequirement` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`HealthRequirement` (
+  `health_requirement_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `country_id` INT UNSIGNED NOT NULL,
+  `requirement_name` VARCHAR(150) NOT NULL,
+  `description` VARCHAR(1000) NULL DEFAULT NULL,
+  `is_required` TINYINT(1) NOT NULL DEFAULT 0,
+  `source_url` VARCHAR(500) NULL DEFAULT NULL,
+  `retrieved_at` DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY (`health_requirement_id`),
+  INDEX `FK_HEALTHREQUIREMENT_COUNTRYID_idx` (`country_id` ASC) VISIBLE,
+  CONSTRAINT `FK_HEALTHREQUIREMENT_COUNTRYID`
+    FOREIGN KEY (`country_id`)
+    REFERENCES `VoyaGoDB`.`Country` (`country_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`TravelerHealthRequirement`
+-- individual requirement completion for a specific Traveler and Trip.
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`TravelerHealthRequirement` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`TravelerHealthRequirement` (
+  `traveler_health_requirement_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `traveler_id` INT UNSIGNED NOT NULL,
+  `trip_id` INT UNSIGNED NOT NULL,
+  `health_requirement_id` INT UNSIGNED NOT NULL,
+  `is_completed` TINYINT(1) NOT NULL DEFAULT 0,
+  `completed_at` DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY (`traveler_health_requirement_id`),
+  UNIQUE INDEX `UQ_TRAVELER_HEALTH_REQ` (`traveler_id`, `trip_id`, `health_requirement_id` ASC) VISIBLE,
+  INDEX `FK_THR_TRIPID_idx` (`trip_id` ASC) VISIBLE,
+  INDEX `FK_THR_HEALTHREQUIREMENTID_idx` (`health_requirement_id` ASC) VISIBLE,
+  CONSTRAINT `FK_THR_TRAVELERID`
     FOREIGN KEY (`traveler_id`)
     REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `FK_TRIP_STATUSID`
-    FOREIGN KEY (`trip_status_id`)
-    REFERENCES `VoyaGoDB`.`TripStatus` (`trip_status_id`)
+  CONSTRAINT `FK_THR_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_THR_HEALTHREQUIREMENTID`
+    FOREIGN KEY (`health_requirement_id`)
+    REFERENCES `VoyaGoDB`.`HealthRequirement` (`health_requirement_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`SafetyAdvisory`
+-- Country-level State Department advisory.
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`SafetyAdvisory` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`SafetyAdvisory` (
+  `safety_advisory_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `country_id` INT UNSIGNED NOT NULL,
+  `advisory_level` TINYINT UNSIGNED NOT NULL,
+  `advisory_title` VARCHAR(150) NOT NULL,
+  `description` VARCHAR(1000) NULL DEFAULT NULL,
+  `source_url` VARCHAR(500) NULL DEFAULT NULL,
+  `retrieved_at` DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY (`safety_advisory_id`),
+  INDEX `FK_SAFETYADVISORY_COUNTRYID_idx` (`country_id` ASC) VISIBLE,
+  CONSTRAINT `FK_SAFETYADVISORY_COUNTRYID`
+    FOREIGN KEY (`country_id`)
+    REFERENCES `VoyaGoDB`.`Country` (`country_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_SAFETYADVISORY_LEVEL`
+    CHECK (`advisory_level` BETWEEN 1 AND 4)
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`ActivityWarning`
+-- Location-specific advisory/warning associated with itineraryitem
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`ActivityWarning` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`ActivityWarning` (
+  `activity_warning_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `destination_id` INT UNSIGNED NOT NULL,
+  `activity_keyword` VARCHAR(100) NOT NULL,
+  `warning_title` VARCHAR(150) NOT NULL,
+  `description` VARCHAR(1000) NULL DEFAULT NULL,
+  `severity_level` ENUM('Low', 'Medium', 'High') NOT NULL DEFAULT 'Low',
+  PRIMARY KEY (`activity_warning_id`),
+  INDEX `FK_ACTIVITYWARNING_DESTINATIONID_idx` (`destination_id`) VISIBLE,
+  INDEX `IDX_ACTIVITYWARNING_KEYWORD` (`activity_keyword`) VISIBLE,
+  CONSTRAINT `FK_ACTIVITYWARNING_DESTINATIONID`
+    FOREIGN KEY (`destination_id`)
+    REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`ExchangeRate`
+-- References Currency directly because exchange rates are between currencies, not countries.
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`ExchangeRate` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`ExchangeRate` (
+  `exchange_rate_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `base_currency_code` CHAR(3) NOT NULL,
+  `target_currency_code` CHAR(3) NOT NULL,
+  `rate_value` DECIMAL(18,8) NOT NULL,
+  `source_name` VARCHAR(100) NULL DEFAULT NULL,
+  `retrieved_at` DATETIME NOT NULL,
+  PRIMARY KEY (`exchange_rate_id`),
+  INDEX `IDX_EXCHANGERATE_PAIR` (`base_currency_code`, `target_currency_code`, `retrieved_at`) VISIBLE,
+  INDEX `FK_EXCHANGERATE_TARGETCURRENCYCODE_idx` (`target_currency_code` ASC) VISIBLE,
+  CONSTRAINT `FK_EXCHANGERATE_BASECURRENCYCODE`
+    FOREIGN KEY (`base_currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
     ON DELETE RESTRICT
-    ON UPDATE CASCADE)
-ENGINE = InnoDB;
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_EXCHANGERATE_TARGETCURRENCYCODE`
+    FOREIGN KEY (`target_currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_EXCHANGERATE_VALUE`
+    CHECK (`rate_value` > 0)
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
--- Table `VoyaGoDB`.`TripStatus`
+-- Table `VoyaGoDB`.`Budget`
+-- References Currency directly because a trip budget can be in the traveler's selected currency.
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `VoyaGoDB`.`TripStatus` ;
+DROP TABLE IF EXISTS `VoyaGoDB`.`Budget` ;
 
-CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`TripStatus` (
-  `trip_status_id` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `status` ENUM('Planning', 'Upcoming', 'In Progress', 'Completed') NOT NULL,
-  PRIMARY KEY (`trip_status_id`),
-  UNIQUE INDEX `UQ_TRIPSTATUS_STATUS` (`status` ASC) VISIBLE)
-ENGINE = InnoDB;
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Budget` (
+  `budget_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trip_id` INT UNSIGNED NOT NULL,
+  `budget_ceiling` DECIMAL(10,2) NOT NULL,
+  `currency_code` CHAR(3) NOT NULL,
+  `exchange_rate_id` INT UNSIGNED NULL DEFAULT NULL,
+  `notes` VARCHAR(1000) NULL DEFAULT NULL,
+  PRIMARY KEY (`budget_id`),
+  UNIQUE INDEX `UQ_BUDGET_TRIPID` (`trip_id`) VISIBLE,
+  INDEX `FK_BUDGET_CURRENCYCODE_idx` (`currency_code` ASC) VISIBLE,
+  INDEX `FK_BUDGET_EXCHANGERATEID_idx` (`exchange_rate_id`) VISIBLE,
+  CONSTRAINT `FK_BUDGET_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_BUDGET_CURRENCYCODE`
+    FOREIGN KEY (`currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_BUDGET_EXCHANGERATEID`
+    FOREIGN KEY (`exchange_rate_id`)
+    REFERENCES `VoyaGoDB`.`ExchangeRate` (`exchange_rate_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_BUDGET_CEILING`
+    CHECK (`budget_ceiling` >= 0)
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
 
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
