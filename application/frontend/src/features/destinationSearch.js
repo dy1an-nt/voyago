@@ -23,7 +23,7 @@ export function initDestinationSearch() {
     }
 
     function setNextDestination(destination) {
-        nextBtn.href = `Itinerary.html?destination=${encodeURIComponent(destination.name)}`;
+        nextBtn.href = `Budget.html?destination=${encodeURIComponent(destination.name)}`;
         nextBtn.classList.remove("disabled");
         nextBtn.setAttribute("aria-disabled", "false");
         setValidationMessage("");
