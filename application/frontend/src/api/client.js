@@ -13,6 +13,17 @@ export async function fetchDestinationSuggestions(query) {
     return Array.isArray(data.results) ? data.results : [];
 }
 
+export async function fetchPopularDestinations(limit = 5) {
+    const response = await fetch(`${API_BASE_URL}/destinations/popular?limit=${limit}`);
+
+    if (!response.ok) {
+        throw new Error("Popular destinations request failed.");
+    }
+
+    const data = await response.json();
+    return Array.isArray(data.results) ? data.results : [];
+}
+
 export async function registerAccount({ name, email, username, password }) {
     const response = await fetch(API_BASE_URL + "/auth/register", {
         method: "POST",

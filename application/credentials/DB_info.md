@@ -13,12 +13,12 @@ docker compose exec mysql mysql -u professor VoyaGoDB
 ```
 Note that these are the only permissions available for this user, but all tables can be viewed/accessed
 ```
-+------------------------------------------------------------------------+
-| Grants for professor@%                                                 |
-+------------------------------------------------------------------------+
-| GRANT SELECT ON *.* TO `professor`@`%`                                 |
-| GRANT SELECT, INSERT, CREATE, INDEX ON `VoyaGoDB`.* TO `professor`@`%` |
-+------------------------------------------------------------------------+
++------------------------------------------------------------------+
+| Grants for professor@%                                           |
++------------------------------------------------------------------+
+| GRANT SELECT ON *.* TO `professor`@`%`                           |
+| GRANT SELECT, CREATE, ALTER ON `VoyaGoDB`.* TO `professor`@`%`   |
++------------------------------------------------------------------+
 ```
 Test commands: 
 ```
@@ -26,6 +26,13 @@ SELECT destination_id, country_id, city, location_name FROM Destination;
 SELECT * FROM Country;
 
 SELECT * FROM Traveler;
+```
+
+**To verify a registered account:** after signing up on the site (http://3.141.244.65), run
+`SELECT username, email, created_at FROM Traveler;` — your account should appear.
+
+*Note: redeploys that change the database schema/seed files reset the database
+(user-created accounts are cleared), so verify your account soon after registering.*
 
 ### Navigating VoyaGoDB
 

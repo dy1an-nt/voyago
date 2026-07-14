@@ -217,6 +217,19 @@
         background-color: #f0f0f0;
       }
 
+      /* non-clickable "no matches" header above the popular fallback */
+      .suggestions li.suggestion-header {
+        cursor: default;
+        font-size: 12px;
+        font-style: italic;
+        color: #777777;
+        border-bottom: 1px solid #eeeeee;
+      }
+
+      .suggestions li.suggestion-header:hover {
+        background-color: white;
+      }
+
       .suggestion-name {
         font-weight: bold;
         color: #555555;

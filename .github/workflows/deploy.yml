@@ -8,6 +8,12 @@ on:
       - 'application/**'
   workflow_dispatch:
 
+# Never run two deploys at once (they race on the server and one fails);
+# queue the newest and cancel any waiting older run.
+concurrency:
+  group: deploy-to-ec2
+  cancel-in-progress: false
+
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/csc648-848-su26-project-sciber-dragons-05-backend
 
