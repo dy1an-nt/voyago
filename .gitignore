@@ -13,6 +13,7 @@ dist/
 # from MySQL Workbench
 *.bak
 *.mwb.bak
+*.mwb.beforefix
 
 # logs
 logs
