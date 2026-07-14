@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -15,7 +15,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
-  <link rel="stylesheet" href="../frontend/SignUp.css" />
+  <link rel="stylesheet" href="./SignUp.css" />
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
 </head>
 
 <body>
@@ -25,7 +28,7 @@
       <i class="fa-solid fa-list"></i>
     </div>
 
-    <a href="./landing.html" class="nav-logo">
+    <a href="./Index.html" class="nav-logo">
       <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
     </a>
 
@@ -35,7 +38,7 @@
     </div>
 
     <div class="nav-links">
-      <a href="./landing.html">
+      <a href="./Home.html">
         <i class="fa-solid fa-house"></i>
         Home
       </a>
@@ -70,61 +73,104 @@
     </div>
   </nav>
 
-  <main class="signup-page">
-    <section class="signup-card">
-      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo" class="form-logo">
+<main class="signup-page">
+  <section class="signup-card">
+    <img 
+      src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" 
+      alt="VoyaGo Logo" 
+      class="form-logo"
+    >
 
-      <h1>Welcome</h1>
-      <p class="subtitle">Sign up to start your journey</p>
+    <h1>Welcome</h1>
+    <p class="subtitle">Sign up to start your journey</p>
 
-      <form>
-        <label for="username">Username</label>
-        <div class="input-group">
-          <span>☻</span>
-          <input id="username" type="text" placeholder="Enter your username" />
-        </div>
+    <form id="createAccountForm">
 
-        <label for="email">Email</label>
-        <div class="input-group">
-          <span>✉</span>
-          <input id="email" type="email" placeholder="Enter your email address" />
-        </div>
+      <label for="name">Name</label>
+      <div class="input-group">
+        <i class="fa-solid fa-user"></i>
+        <input 
+          id="name" 
+          name="name" 
+          type="text" 
+          placeholder="Enter your name" 
+          required 
+        />
+      </div>
 
-        <label for="password">Password</label>
-        <div class="input-group">
-          <span>▣</span>
-          <input id="password" type="password" placeholder="Enter your password" />
-        </div>
+      <label for="username">Username</label>
+      <div class="input-group">
+        <i class="fa-solid fa-circle-user"></i>
+        <input 
+          id="username" 
+          name="username" 
+          type="text" 
+          placeholder="Enter your username" 
+          required 
+        />
+      </div>
 
-        <div class="password-rules">
-          <ul>
-            <li>One special character</li>
-            <li>8 characters minimum</li>
-          </ul>
+      <label for="email">Email</label>
+      <div class="input-group">
+        <i class="fa-regular fa-envelope"></i>
+        <input 
+          id="email" 
+          name="email" 
+          type="email" 
+          placeholder="Enter your email address" 
+          required 
+        />
+      </div>
 
-          <ul>
-            <li>One uppercase character</li>
-            <li>One number</li>
-          </ul>
-        </div>
+      <label for="password">Password</label>
+      <div class="input-group">
+        <i class="fa-solid fa-lock"></i>
+        <input 
+          id="password" 
+          name="password" 
+          type="password" 
+          placeholder="Enter your password" 
+          required 
+        />
+      </div>
 
-        <label for="confirm-password">Retype Password</label>
-        <div class="input-group">
-          <span>▣</span>
-          <input id="confirm-password" type="password" placeholder="Retype your password" />
-        </div>
+      <div class="password-rules">
+        <ul>
+          <li>One special character</li>
+          <li>8 characters minimum</li>
+        </ul>
 
-        <button type="submit">Sign Up</button>
-      </form>
+        <ul>
+          <li>One uppercase character</li>
+          <li>One number</li>
+        </ul>
+      </div>
 
-      <div class="divider"></div>
+      <label for="confirm-password">Retype Password</label>
+      <div class="input-group">
+        <i class="fa-solid fa-lock"></i>
+        <input 
+          id="confirm-password" 
+          name="confirm-password"
+          type="password" 
+          placeholder="Retype your password" 
+          required 
+        />
+      </div>
 
-      <p class="bottom-text">
-        Already have an account?
-        <a href="./login.html">Log In</a>
-      </p>
-    </section>
-  </main>
+      <div id="errorMessage" class="error-message"></div>
+
+      <button type="submit">Sign Up</button>
+    </form>
+
+    <div class="divider"></div>
+
+    <p class="bottom-text">
+      Already have an account?
+      <a href="./LogIn.html">Log In</a>
+    </p>
+  </section>
+</main>
 </body>
 
 </html>

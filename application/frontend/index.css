@@ -1,99 +1,134 @@
+/* This is the landing page */
+/* Once Mv2 is settled this will become the new index.css */
+
+:root {
+  --main-font-color: #ffffff;
+  --font-primary: 'Lustria', serif;
+  --font-heading: 'Bacasime Antique', serif;
+  --font-accent: 'Bodoni Moda', serif;
+}
+
 * {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
+html,
 body {
-  margin: 0;
-  background-color: rgb(207, 251, 251);
-  color: #222;
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
   font-family: Arial, sans-serif;
 }
 
-h1 {
-  margin: 32px 16px 20px;
-  color: #ff6b6b;
-  font-size: clamp(42px, 8vw, 60px);
+/* main landing page */
+.main {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+
+  background-image: url("public/assets/VoyaGo-Landing-Background-Pixabay93.gif");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
   text-align: center;
+
+  overflow: hidden;
 }
 
-h2 {
-  margin: 32px 16px 8px;
+/* dark layer overlay for backgground */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 1;
 }
 
-.intro-text,
-.team-heading {
-  max-width: 900px;
-  margin: 24px auto;
-  padding: 0 20px;
-  text-align: center;
-  line-height: 1.45;
-}
+/* content is centered */
+.center-logo {
+  position: relative;
+  z-index: 2;
 
-.intro-text {
-  font-size: clamp(18px, 3vw, 25px);
-}
-
-.team-heading {
-  font-size: clamp(24px, 4vw, 30px);
-}
-
-.caption-right {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  width: min(100% - 32px, 960px);
-  margin: 24px auto 48px;
-}
-
-.team-member {
-  display: grid;
-  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
-  gap: 28px;
   align-items: center;
-  margin: 0;
+  justify-content: center;
+
+  color: white;
+  padding: 20px;
 }
 
-.company-logo {
+/* image logo */
+.center-logo img {
+  width: min(800px, 85vw);
+  height: auto;
   display: block;
-  width: 40%;
-  aspect-ratio: 1/1;
-  object-fit: cover;
-  border-radius: 8px;
-  justify-self: center;
+  margin-bottom: 10px;
 }
 
-.team-photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 8px;
+/* h2: 'travel planner' */
+.center-logo h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.8rem, 6vw, 4.5rem);
+  font-weight: 400;
+  color: white;
+  margin-bottom: 35px;
 }
 
-.team-member figcaption {
-  min-width: 0;
-  font-size: clamp(17px, 2.2vw, 25px);
-  line-height: 1.35;
-  overflow-wrap: break-word;
+/* button: 'learn more' */
+.button-learn-more {
+  font-family: Arial, sans-serif;
+  color: white;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  border: 1px solid white;
+  border-radius: 6px;
+
+  padding: 14px 44px;
+  font-size: 1rem;
+  letter-spacing: 1px;
+
+  background: rgba(255, 255, 255, 0.05);
+  transition: 0.25s ease;
 }
 
-.highlight::first-line {
-  color: red;
-  font-weight: bold;
+.button-learn-more:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
 }
 
-@media (max-width: 700px) {
-  .team-member {
-    grid-template-columns: 1fr;
-    gap: 16px;
+/* other devices: tablets */
+@media (max-width: 955px) {
+  .center-logo img {
+    width: min(360px, 85vw);
   }
 
-  .team-photo {
-    max-width: 280px;
-    justify-self: center;
+  .center-logo h2 {
+    font-size: 3rem;
+  }
+}
+
+/* other devices: phones */
+@media (max-width: 480px) {
+  .center-logo img {
+    width: 300px;
   }
 
-  .team-member figcaption {
-    text-align: center;
+  .center-logo h2 {
+    font-size: 2.5rem;
+    margin-bottom: 25px;
+  }
+
+  .button-learn-more {
+    padding: 12px 34px;
+    font-size: 0.9rem;
   }
 }
