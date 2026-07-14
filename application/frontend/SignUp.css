@@ -1,0 +1,365 @@
+:root {
+  --white: #ffffff;
+  --glass: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --nav-bg: rgba(20, 39, 62, 0.95);
+  --input-bg: rgba(29, 53, 80, 0.65);
+  --blue: #325fdc;
+  --teal: #7ee3e5;
+  --font-heading: 'Bacasime Antique', serif;
+  --font-body: 'Lustria', serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  color: var(--white);
+  background-image:
+    linear-gradient(rgba(5, 22, 42, 0.25), rgba(5, 22, 42, 0.45)),
+    url("https://cdn.pixabay.com/photo/2022/07/05/11/06/mountains-7302806_1280.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* navigation */
+.navbar {
+  height: 90px;
+  width: 100%;
+  background: var(--nav-bg);
+
+  display: flex;
+  align-items: center;
+  gap: 28px;
+
+  padding: 0 28px;
+}
+
+.menu-icon {
+  font-size: 2rem;
+  color: white;
+}
+
+.nav-logo img {
+  width: 120px;
+  height: auto;
+  display: block;
+}
+
+.search-box {
+  width: 520px;
+  height: 42px;
+
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 0 15px;
+  margin-left: 70px;
+
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.search-box i {
+  font-size: 1.5rem;
+  color: white;
+}
+
+.search-box input {
+  flex: 1;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: white;
+  font-size: 1rem;
+}
+
+.search-box input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.nav-links {
+  margin-left: auto;
+
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--teal);
+}
+
+.login-link {
+  gap: 10px;
+}
+
+.profile-circle {
+  width: 34px;
+  height: 34px;
+
+  background: #eeeeee;
+  color: #888;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* page layout */
+.signup-page {
+  min-height: calc(100vh - 90px);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 70px 20px;
+}
+
+/* glass sign-up card */
+.signup-card {
+  width: 100%;
+  max-width: 720px;
+
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+
+  background: rgba(118, 157, 195, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+
+  padding: 10px 70px 24px;
+  text-align: center;
+}
+
+.form-logo {
+  width: 210px;
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.signup-card h1 {
+  font-family: var(--font-heading);
+  font-size: 3.4rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.subtitle {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: bold;
+  margin: 8px 0 16px;
+}
+
+/* form */
+form {
+  width: 100%;
+  max-width: 315px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin: 10px 0 6px;
+}
+
+.input-group {
+  height: 41px;
+  border: 1.5px solid white;
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 0 14px;
+  background: var(--input-bg);
+}
+
+.input-group span {
+  color: white;
+  font-size: 1rem;
+}
+
+.input-group input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: white;
+  font-size: 0.95rem;
+}
+
+.input-group input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.password-rules {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+
+  font-size: 0.72rem;
+  line-height: 1.2;
+
+  margin: 6px 0 8px;
+}
+
+.password-rules ul {
+  padding-left: 18px;
+}
+
+button {
+  width: 100%;
+  height: 45px;
+
+  margin-top: 25px;
+
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+
+  background: linear-gradient(#15357f, #5d88ff);
+  color: white;
+
+  font-size: 1.1rem;
+  font-weight: bold;
+
+  cursor: pointer;
+  box-shadow: inset 0 1px 8px rgba(255, 255, 255, 0.3);
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+
+.divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.45);
+  margin: 35px 0 20px;
+}
+
+.bottom-text {
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.bottom-text a {
+  color: var(--teal);
+  text-decoration: none;
+}
+
+.bottom-text a:hover {
+  text-decoration: underline;
+}
+
+/* responsiveness */
+@media (max-width: 1100px) {
+  .search-box {
+    width: 360px;
+    margin-left: 20px;
+  }
+
+  .nav-links {
+    gap: 14px;
+  }
+
+  .nav-links a {
+    font-size: 0.85rem;
+  }
+}
+
+/* other devices: tablet */
+@media (max-width: 850px) {
+  .navbar {
+    height: auto;
+    min-height: 90px;
+
+    flex-wrap: wrap;
+    justify-content: center;
+
+    padding: 18px;
+  }
+
+  .search-box {
+    order: 3;
+    width: 90%;
+    margin-left: 0;
+  }
+
+  .nav-links {
+    order: 4;
+    width: 100%;
+
+    flex-wrap: wrap;
+    justify-content: center;
+
+    margin-left: 0;
+  }
+
+  .signup-page {
+    min-height: auto;
+    padding: 40px 15px;
+  }
+
+  .signup-card {
+    padding: 20px 30px 24px;
+  }
+}
+
+/* other devices: phone */
+@media (max-width: 480px) {
+  .form-logo {
+    width: 170px;
+  }
+
+  .signup-card h1 {
+    font-size: 2.8rem;
+  }
+
+  form {
+    max-width: 100%;
+  }
+
+  .password-rules {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
