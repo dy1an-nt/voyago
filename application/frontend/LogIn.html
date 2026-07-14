@@ -18,7 +18,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
-  <link rel="stylesheet" href="../frontend/LogIn.css" />
+  <link rel="stylesheet" href="./LogIn.css" />
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
 </head>
 
 <body>
@@ -29,7 +32,7 @@
       <i class="fa-solid fa-list"></i>
     </div>
 
-    <a href="./landing.html" class="nav-logo">
+    <a href="./index.html" class="nav-logo">
       <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
     </a>
 
@@ -39,32 +42,32 @@
     </div>
 
     <div class="nav-links">
-      <a href="./VoyaGo.html">
+      <a href="./Home.html">
         <i class="fa-solid fa-house"></i>
         Home
       </a>
 
-      <a href="./dashboard.html">
+      <a href="./Dashboard.html">
         <i class="fa-solid fa-table-cells"></i>
         Dashboard
       </a>
 
-      <a href="./trips.html">
+      <a href="./Trips.html">
         <i class="fa-solid fa-umbrella-beach"></i>
         Trips
       </a>
 
-      <a href="./currency.html">
+      <a href="./Currency.html">
         <i class="fa-solid fa-dollar-sign"></i>
         Currency
       </a>
 
-      <a href="./documents.html">
+      <a href="./Documents.html">
         <i class="fa-regular fa-folder-open"></i>
         Documents
       </a>
 
-      <a href="./signup.html" class="login-nav-link">
+      <a href="./SignUp.html" class="login-nav-link">
         <span class="profile-circle">
           <i class="fa-solid fa-user"></i>
         </span>
@@ -85,19 +88,21 @@
 
       <form class="login-form" id="loginForm">
 
-        <label for="email">Email</label>
+        <label for="loginEmail">Email</label>
         <div class="input-box">
           <i class="fa-regular fa-envelope"></i>
-          <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+          <input type="email" id="loginEmail" name="email" placeholder="Enter your email address" required>
         </div>
 
-        <label for="password">Password</label>
+        <label for="loginPassword">Password</label>
         <div class="input-box">
           <i class="fa-solid fa-lock"></i>
-          <input type="password" id="password" name="password" placeholder="Enter your password" required>
+          <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required>
         </div>
 
         <a href="#" class="forgot-password">Forgot password?</a>
+
+        <div id="loginErrorMessage" style="color: red; display: none;"></div>
 
         <button type="submit" class="login-button">Log In</button>
       </form>
@@ -106,7 +111,7 @@
 
       <p class="create-account-text">
         Don’t have an account?
-        <a href="./signup.html">Create Account</a>
+        <a href="./SignUp.html">Create Account</a>
       </p>
 
     </section>
