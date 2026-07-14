@@ -1,31 +1,12 @@
-/* Design tokens taken directly from your VoyaGo environment */
-:root { 
-  --navy: #032f43; 
-  --blue: #28a8ea; 
-  --orange: #ff7420; 
-}
-
-* { 
-  box-sizing: border-box; 
-}
-
-body { 
-  margin: 0; 
-  min-height: 100vh; 
-  overflow: auto; 
-  color: #fff; 
-  font-family: Arial, sans-serif;
-  background: var(--navy);
-}
-
-/* Top utility dashboard styling matching destination screen */
+/* ==========================================================================
+   1. DASHBOARD NAVBAR (TOPBAR) LAYOUT - CENTERED LOGO
+   ========================================================================== */
 .topbar { 
   height: 88px; 
   padding: 8px 19px; 
   background: var(--navy); 
   display: flex; 
   align-items: center; 
-  gap: 21px; 
   position: relative; 
   z-index: 30; 
 }
@@ -46,6 +27,7 @@ body {
   background: #fff; 
 }
 
+/* Perfect absolute center alignment for the VoyaGo logo box */
 .brand { 
   width: 110px; 
   height: 78px; 
@@ -53,6 +35,10 @@ body {
   border-radius: 42px; 
   background: #292929; 
   object-fit: contain; 
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .home-link { 
@@ -66,64 +52,46 @@ body {
   letter-spacing: 3px; 
 }
 
-.home-icon { 
-  width: 47px; 
-  height: 39px; 
-  background: #fff; 
-  position: relative; 
-  margin-top: 13px; 
-  border-radius: 2px; 
-  transform: scale(.8); 
+/* ==========================================================================
+   2. SCROLL INTEGRATION & SCREEN VIEWPORT UNLOCKS
+   ========================================================================== */
+html, 
+body,
+body.DataEntryBackground {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh !important;
 }
 
-.home-icon::before { 
-  content: ''; 
-  position: absolute; 
-  left: -6px; 
-  top: -22px; 
-  border-left: 30px solid transparent; 
-  border-right: 30px solid transparent; 
-  border-bottom: 28px solid #fff; 
+/* Reconfigured container forcing natural vertical document layout stacking */
+main.about-page-container {
+  display: block !important;
+  width: 100% !important;
+  min-height: calc(100vh - 88px) !important;
+  padding: 44px 24px 100px 24px !important; 
+  box-sizing: border-box !important;
 }
 
-.home-icon::after { 
-  content: ''; 
-  position: absolute; 
-  bottom: 0; 
-  left: 19px; 
-  width: 11px; 
-  height: 20px; 
-  background: var(--navy); 
+/* Glassmorphic main summary anchor panel container */
+.entry-card {
+  max-width: 1100px;
+  width: 100% !important;
+  min-height: auto !important;
+  margin: 0 auto !important;
+  padding: 44px;
+  box-sizing: border-box !important;
 }
 
-/* Layout structure for the page content container */
-main { 
-  min-height: calc(100vh - 88px); 
-  padding: 40px 22px; 
-  display: flex;
-  flex-direction: column;
-  align-items: center; 
-}
-
-/* Reusing your signature glassmorphism frame rules */
-.entry-card { 
-  width: min(1100px, calc(100vw - 40px)); 
-  padding: 52px; 
-  border: 5px solid rgba(126,161,179,.42); 
-  border-radius: 72px; 
-  background: rgba(4,18,31,.64); 
-  box-shadow: 0 30px 70px rgba(0,0,0,.42), inset 0 0 60px rgba(105,186,227,.10); 
-  backdrop-filter: blur(7px); 
-  position: relative; 
-}
-
-/* Core typography alignment */
+/* ==========================================================================
+   3. INFORMATION BLOCKS & TYPOGRAPHYAccents
+   ========================================================================== */
 h1.page-heading {
   color: var(--orange);
   font-size: 42px;
   letter-spacing: 4px;
   text-transform: uppercase;
-  margin: 0 0 32px 0;
+  margin: 0 0 36px 0;
   text-align: center;
 }
 
@@ -156,18 +124,9 @@ h1.page-heading {
   color: #e2e8f0;
 }
 
-.company-logo { 
-  width: 120px; 
-  height: auto; 
-  margin-bottom: 12px;
-  border-radius: 12px;
-}
-
-.spacer-block {
-  height: 40px;
-}
-
-/* Dynamic profile layout logic replacing old block list structure */
+/* ==========================================================================
+   4. MEET THE TEAM REGION & PROFILE CARD GRID ELEMENTS
+   ========================================================================== */
 .team-heading {
   color: var(--blue);
   font-size: 28px;
@@ -193,7 +152,7 @@ h1.page-heading {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   text-align: center;
 }
 
@@ -208,13 +167,15 @@ h1.page-heading {
 
 figcaption {
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
+  color: #e2e8f0;
 }
 
 .member-name {
   font-size: 18px;
   font-weight: bold;
   color: #fff;
+  margin-bottom: 2px;
 }
 
 .member-role {
@@ -222,11 +183,13 @@ figcaption {
   color: var(--orange);
   font-weight: 600;
   letter-spacing: 1px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
-/* Responsive Breakpoints */
-@media(min-width: 480px) {
+/* ==========================================================================
+   5. RESPONSIVE BREAKPOINTS (FLUID ADJUSTMENTS)
+   ========================================================================== */
+@media(min-width: 580px) {
   .team-member { 
     flex-direction: row; 
     text-align: left; 
@@ -234,7 +197,7 @@ figcaption {
   }
 }
 
-@media(min-width: 768px) {
+@media(min-width: 820px) {
   .intro-grid { 
     grid-template-columns: repeat(3, 1fr); 
   }
