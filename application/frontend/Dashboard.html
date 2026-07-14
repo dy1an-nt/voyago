@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>VoyaGo | Dashboard</title>
+
+  <!-- Google fonts link -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome for icon uses -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="../frontend/Dashboard.css" />
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="navbar">
+    <div class="menu-icon">
+      <i class="fa-solid fa-list"></i>
+    </div>
+
+    <a href="./Home.html" class="nav-logo">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+    </a>
+
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search destinations, activities, documents..." />
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        Home
+      </a>
+
+      <a href="./Dashboard.html" class="active">
+        <i class="fa-solid fa-table-cells"></i>
+        Dashboard
+      </a>
+
+      <a href="./Trips.html">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        Trips
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        Currency
+      </a>
+
+      <a href="./Documents.html">
+        <i class="fa-regular fa-folder-open"></i>
+        Documents
+      </a>
+
+      <a href="#" class="user-link">
+        <span class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </span>
+        DZ
+        <i class="fa-solid fa-chevron-down"></i>
+      </a>
+    </div>
+  </nav>
+
+  <!-- dashboard page -->
+  <main class="dashboard-page">
+
+    <section class="dashboard-card">
+
+      <p class="breadcrumb">
+        Dashboard <span>&gt;</span>
+      </p>
+
+      <h1>Dashboard Overview</h1>
+
+      <div class="dashboard-layout">
+
+        <!-- LEFT SIDE -->
+        <div class="dashboard-left">
+
+          <!-- TOP STAT CARDS -->
+          <section class="stats-grid">
+
+            <article class="stat-card">
+              <div>
+                <h2>Trips</h2>
+                <p class="stat-number">2</p>
+                <p class="stat-label">Total Trips</p>
+              </div>
+
+              <div class="stat-icon">
+                <i class="fa-solid fa-plane-departure"></i>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div>
+                <h2>In Progress</h2>
+                <p class="stat-number">1</p>
+                <p class="stat-label">Active Trips</p>
+              </div>
+
+              <div class="stat-icon">
+                <i class="fa-solid fa-person-walking-luggage"></i>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div>
+                <h2>Upcoming</h2>
+                <p class="stat-number">1</p>
+                <p class="stat-label">Trips</p>
+              </div>
+
+              <div class="stat-icon">
+                <i class="fa-regular fa-calendar-days"></i>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div>
+                <h2>Budget Overview</h2>
+                <p class="stat-money">$999.00</p>
+                <p class="stat-label">Total Spent</p>
+              </div>
+            </article>
+
+          </section>
+
+          <!-- middles cards -->
+          <section class="middle-grid">
+
+            <!-- trip progress -->
+            <article class="progress-card">
+              <h2>Trips Progress</h2>
+
+              <div class="progress-content">
+
+                <div class="progress-left">
+                  <p class="progress-percent">33%</p>
+
+                  <ul class="legend">
+                    <li>
+                      <span class="dot completed"></span>
+                      Completed Trips
+                    </li>
+
+                    <li>
+                      <span class="dot upcoming"></span>
+                      Upcoming Trips
+                    </li>
+
+                    <li>
+                      <span class="dot in-progress"></span>
+                      In Progress
+                    </li>
+
+                    <li>
+                      <span class="dot total"></span>
+                      Trips Total
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="pie-chart"></div>
+
+              </div>
+            </article>
+
+            <!-- next steps -->
+            <article class="next-card">
+              <h2>Next Steps</h2>
+
+              <ul class="task-list">
+                <li>
+                  <span class="check checked">
+                    <i class="fa-solid fa-check"></i>
+                  </span>
+                  Add itinerary items to Solo Canada Trip
+                </li>
+
+                <li>
+                  <span class="check"></span>
+                  Review Budget for Solo Canada Trip
+                </li>
+
+                <li>
+                  <span class="check"></span>
+                  Check safety updates for Japan Trip w/ the boys
+                </li>
+              </ul>
+
+              <a href="#" class="card-link">
+                View All Tasks
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </article>
+
+          </section>
+
+        </div>
+
+        <!-- right side: upcoming trips -->
+        <aside class="upcoming-card">
+
+          <div class="card-header">
+            <h2>Upcoming Trips</h2>
+
+            <a href="./Trips.html">
+              View All
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="trip-row">
+            <div class="trip-img canada-img"></div>
+
+            <div>
+              <h3>Solo Canada Trip</h3>
+              <p>May 1- May 24, 2026</p>
+              <span>13 days</span>
+            </div>
+          </div>
+
+          <div class="trip-row">
+            <div class="trip-img japan-img"></div>
+
+            <div>
+              <h3>Japan Trip w/ the boys</h3>
+              <p>December 18 - December 30, 2026</p>
+              <span>12 days</span>
+            </div>
+          </div>
+
+        </aside>
+
+      </div>
+
+      <!-- bottom row -->
+      <section class="bottom-grid">
+
+        <!-- recent activity -->
+        <article class="activity-card">
+          <h2>Recent Activity</h2>
+
+          <div class="activity-row">
+            <p>• You created a new trip: Solo Canada Trip</p>
+            <span>Just now</span>
+          </div>
+
+          <div class="activity-row">
+            <p>• Safety advisory updated for Japan</p>
+            <span>2 days ago</span>
+          </div>
+
+          <div class="activity-row">
+            <p>• You updated budget for Japan Trip w/ the boys</p>
+            <span>3 days ago</span>
+          </div>
+
+          <a href="#" class="card-link activity-link">
+            View All Activity
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </article>
+
+        <!-- quick actions -->
+        <article class="actions-card">
+          <h2>Quick Actions</h2>
+
+          <ul>
+            <li><a href="./CreateTrip.html">Create New Trip</a></li>
+            <li><a href="./Budget.html">Add Expenses</a></li>
+            <li><a href="./Documents.html">Upload Document</a></li>
+            <li><a href="./Currency.html">Currency Converter</a></li>
+            <li><a href="./CompareTrips.html">Compare Trips</a></li>
+          </ul>
+        </article>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>
