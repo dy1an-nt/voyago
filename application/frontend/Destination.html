@@ -1,22 +1,154 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <title>Destination Entry</title>
-    <link rel="stylesheet" href="VoyaGo.css">
-    </head>
-  <body style="background-color: slategray;">
-    <h1 style="text-align: center">Enter your data</h1>
-
-    <div style="text-align: center; font-size: 20px; font-family: 'Arial', sans-serif;">
-      <div class="destination-search">
-        <input type="text" id="dest_search" placeholder="Enter Destination" autocomplete="off" aria-describedby="destination_validation">
-        <ul id="destination_suggestions" class="suggestions"></ul>
-        <p id="destination_validation" class="validation-message" aria-live="polite"></p>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Destination Entry | VoyaGo</title>
+  <link rel="stylesheet" href="VoyaGo.css">
+  <style>
+    :root { --navy:#032f43; --blue:#28a8ea; --orange:#ff7420; --glass:rgba(8,24,36,.72); }
+    * { box-sizing:border-box; }
+    body.DataEntryBackground { margin:0; min-height:100vh; overflow:auto; color:#fff; font-family:Arial,sans-serif; }
+    .topbar { height:88px; padding:8px 19px; background:var(--navy); display:flex; align-items:center; gap:21px; position:relative; z-index:30; }
+    .menu-button { width:42px; padding:4px 0; border:0; background:none; cursor:pointer; }
+    .menu-button span { display:block; height:6px; margin:6px 0; border-radius:5px; background:#fff; }
+    .brand { width:110px; height:78px; padding:7px; border-radius:42px; background:#292929; object-fit:contain; }
+    .nav-search { width:min(350px,30vw); position:relative; margin-left:40px; }
+    .nav-search::before { content:'⌕'; position:absolute; left:14px; top:5px; color:white; font-size:32px; transform:rotate(-20deg); }
+    .nav-search input { width:100%; height:34px; padding:0 15px 0 43px; border:0; border-radius:18px; background:#8a8a8a; color:#fff; outline:2px solid transparent; }
+    .nav-search input:focus { outline-color:#82d7ff; }
+    .home-link { margin-left:auto; color:#fff; text-decoration:none; display:flex; align-items:center; gap:16px; font-size:20px; letter-spacing:3px; }
+    .home-icon { width:47px; height:39px; background:#fff; position:relative; margin-top:13px; border-radius:2px; transform:scale(.8); }
+    .home-icon::before { content:''; position:absolute; left:-6px; top:-22px; border-left:30px solid transparent; border-right:30px solid transparent; border-bottom:28px solid #fff; }
+    .home-icon::after { content:''; position:absolute; bottom:0; left:19px; width:11px; height:20px; background:var(--navy); }
+    main { min-height:calc(100vh - 88px); padding:22px; display:grid; place-items:center; }
+    .entry-card { width:min(986px,calc(100vw - 40px)); min-height:708px; padding:38px 52px 28px; border:5px solid rgba(126,161,179,.42); border-radius:72px; background:rgba(4,18,31,.64); box-shadow:0 30px 70px rgba(0,0,0,.42),inset 0 0 60px rgba(105,186,227,.10); backdrop-filter:blur(7px); position:relative; overflow:hidden; isolation:isolate; }
+    .entry-card::before { content:''; position:absolute; inset:-10px; z-index:-2; background:url('public/assets/Data-Entry-Background.png') center/cover; filter:blur(4px); transform:scale(1.035); }
+    .entry-card::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(rgba(5,32,48,.48),rgba(5,12,24,.72)); }
+    .visual-row { min-height:365px; position:relative; display:grid; place-items:center; }
+    .globe-stage { display:grid; place-items:center; perspective:900px; }
+    .globe { width:285px; height:285px; border-radius:50%; position:relative; overflow:hidden; background:#041d3a; box-shadow:inset -38px -20px 52px rgba(0,0,18,.86),inset 13px 7px 22px rgba(154,229,255,.32),0 24px 42px rgba(0,0,0,.7),0 0 34px rgba(62,191,255,.32); transform:none; }
+    .globe-texture { position:absolute; inset:0; border-radius:50%; background-image:url('public/assets/earth-equirectangular.png'); background-repeat:repeat-x; background-size:auto 100%; background-position:0 center; transition:background-position 1.35s cubic-bezier(.16,.82,.22,1); will-change:background-position; }
+    .globe::before { content:'';position:absolute;z-index:3;inset:0;border-radius:50%;background:radial-gradient(circle at 27% 20%,rgba(255,255,255,.34),transparent 23%),radial-gradient(circle at 48% 46%,transparent 42%,rgba(0,5,20,.16) 65%,rgba(0,3,15,.74) 100%),linear-gradient(103deg,rgba(141,227,255,.12),transparent 42%,rgba(0,4,20,.35) 76%);box-shadow:inset 0 0 0 2px rgba(151,226,255,.58),inset -15px -4px 28px rgba(0,0,18,.42);pointer-events:none; }
+    .globe::after { content:'';position:absolute;z-index:4;inset:3px;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(151,235,255,.09) 28px 29px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(151,235,255,.07) 32px 33px);mix-blend-mode:screen;pointer-events:none; }
+    .globe.spinning .globe-texture { animation:spin 1s linear infinite; }
+    @keyframes spin { from{background-position:0 center} to{background-position:-570px center} }
+    .summary-card { z-index:5; width:260px; min-height:330px; padding:18px 18px 22px; border:4px solid var(--blue); border-radius:70px; background:rgba(239,239,239,.94); color:#111; text-align:center; letter-spacing:2px; display:flex; flex-direction:column; justify-content:center; opacity:0; transform:translateX(20px); transition:.45s ease; position:absolute;right:0;top:15px; }
+    .summary-card.visible { opacity:1; transform:none; }
+    .summary-connector { position:absolute; z-index:4; left:var(--connector-x,50%); top:var(--connector-y,50%); width:var(--connector-length,145px); height:4px; border-radius:4px; background:linear-gradient(90deg,#d8f7ff,#86d7ff); box-shadow:0 0 7px rgba(146,221,255,.8); transform:rotate(var(--connector-angle,0deg)) scaleX(0); transform-origin:left center; opacity:0; transition:transform .5s ease .18s,opacity .25s ease; pointer-events:none; }
+    .summary-connector::before { content:''; position:absolute; left:-5px; top:-4px; width:12px; height:12px; border-radius:50%; background:#d9f8ff; box-shadow:0 0 9px #8bdcff; }
+    .summary-connector.visible { opacity:1; transform:rotate(var(--connector-angle,0deg)) scaleX(1); }
+    .summary-card h2 { margin:0 0 14px; font-size:16px; text-transform:uppercase; }
+    .summary-card .summary-advisory { margin:0 0 14px; font-size:16px; font-weight:700; line-height:1.35; text-transform:uppercase; }
+    .summary-card p { margin:0; font-weight:700; font-size:13px; line-height:1.5; text-transform:uppercase; }
+    .summary-card .notes { margin-top:12px; font-size:11px; color:#35404a; }
+    .entry-controls { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:16px; }
+    .entry-primary { display:flex; justify-content:center; align-items:flex-start; gap:38px; width:100%; }
+    .destination-search { width:min(465px,60vw); margin:0; }
+    #dest_search { height:62px; border:4px solid var(--blue); border-radius:10px; background:rgba(240,240,240,.82); font-size:25px; font-weight:700; letter-spacing:5px; color:#333; }
+    .view-summary { height:62px; padding:0 17px; border:4px solid var(--blue); border-radius:18px; background:rgba(240,240,240,.88); font-size:16px; font-weight:800; letter-spacing:2px; cursor:pointer; white-space:nowrap; }
+    .view-summary:hover,.view-summary:focus { background:#fff; transform:translateY(-2px); }
+    .validation-message { margin:6px 0 0; color:#ffd4c4; }
+    .next_btn { width:160px;height:64px;margin:0 auto;border-radius:36px;background:var(--orange);font-size:22px;font-weight:800;letter-spacing:3px; }
+    .next_btn.disabled,.next_btn[aria-disabled="true"] { background:#a0a0a0; }
+    .progress { display:grid;grid-template-columns:repeat(4,1fr);align-items:center;position:relative;gap:94px;margin-top:32px; }
+    .progress::before { content:'';position:absolute;left:7%;right:7%;top:31px;height:4px;background:#fff; }
+    .step { height:64px;border-radius:36px;display:grid;place-items:center;position:relative;z-index:1;background:linear-gradient(110deg,#b8dfc5,#89a6df);color:#17202a;font-size:17px;letter-spacing:3px;box-shadow:0 6px 20px rgba(0,0,0,.2); }
+    .step.active { background:linear-gradient(110deg,#c8ffe1,#83b1ff);font-weight:900;text-decoration:underline;font-size:18px; }
+    @media(max-width:760px){.topbar{height:82px;padding:8px 14px;gap:12px}.brand{width:92px;height:68px}.nav-search{display:none}.home-link span{display:none}.entry-card{padding:28px 20px;border-radius:42px}.visual-row{gap:18px}.globe{width:210px;height:210px}.summary-card{width:min(280px,80vw);min-height:220px;border-radius:45px;position:relative;right:auto;top:auto;margin-top:20px}.summary-connector{display:none}.entry-primary{flex-direction:column;align-items:center;gap:10px}.destination-search{width:100%}#dest_search{font-size:17px;letter-spacing:2px}.progress{gap:8px}.step{font-size:11px;letter-spacing:0}.step.active{font-size:12px}}
+  </style>
+</head>
+<body class="DataEntryBackground">
+  <nav class="topbar" aria-label="Main navigation">
+    <button class="menu-button" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <img class="brand" src="public/assets/Voyago-logo.png" alt="VoyaGo">
+    <label class="nav-search"><span class="sr-only"></span><input id="nav_search" type="search" aria-label="Site search"></label>
+    <a class="home-link" href="VoyaGo.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a>
+  </nav>
+  <main>
+    <section class="entry-card" aria-labelledby="page_title">
+      <h1 id="page_title" style="position:absolute;left:-9999px">Choose your destination</h1>
+      <div class="visual-row">
+        <div class="globe-stage"><div id="globe" class="globe" role="img" aria-label="Rotating 3D globe"><div id="globe_texture" class="globe-texture"></div></div></div>
+        <div id="summary_connector" class="summary-connector" aria-hidden="true"></div>
+        <article id="summary_card" class="summary-card" aria-live="polite"><h2 id="summary_title">Destination summary</h2><p class="summary-advisory">Level 2: Increased Caution</p><p id="summary_text">Choose a valid destination and select View Summary.</p><p id="summary_notes" class="notes"></p></article>
       </div>
-      <a class="next_btn disabled" href="#" aria-disabled="true">Next</a>
-    </div>
-
-    <script type="module" src="src/main.js"></script>
-  </body>
+      <div class="entry-controls">
+        <div class="entry-primary">
+          <div class="destination-search">
+            <input type="text" id="dest_search" placeholder="Enter Destination" autocomplete="off" aria-describedby="destination_validation">
+            <ul id="destination_suggestions" class="suggestions"></ul>
+            <p id="destination_validation" class="validation-message" aria-live="polite"></p>
+          </div>
+          <button id="view_summary" class="view-summary" type="button">View Summary</button>
+        </div>
+        <a class="next_btn disabled" href="#" aria-disabled="true">NEXT</a>
+      </div>
+      <div class="progress" aria-label="Trip entry progress"><div class="step active" aria-current="step">Destination</div><div class="step">Budget</div><div class="step">Interest</div><div class="step">Others</div></div>
+    </section>
+  </main>
+  <script type="module" src="src/main.js"></script>
+  <script>
+    const destinationDetails = [
+      [1,'New York City',40.7831,-73.9712,'Manhattan is the cultural and financial heart of New York City, home to Central Park, Times Square, Broadway, and world-famous museums.','Expect heavy pedestrian traffic and extensive walking. Public transportation is the easiest way to navigate Manhattan.'],
+      [2,'San Francisco',37.8199,-122.4783,'The Golden Gate Bridge is San Francisco’s most recognizable landmark, offering scenic walking paths, panoramic bay views, and access to nearby parks.','Bring a jacket regardless of season; the bridge is often windy and cool.'],
+      [3,'Tokyo',35.6595,139.7005,'Shibuya Crossing is one of the busiest pedestrian intersections in the world, surrounded by shopping, restaurants, nightlife, and entertainment.','Crowds are heaviest during evenings and weekends.'],
+      [4,'Kyoto',34.9671,135.7727,'Fushimi Inari Taisha is famous for thousands of vibrant red torii gates leading up Mount Inari.','Wear comfortable walking shoes for the steep uphill trail.'],
+      [5,'Paris',48.8584,2.2945,'The Eiffel Tower offers panoramic views of Paris from multiple observation decks and is one of the world’s most visited monuments.','Reserve tickets in advance whenever possible.'],
+      [6,'Nice',43.695,7.265,'The Promenade des Anglais stretches along Nice’s Mediterranean coastline and is popular for walking, cycling, beaches, and seaside dining.','Use sunscreen and stay hydrated.'],
+      [7,'Rome',41.8902,12.4922,'The Colosseum is Rome’s most famous ancient amphitheater and a UNESCO World Heritage Site dating back nearly 2,000 years.','Expect extensive walking over uneven stone surfaces.'],
+      [8,'Venice',45.438,12.3358,'Rialto Bridge crosses Venice’s Grand Canal and is surrounded by historic markets, canals, and traditional Venetian architecture.','Crowds are busiest midday.'],
+      [9,'London',51.5007,-.1246,'Big Ben and the Palace of Westminster overlook the River Thames and represent one of London’s most recognizable historic districts.','Walking and Underground stations provide excellent access.'],
+      [10,'Edinburgh',55.9486,-3.1999,'Edinburgh Castle dominates the city skyline and showcases Scotland’s military history, crown jewels, and panoramic city views.','The castle sits atop steep terrain.'],
+      [11,'Barcelona',41.4036,2.1744,'The Sagrada Família is Antoni Gaudí’s unfinished masterpiece and one of Barcelona’s most extraordinary landmarks.','Purchase tickets online ahead of time.'],
+      [12,'Madrid',40.4155,-3.7074,'Plaza Mayor is Madrid’s historic central square surrounded by restaurants, cafés, shops, and centuries-old architecture.','Remain aware of crowds during festivals.'],
+      [13,'Toronto',43.6426,-79.3871,'The CN Tower offers observation decks, glass floors, and panoramic views over Toronto and Lake Ontario.','Weather conditions may affect visibility.'],
+      [14,'Vancouver',49.3043,-123.1443,'Stanley Park is Vancouver’s largest urban park, featuring beaches, forests, cycling paths, and scenic seawall views.','Cyclists and pedestrians share many pathways.'],
+      [15,'Mexico City',19.4326,-99.1332,'The Zócalo is Mexico City’s historic central plaza surrounded by the National Palace, Metropolitan Cathedral, and cultural landmarks.','Stay aware of your surroundings in crowded areas.'],
+      [16,'Cancún',21.1619,-86.8515,'Cancún’s Hotel Zone is home to luxury resorts, beaches, restaurants, shopping centers, and nightlife overlooking the Caribbean Sea.','Monitor weather during hurricane season.'],
+      [17,'Rio de Janeiro',-22.9519,-43.2105,'Christ the Redeemer overlooks Rio de Janeiro from Corcovado Mountain, providing panoramic views of the city and coastline.','Clouds may reduce visibility.'],
+      [18,'São Paulo',-23.5614,-46.6559,'Paulista Avenue is São Paulo’s financial and cultural center, lined with museums, shopping, restaurants, and public events.','Walking and metro access are recommended.'],
+      [19,'Sydney',-33.8568,151.2153,'The Sydney Opera House hosts world-renowned performances and offers guided tours overlooking Sydney Harbour.','Book performances or tours in advance.'],
+      [20,'Melbourne',-37.8179,144.9691,'Federation Square is Melbourne’s central gathering place, hosting museums, restaurants, festivals, and outdoor events.','Check the local event schedule before visiting.'],
+      [21,'Bangkok',13.75,100.4913,'The Grand Palace served as the official residence of Thai kings and remains one of Bangkok’s most important cultural landmarks.','Visitors must cover shoulders and knees.'],
+      [22,'Phuket',7.8965,98.2966,'Patong Beach is Phuket’s busiest beach, offering swimming, nightlife, shopping, restaurants, and water sports.','Observe beach safety flags before swimming.'],
+      [23,'Seoul',37.5796,126.977,'Gyeongbokgung Palace is Seoul’s largest royal palace and features historic architecture, museums, and ceremonial guard changes.','Wear comfortable shoes while exploring.'],
+      [24,'Berlin',52.5163,13.3777,'The Brandenburg Gate is Berlin’s most recognizable monument and symbolizes German unity and European history.','The surrounding plaza is pedestrian-friendly.'],
+      [25,'Athens',37.9715,23.7257,'The Acropolis of Athens preserves some of Ancient Greece’s most significant monuments, including the Parthenon.','Wear sturdy footwear; marble can be slippery.']
+    ].map(([id,name,lat,lon,summary,notes])=>({id,name,lat,lon,summary,notes}));
+    const normalize = value => value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    function positionSummaryConnector(globe,card,connector,latitude,longitude){
+      const row=document.querySelector('.visual-row');
+      const rowRect=row.getBoundingClientRect();
+      const globeRect=globe.getBoundingClientRect();
+      const cardRect=card.getBoundingClientRect();
+      const globeCenterX=globeRect.left-rowRect.left+(globeRect.width/2);
+      const endY=cardRect.top-rowRect.top+(cardRect.height/2);
+      const projectedLatitude=Math.max(-90,Math.min(90,latitude));
+      const startX=globeCenterX;
+      const startY=globeRect.top-rowRect.top+((90-projectedLatitude)/180)*globeRect.height-2;
+      const endX=cardRect.left-rowRect.left+2;
+      const deltaX=endX-startX;
+      const deltaY=endY-(startY+2);
+      connector.style.setProperty('--connector-x',`${startX}px`);
+      connector.style.setProperty('--connector-y',`${startY}px`);
+      connector.style.setProperty('--connector-length',`${Math.hypot(deltaX,deltaY)}px`);
+      connector.style.setProperty('--connector-angle',`${Math.atan2(deltaY,deltaX)*180/Math.PI}deg`);
+      connector.dataset.latitude=latitude;
+      connector.dataset.longitude=longitude;
+      globe.setAttribute('aria-label',`3D globe centered on latitude ${latitude}, longitude ${longitude}`);
+    }
+    document.getElementById('view_summary').addEventListener('click',()=>{
+      const input=document.getElementById('dest_search');
+      const match=destinationDetails.find(item=>normalize(item.name)===normalize(input.value));
+      if(!match){document.getElementById('destination_validation').textContent='Please choose a destination from the database suggestions.';input.focus();return;}
+      const globe=document.getElementById('globe');
+      const texture=document.getElementById('globe_texture');
+      const card=document.getElementById('summary_card');
+      const connector=document.getElementById('summary_connector');
+      card.classList.remove('visible'); connector.classList.remove('visible'); globe.classList.add('spinning');
+      setTimeout(()=>{globe.classList.remove('spinning');const longitudeOffset=142.5-((match.lon+180)/360)*570;texture.style.backgroundPosition=`${Math.round(longitudeOffset)}px center`;document.getElementById('summary_title').textContent=match.name;document.getElementById('summary_text').textContent=match.summary;document.getElementById('summary_notes').textContent=match.notes;card.classList.add('visible');positionSummaryConnector(globe,card,connector,match.lat,match.lon);connector.classList.add('visible');},1450);
+    });
+  </script>
+</body>
 </html>
