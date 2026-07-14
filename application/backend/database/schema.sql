@@ -202,6 +202,42 @@ ENGINE = InnoDB,
 DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
+-- Table `VoyaGoDB`.`PointOfInterest`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`PointOfInterest` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`PointOfInterest` (
+  `poi_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `destination_id` INT UNSIGNED NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `poi_type` ENUM('Food Stop', 'Accommodation', 'Attraction', 'Shop', 'Other') NOT NULL,
+  `description` VARCHAR(1000) NULL DEFAULT NULL,
+  `address` VARCHAR(255) NULL DEFAULT NULL,
+  `latitude` DECIMAL(9,6) NULL DEFAULT NULL,
+  `longitude` DECIMAL(9,6) NULL DEFAULT NULL,
+  `estimated_cost` DECIMAL(10,2) NULL DEFAULT NULL,
+  `currency_code` CHAR(3) NULL DEFAULT NULL,
+  PRIMARY KEY (`poi_id`),
+  INDEX `FK_POI_DESTINATIONID_idx` (`destination_id` ASC) VISIBLE,
+  INDEX `FK_POI_CURRENCYCODE_idx` (`currency_code` ASC) VISIBLE,
+  CONSTRAINT `FK_POI_DESTINATIONID`
+    FOREIGN KEY (`destination_id`)
+    REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_POI_CURRENCYCODE`
+    FOREIGN KEY (`currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_POI_ESTIMATED_COST`
+    CHECK (`estimated_cost` IS NULL OR `estimated_cost` >= 0)
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+
+-- -----------------------------------------------------
 -- Table `VoyaGoDB`.`TripInterest`
 -- 1NF fix: keyword interests moved out of Trip.interest_keywords.
 -- -----------------------------------------------------
@@ -444,6 +480,59 @@ ENGINE = InnoDB,
 DEFAULT CHARACTER SET = utf8mb4;
 
 -- -----------------------------------------------------
+-- Table `VoyaGoDB`.`ItineraryItem`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`ItineraryItem` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`ItineraryItem` (
+  `itinerary_item_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trip_id` INT UNSIGNED NOT NULL,
+  `destination_id` INT UNSIGNED NULL DEFAULT NULL,
+  `poi_id` INT UNSIGNED NULL DEFAULT NULL,
+  `activity_warning_id` INT UNSIGNED NULL DEFAULT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `item_type` ENUM('Activity', 'Accommodation', 'Food Stop', 'Transportation', 'Flight', 'Attraction', 'Shop', 'Other') NOT NULL,
+  `description` VARCHAR(1000) NULL DEFAULT NULL,
+  `start_datetime` DATETIME NULL DEFAULT NULL,
+  `end_datetime` DATETIME NULL DEFAULT NULL,
+  `day_number` SMALLINT UNSIGNED NULL DEFAULT NULL,
+  `location_name` VARCHAR(100) NULL DEFAULT NULL,
+  `address` VARCHAR(255) NULL DEFAULT NULL,
+  `travel_time_minutes` SMALLINT UNSIGNED NULL DEFAULT NULL,
+  `flight_details` VARCHAR(500) NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`itinerary_item_id`),
+  INDEX `FK_ITINERARYITEM_TRIPID_idx` (`trip_id` ASC) VISIBLE,
+  INDEX `FK_ITINERARYITEM_DESTINATIONID_idx` (`destination_id` ASC) VISIBLE,
+  INDEX `FK_ITINERARYITEM_POIID_idx` (`poi_id` ASC) VISIBLE,
+  INDEX `FK_ITINERARYITEM_ACTIVITYWARNINGID_idx` (`activity_warning_id` ASC) VISIBLE,
+  CONSTRAINT `FK_ITINERARYITEM_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_ITINERARYITEM_DESTINATIONID`
+    FOREIGN KEY (`destination_id`)
+    REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_ITINERARYITEM_POIID`
+    FOREIGN KEY (`poi_id`)
+    REFERENCES `VoyaGoDB`.`PointOfInterest` (`poi_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_ITINERARYITEM_ACTIVITYWARNINGID`
+    FOREIGN KEY (`activity_warning_id`)
+    REFERENCES `VoyaGoDB`.`ActivityWarning` (`activity_warning_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+
+-- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Budget`
 -- References Currency directly because a trip budget can be in the traveler's selected currency.
 -- -----------------------------------------------------
@@ -480,6 +569,259 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Budget` (
 )
 ENGINE = InnoDB,
 DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Expense`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Expense` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Expense` (
+  `expense_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `budget_id` INT UNSIGNED NOT NULL,
+  `itinerary_item_id` INT UNSIGNED NOT NULL,
+  `paid_by_traveler_id` INT UNSIGNED NULL DEFAULT NULL,
+  `description` VARCHAR(255) NOT NULL,
+  `amount` DECIMAL(10,2) NOT NULL,
+  `currency_code` CHAR(3) NOT NULL,
+  `exchange_rate_id` INT UNSIGNED NULL DEFAULT NULL,
+  `expense_status` ENUM('Estimated', 'Confirmed', 'Paid', 'Cancelled') NOT NULL DEFAULT 'Estimated',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`expense_id`),
+  INDEX `FK_EXPENSE_BUDGETID_idx` (`budget_id` ASC) VISIBLE,
+  INDEX `FK_EXPENSE_ITINERARYITEMID_idx` (`itinerary_item_id` ASC) VISIBLE,
+  INDEX `FK_EXPENSE_TRAVELERID_idx` (`paid_by_traveler_id` ASC) VISIBLE,
+  INDEX `FK_EXPENSE_CURRENCYCODE_idx` (`currency_code` ASC) VISIBLE,
+  INDEX `FK_EXPENSE_EXCHANGERATEID_idx` (`exchange_rate_id` ASC) VISIBLE,
+  CONSTRAINT `FK_EXPENSE_BUDGETID`
+    FOREIGN KEY (`budget_id`)
+    REFERENCES `VoyaGoDB`.`Budget` (`budget_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_EXPENSE_ITINERARYITEMID`
+    FOREIGN KEY (`itinerary_item_id`)
+    REFERENCES `VoyaGoDB`.`ItineraryItem` (`itinerary_item_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_EXPENSE_TRAVELERID`
+    FOREIGN KEY (`paid_by_traveler_id`)
+    REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_EXPENSE_CURRENCYCODE`
+    FOREIGN KEY (`currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_EXPENSE_EXCHANGERATEID`
+    FOREIGN KEY (`exchange_rate_id`)
+    REFERENCES `VoyaGoDB`.`ExchangeRate` (`exchange_rate_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_EXPENSE_AMOUNT`
+    CHECK (`amount` >= 0))
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`SharedExpense`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`SharedExpense` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`SharedExpense` (
+  `shared_expense_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `expense_id` INT UNSIGNED NOT NULL,
+  `group_traveler_id` INT UNSIGNED NOT NULL,
+  `share_amount` DECIMAL(10,2) NOT NULL,
+  `currency_code` CHAR(3) NOT NULL,
+  `is_paid` TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`shared_expense_id`),
+  UNIQUE INDEX `UQ_SHAREDEXPENSE_EXPENSE_GROUPTRAVELER` (`expense_id`, `group_traveler_id` ASC) VISIBLE,
+  INDEX `FK_SHAREDEXPENSE_GROUPTRAVELERID_idx` (`group_traveler_id` ASC) VISIBLE,
+  INDEX `FK_SHAREDEXPENSE_CURRENCYCODE_idx` (`currency_code` ASC) VISIBLE,
+  CONSTRAINT `FK_SHAREDEXPENSE_EXPENSEID`
+    FOREIGN KEY (`expense_id`)
+    REFERENCES `VoyaGoDB`.`Expense` (`expense_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_SHAREDEXPENSE_GROUPTRAVELERID`
+    FOREIGN KEY (`group_traveler_id`)
+    REFERENCES `VoyaGoDB`.`GroupTraveler` (`group_traveler_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_SHAREDEXPENSE_CURRENCYCODE`
+    FOREIGN KEY (`currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_SHAREDEXPENSE_AMOUNT`
+    CHECK (`share_amount` >= 0))
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`FlightRecommendation`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`FlightRecommendation` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`FlightRecommendation` (
+  `flight_recommendation_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `trip_id` INT UNSIGNED NOT NULL,
+  `destination_id` INT UNSIGNED NOT NULL,
+  `itinerary_item_id` INT UNSIGNED NULL DEFAULT NULL,
+  `departure_airport` VARCHAR(100) NOT NULL,
+  `arrival_airport` VARCHAR(100) NOT NULL,
+  `airline` VARCHAR(100) NOT NULL,
+  `flight_number` VARCHAR(20) NULL DEFAULT NULL,
+  `departure_datetime` DATETIME NOT NULL,
+  `arrival_datetime` DATETIME NOT NULL,
+  `estimated_price` DECIMAL(10,2) NULL DEFAULT NULL,
+  `currency_code` CHAR(3) NULL DEFAULT NULL,
+  PRIMARY KEY (`flight_recommendation_id`),
+  INDEX `FK_FLIGHT_TRIPID_idx` (`trip_id` ASC) VISIBLE,
+  INDEX `FK_FLIGHT_DESTINATIONID_idx` (`destination_id` ASC) VISIBLE,
+  INDEX `FK_FLIGHT_ITINERARYITEMID_idx` (`itinerary_item_id` ASC) VISIBLE,
+  INDEX `FK_FLIGHT_CURRENCYCODE_idx` (`currency_code` ASC) VISIBLE,
+  CONSTRAINT `FK_FLIGHT_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_FLIGHT_DESTINATIONID`
+    FOREIGN KEY (`destination_id`)
+    REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_FLIGHT_ITINERARYITEMID`
+    FOREIGN KEY (`itinerary_item_id`)
+    REFERENCES `VoyaGoDB`.`ItineraryItem` (`itinerary_item_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_FLIGHT_CURRENCYCODE`
+    FOREIGN KEY (`currency_code`)
+    REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_FLIGHT_DATES`
+    CHECK (`arrival_datetime` >= `departure_datetime`),
+  CONSTRAINT `CHK_FLIGHT_PRICE`
+    CHECK (`estimated_price` IS NULL OR `estimated_price` >= 0))
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- ------------------------------------------------------
+-- Table `VoyaGoDB`.`FoodStop`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`FoodStop` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`FoodStop` (
+  `poi_id` INT UNSIGNED NOT NULL,
+  `cuisine_type` VARCHAR(100) NULL DEFAULT NULL,
+  `price_level` ENUM('Low', 'Medium', 'High') NULL DEFAULT NULL,
+  PRIMARY KEY (`poi_id`),
+  CONSTRAINT `FK_FOODSTOP_POIID`
+    FOREIGN KEY (`poi_id`)
+    REFERENCES `VoyaGoDB`.`PointOfInterest` (`poi_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Accommodation`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Accommodation` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Accommodation` (
+  `poi_id` INT UNSIGNED NOT NULL,
+  `accommodation_type` VARCHAR(100) NULL DEFAULT NULL,
+  `nightly_rate` DECIMAL(10,2) NULL DEFAULT NULL,
+  `rooms_available` SMALLINT UNSIGNED NULL DEFAULT NULL,
+  PRIMARY KEY (`poi_id`),
+  CONSTRAINT `FK_ACCOMMODATION_POIID`
+    FOREIGN KEY (`poi_id`)
+    REFERENCES `VoyaGoDB`.`PointOfInterest` (`poi_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_ACCOMMODATION_NIGHTLYRATE`
+    CHECK (`nightly_rate` IS NULL OR `nightly_rate` >= 0),
+  CONSTRAINT `CHK_ACCOMMODATION_ROOMS`
+    CHECK (`rooms_available` IS NULL OR `rooms_available` >= 0)
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Attraction`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Attraction` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Attraction` (
+  `poi_id` INT UNSIGNED NOT NULL,
+  `attraction_type` VARCHAR(100) NULL DEFAULT NULL,
+  `admission_fee` DECIMAL(10,2) NULL DEFAULT NULL,
+  PRIMARY KEY (`poi_id`),
+  CONSTRAINT `FK_ATTRACTION_POIID`
+    FOREIGN KEY (`poi_id`)
+    REFERENCES `VoyaGoDB`.`PointOfInterest` (`poi_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `CHK_ATTRACTION_ADMISSIONFEE`
+    CHECK (`admission_fee` IS NULL OR `admission_fee` >= 0)
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Shop`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Shop` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Shop` (
+  `poi_id` INT UNSIGNED NOT NULL,
+  `shop_type` VARCHAR(100) NULL DEFAULT NULL,
+  PRIMARY KEY (`poi_id`),
+  CONSTRAINT `FK_SHOP_POIID`
+    FOREIGN KEY (`poi_id`)
+    REFERENCES `VoyaGoDB`.`PointOfInterest` (`poi_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Notification`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Notification` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Notification` (
+  `notification_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `traveler_id` INT UNSIGNED NOT NULL,
+  `trip_id` INT UNSIGNED NULL DEFAULT NULL,
+  `notification_type` ENUM('Advisory Change', 'Health Reminder', 'Trip Status', 'Activity Warning', 'General') NOT NULL,
+  `title` VARCHAR(150) NOT NULL,
+  `message` VARCHAR(1000) NOT NULL,
+  `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `issued_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `read_at` DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY (`notification_id`),
+  INDEX `FK_NOTIFICATION_TRAVELERID_idx` (`traveler_id` ASC) VISIBLE,
+  INDEX `FK_NOTIFICATION_TRIPID_idx` (`trip_id` ASC) VISIBLE,
+  CONSTRAINT `FK_NOTIFICATION_TRAVELERID`
+    FOREIGN KEY (`traveler_id`)
+    REFERENCES `VoyaGoDB`.`Traveler` (`traveler_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `FK_NOTIFICATION_TRIPID`
+    FOREIGN KEY (`trip_id`)
+    REFERENCES `VoyaGoDB`.`Trip` (`trip_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB,
+DEFAULT CHARACTER SET = utf8mb4;
+
 
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
