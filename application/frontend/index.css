@@ -103,7 +103,7 @@ body {
 }
 
 .button-learn-more:hover {
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, .75);
   border-color: white;
   transform: translateY(-2px);
 }
