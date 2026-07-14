@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>VoyaGo | Compare Trips</title>
+
+  <!-- Google fonts link -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome for icon uses -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="Home.css" />
+  <link rel="stylesheet" href="Pages.css" />
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="navbar">
+    <div class="menu-icon">
+      <i class="fa-solid fa-list"></i>
+    </div>
+
+    <a href="./index.html" class="nav-logo">
+      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
+    </a>
+
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search destinations, activities, documents..." />
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        Home
+      </a>
+
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-table-cells"></i>
+        Dashboard
+      </a>
+
+      <a href="./Trips.html" class="active">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        Trips
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        Currency
+      </a>
+
+      <a href="./Documents.html">
+        <i class="fa-regular fa-folder-open"></i>
+        Documents
+      </a>
+
+      <div class="user-menu">
+        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+          <span class="profile-circle">
+            <i class="fa-solid fa-user"></i>
+          </span>
+          DZ
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="user-dropdown" hidden>
+          <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+          <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+          <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- compare trips page -->
+  <main class="home-page">
+
+    <section class="home-card">
+
+      <p class="breadcrumb">
+        Home <span>&gt;</span> Trips <span>&gt;</span> Compare Trips <span>&gt;</span>
+      </p>
+
+      <h1 class="page-title">Compare Trips</h1>
+      <p class="page-subtitle">See your trips side by side to help decide where to focus next.</p>
+
+      <article class="panel">
+        <div style="overflow-x: auto;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Trip</th>
+                <th>Japan Trip w/ the boys</th>
+                <th>Solo Canada Trip</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Destination</td>
+                <td>Japan</td>
+                <td>Canada</td>
+              </tr>
+              <tr>
+                <td>Dates</td>
+                <td>Dec 18 - Dec 30, 2026</td>
+                <td>May 1 - May 24, 2026</td>
+              </tr>
+              <tr>
+                <td>Duration</td>
+                <td>12 days</td>
+                <td>13 days</td>
+              </tr>
+              <tr>
+                <td>Status</td>
+                <td><span class="badge badge-upcoming">Upcoming</span></td>
+                <td><span class="badge badge-progress">In Progress</span></td>
+              </tr>
+              <tr>
+                <td>Budget</td>
+                <td colspan="2">Tracked in the <a href="./Budget.html" style="color: var(--teal);">Budget tool</a></td>
+              </tr>
+              <tr>
+                <td>Itinerary</td>
+                <td colspan="2">View in <a href="./Itinerary.html" style="color: var(--teal);">Itinerary</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>

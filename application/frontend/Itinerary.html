@@ -149,7 +149,7 @@
     <label class="nav-search"><input type="search" aria-label="Site search"></label>
     <div class="nav-actions">
       <a class="back-link" href="Others.html" aria-label="Go back to the other preferences page"><i class="back-icon" aria-hidden="true">←</i><span>Go Back</span></a>
-      <a class="home-link" href="VoyaGo.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a>
+      <a class="home-link" href="Home.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a>
     </div>
   </nav>
 
@@ -225,7 +225,7 @@
             </tbody>
           </table>
         </div>
-        <a class="home-cta" href="VoyaGo.html">Go back to Home</a>
+        <a class="home-cta" href="Home.html">Go back to Home</a>
       </section>
     </article>
   </main>
@@ -237,7 +237,16 @@
     const budgetRaw = saved('budget') || saved('voyagoBudget') || '5000';
     const travelers = saved('travelers') || saved('voyagoTravelers') || '2';
     const currentLocation = saved('currentLocation') || saved('voyagoCurrentLocation') || 'San Jose, CA';
-    const interests = saved('interests') || saved('voyagoInterests') || 'Culture, Food, Nature';
+    let interests = saved('interests') || saved('voyagoInterests') || '';
+    // voyagoInterests is stored as a JSON array (e.g. ["hiking"]) by Interest.html
+    let interestList = [];
+    try {
+      const parsedInterests = JSON.parse(interests);
+      if (Array.isArray(parsedInterests)) interestList = parsedInterests.filter(Boolean);
+    } catch (ignored) {
+      interestList = interests.split(',').map(item => item.trim()).filter(Boolean);
+    }
+    interests = interestList.join(', ') || 'None';
     const startDateRaw = saved('startDate') || saved('voyagoStartDate');
     const endDateRaw = saved('endDate') || saved('voyagoEndDate');
     const requestedDuration = Number(saved('duration') || saved('voyagoDuration'));
@@ -296,10 +305,29 @@
       itineraryDays.appendChild(day);
     }
 
+    // The activity warning highlights the first entered interest; hide it when
+    // the Traveler skipped the interests step (see FR 24.1).
+    const warningSection = document.querySelector('[aria-labelledby="warning-title"]');
+    const flaggedInterest = interestList[0] || '';
+    if (flaggedInterest) {
+      const label = flaggedInterest.charAt(0).toUpperCase() + flaggedInterest.slice(1);
+      warningSection.querySelector('.warning-tag').textContent = label;
+      warningSection.querySelector('.warning-text').innerHTML =
+        `Activities related to <strong>${label.replace(/[<>&]/g, '')}</strong> in <span data-destination>${destination}</span> may carry seasonal risks. Stay informed, follow local guidance, and check weather alerts.`;
+    } else {
+      warningSection.style.display = 'none';
+    }
+
     document.getElementById('rebuild_button').addEventListener('click', event => {
       event.currentTarget.disabled = true;
       event.currentTarget.textContent = 'Itinerary updated';
-      document.getElementById('rebuild_message').textContent = 'Hiking was removed from this prototype itinerary.';
+      const remaining = interestList.slice(1);
+      sessionStorage.setItem('voyagoInterests', JSON.stringify(remaining));
+      document.getElementById('rebuild_message').textContent =
+        `${flaggedInterest ? flaggedInterest.charAt(0).toUpperCase() + flaggedInterest.slice(1) : 'The interest'} was removed. Rebuilding your itinerary...`;
+      const url = new URL(window.location.href);
+      url.searchParams.delete('interests');
+      setTimeout(() => { window.location.href = url.toString(); }, 900);
     });
   </script>
 </body>

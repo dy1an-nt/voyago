@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>VoyaGo | Currency Converter</title>
+
+  <!-- Google fonts link -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome for icon uses -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="Home.css" />
+  <link rel="stylesheet" href="Pages.css" />
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="navbar">
+    <div class="menu-icon">
+      <i class="fa-solid fa-list"></i>
+    </div>
+
+    <a href="./index.html" class="nav-logo">
+      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
+    </a>
+
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search destinations, activities, documents..." />
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        Home
+      </a>
+
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-table-cells"></i>
+        Dashboard
+      </a>
+
+      <a href="./Trips.html">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        Trips
+      </a>
+
+      <a href="./Currency.html" class="active">
+        <i class="fa-solid fa-dollar-sign"></i>
+        Currency
+      </a>
+
+      <a href="./Documents.html">
+        <i class="fa-regular fa-folder-open"></i>
+        Documents
+      </a>
+
+      <div class="user-menu">
+        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+          <span class="profile-circle">
+            <i class="fa-solid fa-user"></i>
+          </span>
+          DZ
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="user-dropdown" hidden>
+          <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+          <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+          <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- currency page -->
+  <main class="home-page">
+
+    <section class="home-card">
+
+      <p class="breadcrumb">
+        Home <span>&gt;</span> Currency <span>&gt;</span>
+      </p>
+
+      <h1 class="page-title">Currency Converter</h1>
+      <p class="page-subtitle">Quickly convert between currencies while you plan your budget.</p>
+
+      <article class="panel">
+        <h2>Convert</h2>
+
+        <form class="currency-form" id="currencyForm">
+          <div class="currency-field">
+            <label for="fromAmount">Amount</label>
+            <input type="number" id="fromAmount" min="0" step="0.01" value="100" required>
+          </div>
+
+          <div class="currency-field">
+            <label for="fromCurrency">From</label>
+            <select id="fromCurrency">
+              <option value="USD" selected>USD - US Dollar</option>
+              <option value="EUR">EUR - Euro</option>
+              <option value="GBP">GBP - British Pound</option>
+              <option value="JPY">JPY - Japanese Yen</option>
+              <option value="CAD">CAD - Canadian Dollar</option>
+              <option value="AUD">AUD - Australian Dollar</option>
+              <option value="MXN">MXN - Mexican Peso</option>
+            </select>
+          </div>
+
+          <button type="button" class="currency-swap" id="swapCurrencies" aria-label="Swap currencies">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i>
+          </button>
+
+          <div class="currency-field">
+            <label for="toCurrency">To</label>
+            <select id="toCurrency">
+              <option value="USD">USD - US Dollar</option>
+              <option value="EUR">EUR - Euro</option>
+              <option value="GBP">GBP - British Pound</option>
+              <option value="JPY" selected>JPY - Japanese Yen</option>
+              <option value="CAD">CAD - Canadian Dollar</option>
+              <option value="AUD">AUD - Australian Dollar</option>
+              <option value="MXN">MXN - Mexican Peso</option>
+            </select>
+          </div>
+
+          <div class="currency-field">
+            <label>&nbsp;</label>
+            <button type="submit" class="upload-btn">Convert</button>
+          </div>
+        </form>
+
+        <p class="currency-result" id="currencyResult"></p>
+        <p class="currency-note">Prototype rates are fixed for demo purposes and are not live market data.</p>
+      </article>
+
+    </section>
+
+  </main>
+
+  <script>
+    // Fixed demo exchange rates relative to USD (prototype only, no live API yet).
+    const RATES = { USD: 1, EUR: 0.92, GBP: 0.79, JPY: 157.8, CAD: 1.36, AUD: 1.52, MXN: 18.1 };
+
+    const form = document.getElementById('currencyForm');
+    const fromAmount = document.getElementById('fromAmount');
+    const fromCurrency = document.getElementById('fromCurrency');
+    const toCurrency = document.getElementById('toCurrency');
+    const result = document.getElementById('currencyResult');
+    const swapBtn = document.getElementById('swapCurrencies');
+
+    function convert() {
+      const amount = Number(fromAmount.value) || 0;
+      const from = fromCurrency.value;
+      const to = toCurrency.value;
+      const inUsd = amount / RATES[from];
+      const converted = inUsd * RATES[to];
+      result.textContent = `${amount.toLocaleString()} ${from} = ${converted.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${to}`;
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      convert();
+    });
+
+    swapBtn.addEventListener('click', () => {
+      const temp = fromCurrency.value;
+      fromCurrency.value = toCurrency.value;
+      toCurrency.value = temp;
+      convert();
+    });
+
+    convert();
+  </script>
+
+</body>
+
+</html>

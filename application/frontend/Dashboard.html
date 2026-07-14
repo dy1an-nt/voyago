@@ -34,7 +34,7 @@
     </div>
 
     <a href="./index.html" class="nav-logo">
-      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
     </a>
 
     <div class="search-box">
@@ -53,28 +53,36 @@
         Dashboard
       </a>
 
-      <a href="#">
+      <a href="./Trips.html">
         <i class="fa-solid fa-umbrella-beach"></i>
         Trips
       </a>
 
-      <a href="#">
+      <a href="./Currency.html">
         <i class="fa-solid fa-dollar-sign"></i>
         Currency
       </a>
 
-      <a href="#">
+      <a href="./Documents.html">
         <i class="fa-regular fa-folder-open"></i>
         Documents
       </a>
 
-      <a href="#" class="user-link">
-        <span class="profile-circle">
-          <i class="fa-solid fa-user"></i>
-        </span>
-        DZ
-        <i class="fa-solid fa-chevron-down"></i>
-      </a>
+      <div class="user-menu">
+        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+          <span class="profile-circle">
+            <i class="fa-solid fa-user"></i>
+          </span>
+          DZ
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="user-dropdown" hidden>
+          <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+          <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+          <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+        </div>
+      </div>
     </div>
   </nav>
 
@@ -206,7 +214,7 @@
                 </li>
               </ul>
 
-              <a href="#" class="card-link">
+              <a href="./Notifications.html" class="card-link">
                 View All Tasks
                 <i class="fa-solid fa-arrow-right"></i>
               </a>
@@ -222,7 +230,7 @@
           <div class="card-header">
             <h2>Upcoming Trips</h2>
 
-            <a href="#">
+            <a href="./Trips.html">
               View All
               <i class="fa-solid fa-arrow-right"></i>
             </a>
@@ -274,7 +282,7 @@
             <span>3 days ago</span>
           </div>
 
-          <a href="#" class="card-link activity-link">
+          <a href="./Notifications.html" class="card-link activity-link">
             View All Activity
             <i class="fa-solid fa-arrow-right"></i>
           </a>
@@ -287,9 +295,9 @@
           <ul>
             <li><a href="./Destination.html">Create New Trip</a></li>
             <li><a href="./Budget.html">Add Expenses</a></li>
-            <li><a href="#">Upload Document</a></li>
-            <li><a href="#">Currency Converter</a></li>
-            <li><a href="#">Compare Trips</a></li>
+            <li><a href="./Documents.html">Upload Document</a></li>
+            <li><a href="./Currency.html">Currency Converter</a></li>
+            <li><a href="./CompareTrips.html">Compare Trips</a></li>
           </ul>
         </article>
 

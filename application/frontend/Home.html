@@ -36,7 +36,7 @@
     </div>
 
     <a href="./index.html" class="nav-logo">
-      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
     </a>
 
     <div class="search-box">
@@ -55,28 +55,36 @@
         Dashboard
       </a>
 
-      <a href="#">
+      <a href="./Trips.html">
         <i class="fa-solid fa-umbrella-beach"></i>
         Trips
       </a>
 
-      <a href="#">
+      <a href="./Currency.html">
         <i class="fa-solid fa-dollar-sign"></i>
         Currency
       </a>
 
-      <a href="#">
+      <a href="./Documents.html">
         <i class="fa-regular fa-folder-open"></i>
         Documents
       </a>
 
-      <a href="#" class="user-link">
-        <span class="profile-circle">
-          <i class="fa-solid fa-user"></i>
-        </span>
-        DZ
-        <i class="fa-solid fa-chevron-down"></i>
-      </a>
+      <div class="user-menu">
+        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+          <span class="profile-circle">
+            <i class="fa-solid fa-user"></i>
+          </span>
+          DZ
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="user-dropdown" hidden>
+          <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+          <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+          <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+        </div>
+      </div>
     </div>
   </nav>
 
@@ -127,7 +135,7 @@
         <h2>Quick Access</h2>
 
         <div class="quick-grid">
-          <a href="#" class="quick-card">
+          <a href="./Trips.html" class="quick-card">
             <div class="quick-icon">
               <i class="fa-solid fa-map-location-dot"></i>
             </div>
@@ -137,12 +145,12 @@
             </div>
           </a>
 
-          <a href="#" class="quick-card">
+          <a href="./SafetyHealth.html" class="quick-card">
             <div class="quick-icon">
               <i class="fa-solid fa-kit-medical"></i>
             </div>
             <div>
-              <h3>Safety & Health</h3>
+              <h3>Safety &amp; Health</h3>
               <p>Check travel advisories and health info.</p>
             </div>
           </a>
@@ -157,7 +165,7 @@
             </div>
           </a>
 
-          <a href="#" class="quick-card">
+          <a href="./Documents.html" class="quick-card">
             <div class="quick-icon">
               <i class="fa-regular fa-clipboard"></i>
             </div>
@@ -175,19 +183,19 @@
       <section class="recent-trips">
         <div class="section-header">
           <h2>Recent Trips</h2>
-          <a href="#">View All <i class="fa-solid fa-arrow-right"></i></a>
+          <a href="./Trips.html">View All <i class="fa-solid fa-arrow-right"></i></a>
         </div>
 
         <div class="trip-grid">
 
-          <a href="#" class="trip-card japan-card">
+          <a href="./Trips.html#japan-detail" class="trip-card japan-card">
             <div class="trip-label">
               <h3>Japan</h3>
               <p>Japan Trip w/ the boys</p>
             </div>
           </a>
 
-          <a href="#" class="trip-card canada-card">
+          <a href="./Trips.html#canada-detail" class="trip-card canada-card">
             <div class="trip-label">
               <h3>Canada</h3>
               <p>Solo Canada Trip</p>
