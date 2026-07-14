@@ -355,7 +355,6 @@ body {
   height: 70px;
 
   border-radius: 50%;
-  background: white;
   color: #163454;
 
   display: flex;
@@ -513,7 +512,6 @@ body {
 .plus-design::after {
   content: "";
   position: absolute;
-  background: white;
 }
 
 .plus-design::before {
@@ -529,7 +527,6 @@ body {
 .circle {
   position: absolute;
   border-radius: 50%;
-  background: white;
 }
 
 .circle.big {

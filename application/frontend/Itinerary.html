@@ -1,14 +1,306 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <title>Itinerary</title>
-    <link rel="stylesheet" href="VoyaGo.css">
-    </head>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Itinerary | VoyaGo</title>
+  <link rel="stylesheet" href="VoyaGo.css">
+  <style>
+    :root {
+      --navy: #032f43;
+      --orange: #ff7420;
+      --ink: #173d58;
+      --glass: rgba(177, 226, 239, .68);
+      --line: rgba(255, 255, 255, .3);
+    }
 
-  <body style="background-color: slategray;">
-    <h1 id="itinerary_header" style="text-align: center">Destination:    Budget:    Number of Travelers:    Location: </h1>
-    
-    <script type="module" src="src/main.js"></script>
-  </body>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body.ItineraryBackground {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      height: auto;
+      scrollbar-gutter: stable;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      background: #0879ad url('public/assets/Itinerary-background.png') center / cover fixed no-repeat;
+    }
+
+    .topbar {
+      height: 88px;
+      padding: 8px 19px;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 21px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .25);
+    }
+    .menu-button { width: 42px; padding: 4px 0; border: 0; background: none; cursor: pointer; }
+    .menu-button span { display: block; height: 6px; margin: 6px 0; border-radius: 5px; background: #fff; }
+    .brand { width: 110px; height: 78px; padding: 7px; border-radius: 42px; background: #292929; object-fit: contain; }
+    .nav-search { width: min(350px, 30vw); position: relative; margin-left: 40px; }
+    .nav-search::before { content: ''; position: absolute; left: 16px; top: 10px; width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; }
+    .nav-search::after { content: ''; position: absolute; left: 34px; top: 29px; width: 11px; height: 3px; border-radius: 2px; background: #fff; transform: rotate(45deg); }
+    .nav-search input { width: 100%; height: 34px; padding: 0 15px 0 43px; border: 0; border-radius: 18px; background: #8a8a8a; color: #fff; outline: 2px solid transparent; }
+    .nav-search input:focus { outline-color: #82d7ff; }
+    .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 28px; }
+    .back-link, .home-link { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 13px; font-size: 18px; letter-spacing: 3px; white-space: nowrap; }
+    .back-icon { width: 58px; height: 58px; border: 5px solid #fff; border-radius: 50%; display: grid; place-items: center; font-size: 42px; line-height: 1; font-style: normal; }
+    .home-icon { width: 47px; height: 39px; background: #fff; position: relative; margin-top: 13px; border-radius: 2px; transform: scale(.8); }
+    .home-icon::before { content: ''; position: absolute; left: -6px; top: -22px; border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 28px solid #fff; }
+    .home-icon::after { content: ''; position: absolute; bottom: 0; left: 19px; width: 11px; height: 20px; background: var(--navy); }
+
+    main { padding: 54px 0 80px; }
+    .itinerary-card {
+      width: 60%;
+      min-width: 720px;
+      margin: 0 auto;
+      padding: clamp(28px, 4vw, 58px);
+      border: 5px solid rgba(126, 188, 224, .54);
+      border-radius: 28px;
+      background: rgba(4, 44, 74, .58);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, .38), inset 0 0 65px rgba(134, 211, 248, .14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .page-heading { margin: 0 0 30px; font-size: clamp(32px, 3.2vw, 54px); font-style: italic; }
+    .intro { margin: -18px 0 35px; color: #d5efff; font-size: 17px; }
+    .feature { margin-top: 36px; scroll-margin-top: 138px; }
+    .feature-title { margin: 0 0 22px; font-size: clamp(27px, 2.5vw, 40px); font-style: italic; text-decoration: underline; text-underline-offset: 6px; }
+    .glass-panel {
+      padding: clamp(22px, 3vw, 42px);
+      border: 1px solid var(--line);
+      border-radius: 56px;
+      color: var(--ink);
+      background: var(--glass);
+      box-shadow: inset 0 0 38px rgba(255, 255, 255, .22), 0 15px 32px rgba(0, 29, 48, .18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .summary-item, .flight-detail, .schedule-item {
+      padding: 18px 22px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, .91);
+    }
+    .label { display: block; margin-bottom: 6px; color: #567184; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+    .value { color: #102c40; font-size: 20px; font-weight: 800; }
+
+    .flight-top { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
+    .flight-name, .flight-price { font-size: clamp(28px, 3vw, 42px); font-weight: 800; }
+    .flight-route { margin-bottom: 28px; font-size: clamp(20px, 2vw, 30px); font-weight: 700; }
+    .flight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
+    .notice-panel { text-align: center; }
+    .vaccine-image { display: block; width: 180px; height: 145px; margin: 0 auto 18px; object-fit: contain; }
+    .notice-copy { max-width: 690px; margin: 0 auto; color: #071621; font-size: clamp(22px, 2.3vw, 32px); font-weight: 800; font-style: italic; line-height: 1.55; }
+    .notice-copy strong { color: #ff3535; text-decoration: underline; }
+
+    .warning-icon { width: 104px; height: 90px; margin: 0 auto 18px; display: grid; place-items: center; border: 11px solid #e40000; clip-path: polygon(50% 0, 100% 100%, 0 100%); color: #111; background: #fff; font-size: 53px; font-weight: 900; line-height: 1; }
+    .warning-tag { width: min(310px, 90%); margin: 0 auto 20px; padding: 14px 25px; border-radius: 50px; background: #df0800; color: #fff; font-size: 29px; font-weight: 900; font-style: italic; }
+    .warning-text { max-width: 650px; margin: 0 auto 27px; color: #081722; font-size: clamp(20px, 2vw, 28px); font-weight: 800; font-style: italic; line-height: 1.4; }
+    .rebuild-btn { display: inline-block; padding: 18px 28px; border: 0; border-radius: 48px; background: var(--orange); color: #fff; font-size: 18px; font-weight: 800; font-style: italic; cursor: pointer; box-shadow: 0 10px 24px rgba(136, 46, 0, .25); }
+    .rebuild-message { min-height: 20px; margin: 14px 0 0; color: #0c394e; font-weight: 700; }
+
+    .day + .day { margin-top: 38px; }
+    .day-title { margin: 0 0 23px; font-size: 34px; font-style: italic; }
+    .time-block + .time-block { margin-top: 24px; }
+    .time-label { margin: 0 0 12px 8px; font-size: 22px; font-weight: 800; }
+    .schedule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .schedule-item { display: flex; justify-content: space-between; align-items: center; min-height: 88px; font-size: 20px; font-weight: 800; }
+
+    .budget-table { width: 100%; border-collapse: collapse; color: #071722; font-size: clamp(18px, 2vw, 28px); font-weight: 800; font-style: italic; }
+    .budget-table th, .budget-table td { padding: 16px 10px; border-bottom: 3px solid rgba(0, 0, 0, .78); }
+    .budget-table th { text-align: left; }
+    .budget-table td { text-align: right; }
+    .budget-table tr.total th, .budget-table tr.total td { padding-top: 24px; }
+    .budget-table tr.remaining th, .budget-table tr.remaining td { border-bottom: 0; color: #064f33; }
+    .home-cta { display: block; width: min(500px, 92%); margin: 28px auto 0; padding: 18px; border-radius: 50px; color: #9f1010; text-align: center; text-decoration: none; font-size: 25px; font-weight: 900; font-style: italic; background: linear-gradient(90deg, #ff7895, #ffd98f); }
+
+    @media (max-width: 1100px) {
+      .itinerary-card { width: 82%; min-width: 0; }
+      .nav-search { display: none; }
+    }
+    @media (max-width: 700px) {
+      .topbar { height: 82px; padding: 8px 14px; gap: 12px; }
+      .brand { width: 92px; height: 68px; }
+      .back-icon { width: 48px; height: 48px; border-width: 4px; font-size: 34px; }
+      .nav-actions { gap: 15px; }
+      .back-link span, .home-link span { display: none; }
+      main { padding: 24px 0 50px; }
+      .itinerary-card { width: calc(100% - 24px); padding: 26px 16px; border-radius: 22px; }
+      .glass-panel { padding: 22px 16px; border-radius: 34px; }
+      .summary-grid, .flight-grid, .schedule-grid { grid-template-columns: 1fr; }
+      .flight-top { align-items: flex-start; flex-direction: column; }
+      .feature { margin-top: 30px; }
+    }
+  </style>
+</head>
+<body class="ItineraryBackground">
+  <nav class="topbar" aria-label="Main navigation">
+    <button class="menu-button" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <img class="brand" src="public/assets/Voyago-logo.png" alt="VoyaGo">
+    <label class="nav-search"><input type="search" aria-label="Site search"></label>
+    <div class="nav-actions">
+      <a class="back-link" href="Others.html" aria-label="Go back to the other preferences page"><i class="back-icon" aria-hidden="true">←</i><span>Go Back</span></a>
+      <a class="home-link" href="VoyaGo.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a>
+    </div>
+  </nav>
+
+  <main>
+    <article class="itinerary-card">
+      <h1 class="page-heading">Your Trip to <span data-destination>Tokyo</span></h1>
+      <p class="intro">Your personalized trip plan is ready. Review each recommendation below.</p>
+
+      <section class="feature" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="feature-title">Summary of Input</h2>
+        <div class="glass-panel summary-grid">
+          <div class="summary-item"><span class="label">Destination</span><span class="value" data-destination>Tokyo</span></div>
+          <div class="summary-item"><span class="label">Budget</span><span class="value" id="summary_budget">$5,000</span></div>
+          <div class="summary-item"><span class="label">Number of Travelers</span><span class="value" id="summary_travelers">2</span></div>
+          <div class="summary-item"><span class="label">Current Location</span><span class="value" id="summary_location">San Jose, CA</span></div>
+          <div class="summary-item"><span class="label">Interests</span><span class="value" id="summary_interests">Culture, Food, Nature</span></div>
+          <div class="summary-item"><span class="label">Travel Dates</span><span class="value" id="summary_dates">Aug 15 – Aug 22, 2026</span></div>
+        </div>
+      </section>
+
+      <section class="feature" aria-labelledby="flight-title">
+        <h2 id="flight-title" class="feature-title">Flight Recommendation</h2>
+        <div class="glass-panel">
+          <div class="flight-top"><span class="flight-name">Zipair Tokyo</span><span class="flight-price">$1,100</span></div>
+          <div class="flight-route"><span id="flight_origin">San Jose, CA</span> to <span data-destination>Tokyo</span></div>
+          <div class="flight-grid">
+            <div class="flight-detail"><span class="label">From</span><span class="value">San Jose International Airport</span></div>
+            <div class="flight-detail"><span class="label">To</span><span class="value"><span data-destination>Tokyo</span> International Airport</span></div>
+            <div class="flight-detail"><span class="label">Outbound</span><span class="value" id="flight_outbound">2026-08-15 · 11:00 AM</span></div>
+            <div class="flight-detail"><span class="label">Return</span><span class="value" id="flight_return">2026-08-22 · 5:00 PM</span></div>
+            <div class="flight-detail"><span class="label">Duration</span><span class="value">11h 10m</span></div>
+            <div class="flight-detail"><span class="label">Stops</span><span class="value">Non-stop</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature" aria-labelledby="vaccine-title">
+        <h2 id="vaccine-title" class="feature-title">Vaccination Requirement</h2>
+        <div class="glass-panel notice-panel">
+          <img class="vaccine-image" src="public/assets/Vaccine.png" alt="Vaccination syringe">
+          <p class="notice-copy">If you plan to go to <span data-destination>Tokyo</span>, check the latest health guidance and routine vaccination requirements before your trip. A <strong>travel health consultation</strong> is recommended.</p>
+        </div>
+      </section>
+
+      <section class="feature" aria-labelledby="warning-title">
+        <h2 id="warning-title" class="feature-title">Activity Warning</h2>
+        <div class="glass-panel notice-panel">
+          <div class="warning-icon" aria-hidden="true">!</div>
+          <div class="warning-tag">Hiking</div>
+          <p class="warning-text">Outdoor activities in <span data-destination>Tokyo</span> may be affected by summer heat. Stay hydrated, avoid the hottest hours, and check local weather alerts.</p>
+          <button id="rebuild_button" class="rebuild-btn" type="button">Rebuild itinerary without this interest</button>
+          <p id="rebuild_message" class="rebuild-message" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="feature" aria-labelledby="itinerary-title">
+        <h2 id="itinerary-title" class="feature-title">Itinerary</h2>
+        <div id="itinerary_days" class="glass-panel" aria-live="polite"></div>
+      </section>
+
+      <section class="feature" aria-labelledby="budget-title">
+        <h2 id="budget-title" class="feature-title">Budget Breakdown</h2>
+        <div class="glass-panel">
+          <table class="budget-table">
+            <tbody>
+              <tr><th scope="row">Flight</th><td>$1,100</td></tr>
+              <tr><th scope="row">Accommodation</th><td>$1,400</td></tr>
+              <tr><th scope="row">Activities</th><td>$750</td></tr>
+              <tr><th scope="row">Food &amp; Dining</th><td>$900</td></tr>
+              <tr><th scope="row">Transportation</th><td>$350</td></tr>
+              <tr class="total"><th scope="row">Estimated Total</th><td>$4,500</td></tr>
+              <tr class="remaining"><th scope="row">Remaining</th><td id="remaining_budget">$500</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a class="home-cta" href="VoyaGo.html">Go back to Home</a>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const saved = key => params.get(key) || sessionStorage.getItem(key) || '';
+    const destination = saved('destination') || saved('voyagoDestination') || 'Tokyo';
+    const budgetRaw = saved('budget') || saved('voyagoBudget') || '5000';
+    const travelers = saved('travelers') || saved('voyagoTravelers') || '2';
+    const currentLocation = saved('currentLocation') || saved('voyagoCurrentLocation') || 'San Jose, CA';
+    const interests = saved('interests') || saved('voyagoInterests') || 'Culture, Food, Nature';
+    const startDateRaw = saved('startDate') || saved('voyagoStartDate');
+    const endDateRaw = saved('endDate') || saved('voyagoEndDate');
+    const requestedDuration = Number(saved('duration') || saved('voyagoDuration'));
+    const budget = Number(String(budgetRaw).replace(/[^0-9.]/g, '')) || 5000;
+
+    const parseLocalDate = value => {
+      if (!value) return null;
+      const parts = value.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+    const formatDate = date => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const startDate = parseLocalDate(startDateRaw);
+    const endDate = parseLocalDate(endDateRaw);
+    const dateDuration = startDate && endDate && endDate >= startDate
+      ? Math.round((endDate - startDate) / 86400000) + 1
+      : 0;
+    const tripDuration = Math.max(1, Math.min(30, dateDuration || requestedDuration || 2));
+
+    sessionStorage.setItem('voyagoDestination', destination);
+    sessionStorage.setItem('voyagoBudget', String(budget));
+    if (startDateRaw) sessionStorage.setItem('voyagoStartDate', startDateRaw);
+    if (endDateRaw) sessionStorage.setItem('voyagoEndDate', endDateRaw);
+    document.querySelectorAll('[data-destination]').forEach(node => { node.textContent = destination; });
+    document.getElementById('summary_budget').textContent = `$${budget.toLocaleString('en-US')}`;
+    document.getElementById('summary_travelers').textContent = travelers;
+    document.getElementById('summary_location').textContent = currentLocation;
+    document.getElementById('summary_interests').textContent = interests;
+    document.getElementById('flight_origin').textContent = currentLocation;
+    document.getElementById('remaining_budget').textContent = `$${Math.max(0, budget - 4500).toLocaleString('en-US')}`;
+    if (startDate && endDate) {
+      document.getElementById('summary_dates').textContent = `${formatDate(startDate)} – ${formatDate(endDate)}`;
+      document.getElementById('flight_outbound').textContent = `${startDateRaw} · 11:00 AM`;
+      document.getElementById('flight_return').textContent = `${endDateRaw} · 5:00 PM`;
+    } else {
+      document.getElementById('summary_dates').textContent = `${tripDuration} day${tripDuration === 1 ? '' : 's'}`;
+    }
+
+    const dayPlans = [
+      ['Welcome & Highlights', 'City walking tour', 'Local breakfast', 'Museum visit', 'Neighborhood lunch', 'Scenic viewpoint', 'Welcome dinner'],
+      ['Culture & Discovery', 'Historic landmark', 'Café stop', 'Guided experience', 'Regional lunch', 'Cultural performance', 'Local dinner'],
+      ['Nature & Neighborhoods', 'Garden or park visit', 'Bakery breakfast', 'Neighborhood exploration', 'Market lunch', 'Sunset walk', 'Popular restaurant'],
+      ['Local Favorites', 'Local market tour', 'Coffee and pastry', 'Hands-on workshop', 'Street-food tasting', 'Shopping district', 'Chef recommendation']
+    ];
+    const itineraryDays = document.getElementById('itinerary_days');
+    for (let dayNumber = 1; dayNumber <= tripDuration; dayNumber += 1) {
+      const plan = dayPlans[(dayNumber - 1) % dayPlans.length];
+      const date = startDate ? new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + dayNumber - 1) : null;
+      const day = document.createElement('div');
+      day.className = 'day';
+      day.innerHTML = `
+        <h3 class="day-title">Day ${dayNumber}: ${dayNumber === 1 ? `Welcome to ${destination}` : plan[0]}${date ? ` <small>(${formatDate(date)})</small>` : ''}</h3>
+        <div class="time-block"><p class="time-label">Morning</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[1]}</span><strong>$20</strong></div><div class="schedule-item"><span>${plan[2]}</span><strong>$20</strong></div></div></div>
+        <div class="time-block"><p class="time-label">Afternoon</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[3]}</span><strong>$30</strong></div><div class="schedule-item"><span>${plan[4]}</span><strong>$25</strong></div></div></div>
+        <div class="time-block"><p class="time-label">Evening</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[5]}</span><strong>$15</strong></div><div class="schedule-item"><span>${plan[6]}</span><strong>$40</strong></div></div></div>`;
+      itineraryDays.appendChild(day);
+    }
+
+    document.getElementById('rebuild_button').addEventListener('click', event => {
+      event.currentTarget.disabled = true;
+      event.currentTarget.textContent = 'Itinerary updated';
+      document.getElementById('rebuild_message').textContent = 'Hiking was removed from this prototype itinerary.';
+    });
+  </script>
+</body>
 </html>
