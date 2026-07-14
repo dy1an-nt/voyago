@@ -78,9 +78,15 @@ export function initAuthModals() {
             const email = document.getElementById("email").value.trim();
             const username = document.getElementById("username").value.trim();
             const password = document.getElementById("password").value;
+            const confirmPasswordInput = document.getElementById("confirm-password");
 
             if (!name || !email || !username || !password) {
                 errors.push("- Please fill out all fields");
+                errorCheck = true;
+            }
+
+            if (confirmPasswordInput && confirmPasswordInput.value !== password) {
+                errors.push("- Passwords do not match");
                 errorCheck = true;
             }
 
@@ -144,6 +150,11 @@ export function initAuthModals() {
 
                 alert("Account created successfully. You are now logged in.");
 
+                // On the standalone SignUp page (no modal) continue to Home.
+                if (!modalCreate) {
+                    window.location.href = "./Home.html";
+                }
+
             } catch (error) {
                 errorDisplay.textContent = error.message;
                 errorDisplay.style.display = "block";
@@ -189,6 +200,9 @@ export function initAuthModals() {
 
                 if (modalLogin) {
                     modalLogin.style.display = "none";
+                } else {
+                    // On the standalone LogIn page continue to Home.
+                    window.location.href = "./Home.html";
                 }
             } catch (error) {
                 loginErrorDisplay.textContent = error.message;

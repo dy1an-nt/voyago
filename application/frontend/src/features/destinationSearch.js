@@ -1,4 +1,4 @@
-import { fetchDestinationSuggestions } from "../api/client.js";
+import { fetchDestinationSuggestions, fetchPopularDestinations } from "../api/client.js";
 import { normalizeDestinationName } from "../utils/text.js";
 
 export function initDestinationSearch() {
@@ -63,8 +63,7 @@ export function initDestinationSearch() {
         }
 
         try {
-            currentResults = await fetchDestinationSuggestions(query);
-            showSuggestions(currentResults);
+            await loadSuggestions(query);
 
             const destination = findExactDestination(query, currentResults);
             if (destination) {
@@ -87,12 +86,41 @@ export function initDestinationSearch() {
         suggestionsList.innerHTML = "";
     }
 
-    function showSuggestions(destinations) {
+    // Fetches suggestions for the query; when nothing matches, falls back to
+    // the popular destinations so the user always has something to pick.
+    async function loadSuggestions(query) {
+        const results = await fetchDestinationSuggestions(query);
+
+        if (results.length > 0) {
+            currentResults = results;
+            showSuggestions(results);
+            return;
+        }
+
+        let popular = [];
+        try {
+            popular = await fetchPopularDestinations();
+        } catch (error) {
+            popular = [];
+        }
+
+        currentResults = popular;
+        showSuggestions(popular, `No matches for "${query}" — popular destinations:`);
+    }
+
+    function showSuggestions(destinations, headerMessage = "") {
         suggestionsList.innerHTML = "";
 
         if (destinations.length === 0) {
             hideSuggestions();
             return;
+        }
+
+        if (headerMessage) {
+            const header = document.createElement("li");
+            header.className = "suggestion-header";
+            header.textContent = headerMessage;
+            suggestionsList.appendChild(header);
         }
 
         destinations.forEach((destination) => {
@@ -139,8 +167,7 @@ export function initDestinationSearch() {
 
         searchTimeout = setTimeout(async () => {
             try {
-                currentResults = await fetchDestinationSuggestions(query);
-                showSuggestions(currentResults);
+                await loadSuggestions(query);
                 validateDestination(false);
             } catch (error) {
                 hideSuggestions();
@@ -170,4 +197,13 @@ export function initDestinationSearch() {
             hideSuggestions();
         }
     });
+
+    // Arriving from the navbar / home page search carries the query as ?q=;
+    // prefill it and fire the input handler so suggestions load right away.
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery) {
+        searchInput.value = initialQuery;
+        searchInput.dispatchEvent(new Event("input"));
+        searchInput.focus();
+    }
 }
