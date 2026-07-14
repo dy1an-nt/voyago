@@ -1,0 +1,130 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoyaGo | Sign Up</title>
+
+  <!-- Google fonts link -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Lustria&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome for icon uses -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="../frontend/SignUp.css" />
+</head>
+
+<body>
+  <!-- navigation -->
+  <nav class="navbar">
+    <div class="menu-icon">
+      <i class="fa-solid fa-list"></i>
+    </div>
+
+    <a href="./landing.html" class="nav-logo">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+    </a>
+
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search destinations, activities, documents..." />
+    </div>
+
+    <div class="nav-links">
+      <a href="./landing.html">
+        <i class="fa-solid fa-house"></i>
+        Home
+      </a>
+
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-table-cells"></i>
+        Dashboard
+      </a>
+
+      <a href="./Trips.html">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        Trips
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        Currency
+      </a>
+
+      <a href="./Documents.html">
+        <i class="fa-regular fa-folder-open"></i>
+        Documents
+      </a>
+
+      <a href="./LogIn.html" class="login-link">
+        <span class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </span>
+        Log in
+        <i class="fa-solid fa-chevron-down"></i>
+      </a>
+    </div>
+  </nav>
+
+  <main class="signup-page">
+    <section class="signup-card">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo" class="form-logo">
+
+      <h1>Welcome</h1>
+      <p class="subtitle">Sign up to start your journey</p>
+
+      <form>
+        <label for="username">Username</label>
+        <div class="input-group">
+          <span>☻</span>
+          <input id="username" type="text" placeholder="Enter your username" />
+        </div>
+
+        <label for="email">Email</label>
+        <div class="input-group">
+          <span>✉</span>
+          <input id="email" type="email" placeholder="Enter your email address" />
+        </div>
+
+        <label for="password">Password</label>
+        <div class="input-group">
+          <span>▣</span>
+          <input id="password" type="password" placeholder="Enter your password" />
+        </div>
+
+        <div class="password-rules">
+          <ul>
+            <li>One special character</li>
+            <li>8 characters minimum</li>
+          </ul>
+
+          <ul>
+            <li>One uppercase character</li>
+            <li>One number</li>
+          </ul>
+        </div>
+
+        <label for="confirm-password">Retype Password</label>
+        <div class="input-group">
+          <span>▣</span>
+          <input id="confirm-password" type="password" placeholder="Retype your password" />
+        </div>
+
+        <button type="submit">Sign Up</button>
+      </form>
+
+      <div class="divider"></div>
+
+      <p class="bottom-text">
+        Already have an account?
+        <a href="./login.html">Log In</a>
+      </p>
+    </section>
+  </main>
+</body>
+
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>VoyaGo | Home</title>
+
+  <!-- Google fonts link -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome for icon uses -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="../frontend/Home.css" />
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="navbar">
+    <div class="menu-icon">
+      <i class="fa-solid fa-list"></i>
+    </div>
+
+    <a href="./Home.html" class="nav-logo">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+    </a>
+
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search destinations, activities, documents..." />
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html" class="active">
+        <i class="fa-solid fa-house"></i>
+        Home
+      </a>
+
+      <a href="./dashboard.html">
+        <i class="fa-solid fa-table-cells"></i>
+        Dashboard
+      </a>
+
+      <a href="./trips.html">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        Trips
+      </a>
+
+      <a href="./currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        Currency
+      </a>
+
+      <a href="./documents.html">
+        <i class="fa-regular fa-folder-open"></i>
+        Documents
+      </a>
+
+      <a href="#" class="user-link">
+        <span class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </span>
+        DZ
+        <i class="fa-solid fa-chevron-down"></i>
+      </a>
+    </div>
+  </nav>
+
+  <!-- home page -->
+  <main class="home-page">
+
+    <section class="home-card">
+
+      <p class="breadcrumb">
+        Home <span>&gt;</span>
+      </p>
+
+      <!-- HERO INTRO -->
+      <section class="hero-row">
+        <div class="welcome-text">
+          <h1>
+            Welcome to <br>
+            <span>VoyaGo</span>
+          </h1>
+
+          <p class="tagline">Plan smarter - Travel safer - Experience more</p>
+          <p class="description">Your all-in-one travel planner and tracking companion.</p>
+        </div>
+
+        <div class="destination-search-card">
+          <h2>Where do you want to go?</h2>
+
+          <div class="destination-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search destinations..." />
+            <button type="button">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+          </div>
+
+          <div class="filter-buttons">
+            <button type="button"><i class="fa-regular fa-star"></i> Popular</button>
+            <button type="button"><i class="fa-solid fa-plane"></i> Beaches</button>
+            <button type="button"><i class="fa-solid fa-mountain"></i> Mountains</button>
+            <button type="button"><i class="fa-solid fa-city"></i> Cities</button>
+            <button type="button">... More</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- quick access section -->
+      <section class="quick-access">
+        <h2>Quick Access</h2>
+
+        <div class="quick-grid">
+          <a href="./trips.html" class="quick-card">
+            <div class="quick-icon">
+              <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <div>
+              <h3>My Trips</h3>
+              <p>View and manage your Trips.</p>
+            </div>
+          </a>
+
+          <a href="./safety.html" class="quick-card">
+            <div class="quick-icon">
+              <i class="fa-solid fa-kit-medical"></i>
+            </div>
+            <div>
+              <h3>Safety & Health</h3>
+              <p>Check travel advisories and health info.</p>
+            </div>
+          </a>
+
+          <a href="./budget.html" class="quick-card">
+            <div class="quick-icon">
+              <i class="fa-solid fa-calculator"></i>
+            </div>
+            <div>
+              <h3>Budget</h3>
+              <p>Track expenses and budgets.</p>
+            </div>
+          </a>
+
+          <a href="./documents.html" class="quick-card">
+            <div class="quick-icon">
+              <i class="fa-regular fa-clipboard"></i>
+            </div>
+            <div>
+              <h3>Documents</h3>
+              <p>Upload and access documents.</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- recent trips section -->
+      <section class="recent-trips">
+        <div class="section-header">
+          <h2>Recent Trips</h2>
+          <a href="./trips.html">View All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="trip-grid">
+
+          <a href="./trips.html" class="trip-card japan-card">
+            <div class="trip-label">
+              <h3>Japan</h3>
+              <p>Japan Trip w/ the boys</p>
+            </div>
+          </a>
+
+          <a href="./trips.html" class="trip-card canada-card">
+            <div class="trip-label">
+              <h3>Canada</h3>
+              <p>Solo Canada Trip</p>
+            </div>
+          </a>
+
+          <a href="./create-trip.html" class="trip-card create-trip-card">
+            <div class="create-label">
+              <i class="fa-solid fa-plus"></i>
+              <span>Create New Trip</span>
+            </div>
+
+            <div class="plus-design">
+              <div class="circle big"></div>
+              <div class="circle small"></div>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>
