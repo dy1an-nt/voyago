@@ -11,22 +11,6 @@
   z-index: 30; 
 }
 
-.menu-button { 
-  width: 42px; 
-  padding: 4px 0; 
-  border: 0; 
-  background: none; 
-  cursor: pointer; 
-}
-
-.menu-button span { 
-  display: block; 
-  height: 6px; 
-  margin: 6px 0; 
-  border-radius: 5px; 
-  background: #fff; 
-}
-
 /* Perfect absolute center alignment for the VoyaGo logo box */
 .brand { 
   width: 110px; 

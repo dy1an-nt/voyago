@@ -10,13 +10,7 @@
     * { box-sizing:border-box; }
     body.DataEntryBackground { margin:0; min-height:100vh; overflow:auto; color:#fff; font-family:Arial,sans-serif; }
     .topbar { height:88px; padding:8px 19px; background:var(--navy); display:flex; align-items:center; gap:21px; position:relative; z-index:30; }
-    .menu-button { width:42px; padding:4px 0; border:0; background:none; cursor:pointer; }
-    .menu-button span { display:block; height:6px; margin:6px 0; border-radius:5px; background:#fff; }
     .brand { width:110px; height:78px; padding:7px; border-radius:42px; background:#292929; object-fit:contain; }
-    .nav-search { width:min(350px,30vw); position:relative; margin-left:40px; }
-    .nav-search::before { content:'⌕'; position:absolute; left:14px; top:5px; color:white; font-size:32px; transform:rotate(-20deg); }
-    .nav-search input { width:100%; height:34px; padding:0 15px 0 43px; border:0; border-radius:18px; background:#8a8a8a; color:#fff; outline:2px solid transparent; }
-    .nav-search input:focus { outline-color:#82d7ff; }
     .home-link { margin-left:auto; color:#fff; text-decoration:none; display:flex; align-items:center; gap:16px; font-size:20px; letter-spacing:3px; }
     .home-icon { width:47px; height:39px; background:#fff; position:relative; margin-top:13px; border-radius:2px; transform:scale(.8); }
     .home-icon::before { content:''; position:absolute; left:-6px; top:-22px; border-left:30px solid transparent; border-right:30px solid transparent; border-bottom:28px solid #fff; }
@@ -55,14 +49,12 @@
     .progress::before { content:'';position:absolute;left:7%;right:7%;top:31px;height:4px;background:#fff; }
     .step { height:64px;border-radius:36px;display:grid;place-items:center;position:relative;z-index:1;background:linear-gradient(110deg,#b8dfc5,#89a6df);color:#17202a;font-size:17px;letter-spacing:3px;box-shadow:0 6px 20px rgba(0,0,0,.2); }
     .step.active { background:linear-gradient(110deg,#c8ffe1,#83b1ff);font-weight:900;text-decoration:underline;font-size:18px; }
-    @media(max-width:760px){.topbar{height:82px;padding:8px 14px;gap:12px}.brand{width:92px;height:68px}.nav-search{display:none}.home-link span{display:none}.entry-card{padding:28px 20px;border-radius:42px}.visual-row{gap:18px}.globe{width:210px;height:210px}.summary-card{width:min(280px,80vw);min-height:220px;border-radius:45px;position:relative;right:auto;top:auto;margin-top:20px}.summary-connector{display:none}.entry-primary{flex-direction:column;align-items:center;gap:10px}.destination-search{width:100%}#dest_search{font-size:17px;letter-spacing:2px}.progress{gap:8px}.step{font-size:11px;letter-spacing:0}.step.active{font-size:12px}}
+    @media(max-width:760px){.topbar{height:82px;padding:8px 14px;gap:12px}.brand{width:92px;height:68px}.home-link span{display:none}.entry-card{padding:28px 20px;border-radius:42px}.visual-row{gap:18px}.globe{width:210px;height:210px}.summary-card{width:min(280px,80vw);min-height:220px;border-radius:45px;position:relative;right:auto;top:auto;margin-top:20px}.summary-connector{display:none}.entry-primary{flex-direction:column;align-items:center;gap:10px}.destination-search{width:100%}#dest_search{font-size:17px;letter-spacing:2px}.progress{gap:8px}.step{font-size:11px;letter-spacing:0}.step.active{font-size:12px}}
   </style>
 </head>
 <body class="DataEntryBackground">
   <nav class="topbar" aria-label="Main navigation">
-    <button class="menu-button" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
     <img class="brand" src="public/assets/Voyago-logo.png" alt="VoyaGo">
-    <label class="nav-search"><span class="sr-only"></span><input id="nav_search" type="search" aria-label="Site search"></label>
     <a class="home-link" href="Home.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a>
   </nav>
   <main>
