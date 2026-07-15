@@ -40,14 +40,7 @@
       z-index: 30;
       box-shadow: 0 4px 20px rgba(0, 0, 0, .25);
     }
-    .menu-button { width: 42px; padding: 4px 0; border: 0; background: none; cursor: pointer; }
-    .menu-button span { display: block; height: 6px; margin: 6px 0; border-radius: 5px; background: #fff; }
     .brand { width: 110px; height: 78px; padding: 7px; border-radius: 42px; background: #292929; object-fit: contain; }
-    .nav-search { width: min(350px, 30vw); position: relative; margin-left: 40px; }
-    .nav-search::before { content: ''; position: absolute; left: 16px; top: 10px; width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; }
-    .nav-search::after { content: ''; position: absolute; left: 34px; top: 29px; width: 11px; height: 3px; border-radius: 2px; background: #fff; transform: rotate(45deg); }
-    .nav-search input { width: 100%; height: 34px; padding: 0 15px 0 43px; border: 0; border-radius: 18px; background: #8a8a8a; color: #fff; outline: 2px solid transparent; }
-    .nav-search input:focus { outline-color: #82d7ff; }
     .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 28px; }
     .back-link, .home-link { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 13px; font-size: 18px; letter-spacing: 3px; white-space: nowrap; }
     .back-icon { width: 58px; height: 58px; border: 5px solid #fff; border-radius: 50%; display: grid; place-items: center; font-size: 42px; line-height: 1; font-style: normal; }
@@ -125,7 +118,6 @@
 
     @media (max-width: 1100px) {
       .itinerary-card { width: 82%; min-width: 0; }
-      .nav-search { display: none; }
     }
     @media (max-width: 700px) {
       .topbar { height: 82px; padding: 8px 14px; gap: 12px; }
@@ -144,9 +136,7 @@
 </head>
 <body class="ItineraryBackground">
   <nav class="topbar" aria-label="Main navigation">
-    <button class="menu-button" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
     <img class="brand" src="public/assets/Voyago-logo.png" alt="VoyaGo">
-    <label class="nav-search"><input type="search" aria-label="Site search"></label>
     <div class="nav-actions">
       <a class="back-link" href="Others.html" aria-label="Go back to the other preferences page"><i class="back-icon" aria-hidden="true">←</i><span>Go Back</span></a>
       <a class="home-link" href="Home.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a>

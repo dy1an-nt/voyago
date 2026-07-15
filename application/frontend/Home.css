@@ -48,11 +48,6 @@ body {
   padding: 0 28px;
 }
 
-.menu-icon {
-  font-size: 2rem;
-  color: white;
-}
-
 .nav-logo img {
   width: 120px;
   height: auto;
@@ -288,11 +283,6 @@ body {
   margin-bottom: 18px;
 }
 
-.destination-search>i {
-  font-size: 2rem;
-  margin-left: 10px;
-}
-
 .destination-search input {
   flex: 1;
   height: 42px;
@@ -325,30 +315,6 @@ body {
   cursor: pointer;
 }
 
-.filter-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.filter-buttons button {
-  height: 45px;
-
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 10px;
-
-  background: rgba(31, 59, 94, 0.75);
-  color: white;
-
-  padding: 0 16px;
-
-  font-size: 0.95rem;
-  font-weight: bold;
-
-  cursor: pointer;
-}
-
-.filter-buttons button:hover,
 .destination-search button:hover {
   background: rgba(111, 227, 229, 0.2);
 }
@@ -681,10 +647,6 @@ body {
 
   .destination-search input {
     width: calc(100% - 60px);
-  }
-
-  .filter-buttons button {
-    flex: 1;
   }
 
   .quick-grid {
