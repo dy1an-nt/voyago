@@ -4,60 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Interest Entry | VoyaGo</title>
-  <link rel="stylesheet" href="VoyaGo.css">
-  <style>
-    :root { --navy:#032f43; --blue:#28a8ea; --orange:#ff7420; }
-    * { box-sizing:border-box; }
-    body.DataEntryBackground { margin:0; min-height:100vh; overflow:auto; color:#fff; font-family:Arial,sans-serif; }
-    .topbar { height:88px; padding:8px 19px; background:var(--navy); display:flex; align-items:center; gap:21px; position:relative; z-index:30; }
-    .brand { width:110px; height:78px; padding:7px; border-radius:42px; background:#292929; object-fit:contain; }
-    .nav-actions { margin-left:auto; display:flex; align-items:center; gap:28px; }
-    .back-link,.home-link { color:#fff; text-decoration:none; display:flex; align-items:center; gap:13px; font-size:18px; letter-spacing:3px; white-space:nowrap; }
-    .back-icon { width:58px; height:58px; border:5px solid #fff; border-radius:50%; display:grid; place-items:center; font-size:42px; line-height:1; font-family:Arial,sans-serif; }
-    .home-icon { width:47px; height:39px; background:#fff; position:relative; margin-top:13px; border-radius:2px; transform:scale(.8); }
-    .home-icon::before { content:''; position:absolute; left:-6px; top:-22px; border-left:30px solid transparent; border-right:30px solid transparent; border-bottom:28px solid #fff; }
-    .home-icon::after { content:''; position:absolute; bottom:0; left:19px; width:11px; height:20px; background:var(--navy); }
-    main { min-height:calc(100vh - 88px); padding:52px 22px; display:grid; place-items:center; }
-    .budget-card { width:min(986px,calc(100vw - 40px)); min-height:650px; padding:96px 52px 28px; border:5px solid rgba(126,161,179,.42); border-radius:72px; background:rgba(4,18,31,.64); box-shadow:0 30px 70px rgba(0,0,0,.42),inset 0 0 60px rgba(105,186,227,.1); backdrop-filter:blur(7px); position:relative; overflow:hidden; isolation:isolate; text-align:center; }
-    .budget-card::before { content:''; position:absolute; inset:-10px; z-index:-2; background:url('public/assets/Data-Entry-Background.png') center/cover; filter:blur(4px); transform:scale(1.035); }
-    .budget-card::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(rgba(5,32,48,.48),rgba(5,12,24,.72)); }
-    .budget-card h1 { margin:0 0 54px; font-size:32px; font-style:italic; letter-spacing:7px; }
-    .budget-control { width:min(650px,80vw); margin:0 auto; }
-    .budget-slider { width:100%; height:42px; margin:0; appearance:none; -webkit-appearance:none; background:transparent; cursor:pointer; }
-    .budget-slider::-webkit-slider-runnable-track { height:10px; border-radius:8px; background:linear-gradient(90deg,var(--orange) var(--fill,10%),rgba(255,255,255,.35) var(--fill,10%)); box-shadow:0 0 8px rgba(255,116,32,.25); }
-    .budget-slider::-webkit-slider-thumb { width:38px; height:38px; margin-top:-14px; border:0; border-radius:50%; appearance:none; -webkit-appearance:none; background:var(--orange); box-shadow:0 0 0 5px rgba(255,116,32,.18),0 4px 12px rgba(0,0,0,.35); }
-    .budget-slider::-moz-range-track { height:10px; border-radius:8px; background:rgba(255,255,255,.35); }
-    .budget-slider::-moz-range-progress { height:10px; border-radius:8px; background:var(--orange); }
-    .budget-slider::-moz-range-thumb { width:38px; height:38px; border:0; border-radius:50%; background:var(--orange); }
-    .range-labels { display:flex; justify-content:space-between; margin-top:4px; color:#d9e8ef; font-size:12px; letter-spacing:1px; }
-    .amount-wrap { position:relative; width:220px; margin:54px auto 34px; }
-    .currency-symbol { position:absolute; left:31px; top:50%; transform:translateY(-50%); z-index:1; color:#111; font-size:29px; font-weight:800; }
-    #budget_input { width:100%; height:68px; padding:0 20px 0 57px; border:4px solid var(--blue); border-radius:35px; background:rgba(239,239,239,.91); color:#111; text-align:left; font-size:29px; font-weight:800; letter-spacing:3px; outline:none; }
-    #budget_input:focus { background:#fff; box-shadow:0 0 0 4px rgba(40,168,234,.22); }
-    .validation { min-height:20px; margin:-24px 0 12px; color:#ffd4c4; font-size:13px; }
-    .next_btn { width:160px; height:64px; margin:0 auto 42px; border-radius:36px; background:var(--orange); font-size:22px; font-weight:800; letter-spacing:3px; }
-    .next_btn.disabled { background:#9ca3af; cursor:not-allowed; }
-    .progress { display:grid; grid-template-columns:repeat(4,1fr); align-items:center; position:relative; gap:94px; }
-    .progress::before { content:''; position:absolute; left:7%; right:7%; top:31px; height:4px; background:#fff; }
-    .step { height:64px; border-radius:36px; display:grid; place-items:center; position:relative; z-index:1; background:linear-gradient(110deg,#b8dfc5,#89a6df); color:#17202a; font-size:17px; letter-spacing:3px; box-shadow:0 6px 20px rgba(0,0,0,.2); }
-    .step.active { background:linear-gradient(110deg,#c8ffe1,#83b1ff); font-weight:900; text-decoration:underline; font-size:18px; box-shadow:0 0 24px rgba(126,206,255,.35); }
-    .interest-card { padding-top:70px; }
-    .interest-card h1 { margin-bottom:44px; }
-    .interest-form { width:min(590px,82vw); margin:0 auto 40px; display:grid; gap:28px; }
-    .interest-row { display:grid; grid-template-columns:56px 1fr; align-items:center; gap:18px; }
-    .interest-row label { margin:0; color:#fff; font-size:36px; font-style:italic; font-weight:800; text-align:right; }
-    .interest-input { width:100%; height:56px; margin:0; padding:0 24px; border:3px solid var(--blue); border-radius:28px; background:rgba(239,239,239,.9); color:#17202a; font-size:20px; outline:none; transition:.2s ease; }
-    .interest-input:focus { background:#fff; border-color:#7bd7ff; box-shadow:0 0 0 5px rgba(40,168,234,.2),0 8px 22px rgba(0,0,0,.18); }
-    .interest-input::placeholder { color:#7a8288; }
-    @media(max-width:850px){.topbar{height:82px;padding:8px 14px;gap:12px}.brand{width:92px;height:68px}.back-icon{width:48px;height:48px;border-width:4px;font-size:34px}.nav-actions{gap:15px}.back-link span,.home-link span{display:none}.budget-card{padding:60px 20px 25px;border-radius:42px}.budget-card h1{font-size:24px;letter-spacing:4px}.budget-control{width:90%}.progress{gap:8px}.step{font-size:11px;letter-spacing:0}.step.active{font-size:12px}}
-  </style>
+
+  <!-- Font Awesome for navigation icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="VoyaGo.css">
 </head>
-<body class="DataEntryBackground">
-  <nav class="topbar" aria-label="Main navigation">
-    <img class="brand" src="public/assets/Voyago-logo.png" alt="VoyaGo">
-    <div class="nav-actions">
-      <a id="back_link" class="back-link" href="Budget.html" aria-label="Go back to budget entry"><i class="back-icon" aria-hidden="true">←</i><span>Go Back</span></a>
-      <a class="home-link" href="Home.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a>
+<body class="DataEntryBackground interest-page">
+  <nav class="navbar" aria-label="Main navigation">
+    <a href="./index.html" class="nav-logo">
+      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
+    </a>
+
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="text" placeholder="Search destinations, activities, documents..." aria-label="Search VoyaGo" />
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house" aria-hidden="true"></i>
+        Home
+      </a>
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+        Dashboard
+      </a>
+      <a href="./Trips.html" class="active" aria-current="page">
+        <i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i>
+        Trips
+      </a>
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign" aria-hidden="true"></i>
+        Currency
+      </a>
+      <a href="./Documents.html">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+        Documents
+      </a>
+
+      <div class="user-menu">
+        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+          <span class="profile-circle">
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+          </span>
+          DZ
+          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="user-dropdown" hidden>
+          <a href="./Profile.html"><i class="fa-regular fa-user" aria-hidden="true"></i> My Profile</a>
+          <a href="./Notifications.html"><i class="fa-regular fa-bell" aria-hidden="true"></i> Notifications</a>
+          <a href="./about.html"><i class="fa-regular fa-circle-question" aria-hidden="true"></i> About</a>
+          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log Out</a>
+        </div>
+      </div>
     </div>
   </nav>
   <main>
@@ -83,7 +82,8 @@
     fields.forEach((field,index)=>{field.value=savedInterests[index] || '';});
     const backParams=new URLSearchParams();
     if(destination) backParams.set('destination',destination);
-    document.getElementById('back_link').href=`Budget.html${backParams.toString()?`?${backParams}`:''}`;
+    const backLink=document.getElementById('back_link');
+    if(backLink) backLink.href=`Budget.html${backParams.toString()?`?${backParams}`:''}`;
     document.getElementById('interest_next').addEventListener('click',event=>{
       const interests=fields.map(field=>field.value.trim()).filter(Boolean);
       sessionStorage.setItem('voyagoInterests',JSON.stringify(interests));

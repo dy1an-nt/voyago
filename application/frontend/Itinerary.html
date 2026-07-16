@@ -4,142 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Your Itinerary | VoyaGo</title>
-  <link rel="stylesheet" href="VoyaGo.css">
-  <style>
-    :root {
-      --navy: #032f43;
-      --orange: #ff7420;
-      --ink: #173d58;
-      --glass: rgba(177, 226, 239, .68);
-      --line: rgba(255, 255, 255, .3);
-    }
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body.ItineraryBackground {
-      margin: 0;
-      min-height: 100vh;
-      overflow-x: hidden;
-      overflow-y: auto;
-      height: auto;
-      scrollbar-gutter: stable;
-      color: #fff;
-      font-family: Arial, sans-serif;
-      background: #0879ad url('public/assets/Itinerary-background.png') center / cover fixed no-repeat;
-    }
-
-    .topbar {
-      height: 88px;
-      padding: 8px 19px;
-      background: var(--navy);
-      display: flex;
-      align-items: center;
-      gap: 21px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, .25);
-    }
-    .brand { width: 110px; height: 78px; padding: 7px; border-radius: 42px; background: #292929; object-fit: contain; }
-    .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 28px; }
-    .back-link, .home-link { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 13px; font-size: 18px; letter-spacing: 3px; white-space: nowrap; }
-    .back-icon { width: 58px; height: 58px; border: 5px solid #fff; border-radius: 50%; display: grid; place-items: center; font-size: 42px; line-height: 1; font-style: normal; }
-    .home-icon { width: 47px; height: 39px; background: #fff; position: relative; margin-top: 13px; border-radius: 2px; transform: scale(.8); }
-    .home-icon::before { content: ''; position: absolute; left: -6px; top: -22px; border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 28px solid #fff; }
-    .home-icon::after { content: ''; position: absolute; bottom: 0; left: 19px; width: 11px; height: 20px; background: var(--navy); }
-
-    main { padding: 54px 0 80px; }
-    .itinerary-card {
-      width: 60%;
-      min-width: 720px;
-      margin: 0 auto;
-      padding: clamp(28px, 4vw, 58px);
-      border: 5px solid rgba(126, 188, 224, .54);
-      border-radius: 28px;
-      background: rgba(4, 44, 74, .58);
-      box-shadow: 0 30px 70px rgba(0, 0, 0, .38), inset 0 0 65px rgba(134, 211, 248, .14);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .page-heading { margin: 0 0 30px; font-size: clamp(32px, 3.2vw, 54px); font-style: italic; }
-    .intro { margin: -18px 0 35px; color: #d5efff; font-size: 17px; }
-    .feature { margin-top: 36px; scroll-margin-top: 138px; }
-    .feature-title { margin: 0 0 22px; font-size: clamp(27px, 2.5vw, 40px); font-style: italic; text-decoration: underline; text-underline-offset: 6px; }
-    .glass-panel {
-      padding: clamp(22px, 3vw, 42px);
-      border: 1px solid var(--line);
-      border-radius: 56px;
-      color: var(--ink);
-      background: var(--glass);
-      box-shadow: inset 0 0 38px rgba(255, 255, 255, .22), 0 15px 32px rgba(0, 29, 48, .18);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-
-    .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .summary-item, .flight-detail, .schedule-item {
-      padding: 18px 22px;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, .91);
-    }
-    .label { display: block; margin-bottom: 6px; color: #567184; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
-    .value { color: #102c40; font-size: 20px; font-weight: 800; }
-
-    .flight-top { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
-    .flight-name, .flight-price { font-size: clamp(28px, 3vw, 42px); font-weight: 800; }
-    .flight-route { margin-bottom: 28px; font-size: clamp(20px, 2vw, 30px); font-weight: 700; }
-    .flight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-
-    .notice-panel { text-align: center; }
-    .vaccine-image { display: block; width: 180px; height: 145px; margin: 0 auto 18px; object-fit: contain; }
-    .notice-copy { max-width: 690px; margin: 0 auto; color: #071621; font-size: clamp(22px, 2.3vw, 32px); font-weight: 800; font-style: italic; line-height: 1.55; }
-    .notice-copy strong { color: #ff3535; text-decoration: underline; }
-
-    .warning-icon { width: 104px; height: 90px; margin: 0 auto 18px; display: grid; place-items: center; border: 11px solid #e40000; clip-path: polygon(50% 0, 100% 100%, 0 100%); color: #111; background: #fff; font-size: 53px; font-weight: 900; line-height: 1; }
-    .warning-tag { width: min(310px, 90%); margin: 0 auto 20px; padding: 14px 25px; border-radius: 50px; background: #df0800; color: #fff; font-size: 29px; font-weight: 900; font-style: italic; }
-    .warning-text { max-width: 650px; margin: 0 auto 27px; color: #081722; font-size: clamp(20px, 2vw, 28px); font-weight: 800; font-style: italic; line-height: 1.4; }
-    .rebuild-btn { display: inline-block; padding: 18px 28px; border: 0; border-radius: 48px; background: var(--orange); color: #fff; font-size: 18px; font-weight: 800; font-style: italic; cursor: pointer; box-shadow: 0 10px 24px rgba(136, 46, 0, .25); }
-    .rebuild-message { min-height: 20px; margin: 14px 0 0; color: #0c394e; font-weight: 700; }
-
-    .day + .day { margin-top: 38px; }
-    .day-title { margin: 0 0 23px; font-size: 34px; font-style: italic; }
-    .time-block + .time-block { margin-top: 24px; }
-    .time-label { margin: 0 0 12px 8px; font-size: 22px; font-weight: 800; }
-    .schedule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .schedule-item { display: flex; justify-content: space-between; align-items: center; min-height: 88px; font-size: 20px; font-weight: 800; }
-
-    .budget-table { width: 100%; border-collapse: collapse; color: #071722; font-size: clamp(18px, 2vw, 28px); font-weight: 800; font-style: italic; }
-    .budget-table th, .budget-table td { padding: 16px 10px; border-bottom: 3px solid rgba(0, 0, 0, .78); }
-    .budget-table th { text-align: left; }
-    .budget-table td { text-align: right; }
-    .budget-table tr.total th, .budget-table tr.total td { padding-top: 24px; }
-    .budget-table tr.remaining th, .budget-table tr.remaining td { border-bottom: 0; color: #064f33; }
-    .home-cta { display: block; width: min(500px, 92%); margin: 28px auto 0; padding: 18px; border-radius: 50px; color: #9f1010; text-align: center; text-decoration: none; font-size: 25px; font-weight: 900; font-style: italic; background: linear-gradient(90deg, #ff7895, #ffd98f); }
-
-    @media (max-width: 1100px) {
-      .itinerary-card { width: 82%; min-width: 0; }
-    }
-    @media (max-width: 700px) {
-      .topbar { height: 82px; padding: 8px 14px; gap: 12px; }
-      .brand { width: 92px; height: 68px; }
-      .back-icon { width: 48px; height: 48px; border-width: 4px; font-size: 34px; }
-      .nav-actions { gap: 15px; }
-      .back-link span, .home-link span { display: none; }
-      main { padding: 24px 0 50px; }
-      .itinerary-card { width: calc(100% - 24px); padding: 26px 16px; border-radius: 22px; }
-      .glass-panel { padding: 22px 16px; border-radius: 34px; }
-      .summary-grid, .flight-grid, .schedule-grid { grid-template-columns: 1fr; }
-      .flight-top { align-items: flex-start; flex-direction: column; }
-      .feature { margin-top: 30px; }
-    }
-  </style>
+  <!-- Font Awesome for navigation icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="VoyaGo.css">
 </head>
-<body class="ItineraryBackground">
-  <nav class="topbar" aria-label="Main navigation">
-    <img class="brand" src="public/assets/Voyago-logo.png" alt="VoyaGo">
-    <div class="nav-actions">
-      <a class="back-link" href="Others.html" aria-label="Go back to the other preferences page"><i class="back-icon" aria-hidden="true">←</i><span>Go Back</span></a>
-      <a class="home-link" href="Home.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a>
+<body class="ItineraryBackground itinerary-page">
+  <nav class="navbar" aria-label="Main navigation">
+    <a href="./index.html" class="nav-logo">
+      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
+    </a>
+
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="text" placeholder="Search destinations, activities, documents..." aria-label="Search VoyaGo" />
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house" aria-hidden="true"></i>
+        Home
+      </a>
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+        Dashboard
+      </a>
+      <a href="./Trips.html" class="active" aria-current="page">
+        <i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i>
+        Trips
+      </a>
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign" aria-hidden="true"></i>
+        Currency
+      </a>
+      <a href="./Documents.html">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+        Documents
+      </a>
+
+      <div class="user-menu">
+        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+          <span class="profile-circle">
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+          </span>
+          DZ
+          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="user-dropdown" hidden>
+          <a href="./Profile.html"><i class="fa-regular fa-user" aria-hidden="true"></i> My Profile</a>
+          <a href="./Notifications.html"><i class="fa-regular fa-bell" aria-hidden="true"></i> Notifications</a>
+          <a href="./about.html"><i class="fa-regular fa-circle-question" aria-hidden="true"></i> About</a>
+          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log Out</a>
+        </div>
+      </div>
     </div>
   </nav>
 
@@ -320,5 +237,6 @@
       setTimeout(() => { window.location.href = url.toString(); }, 900);
     });
   </script>
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>
