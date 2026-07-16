@@ -1,0 +1,126 @@
+const pool = require("../db/pool");
+const AppError = require("../utils/AppError");
+const mapDbError = require("../utils/dbErrors");
+
+const SELECT_FIELDS = `ii.itinerary_item_id AS itineraryItemId, ii.trip_id AS tripId,
+       ii.destination_id AS destinationId, ii.poi_id AS poiId,
+       ii.name, ii.item_type AS itemType, ii.description,
+       ii.start_datetime AS startDatetime, ii.end_datetime AS endDatetime,
+       ii.day_number AS dayNumber, ii.location_name AS locationName, ii.address,
+       ii.travel_time_minutes AS travelTimeMinutes, ii.flight_details AS flightDetails,
+       ii.created_at AS createdAt, ii.updated_at AS updatedAt`;
+
+// camelCase field -> column, shared by insert and patch
+const COLUMN_MAP = {
+  name: "name",
+  itemType: "item_type",
+  description: "description",
+  startDatetime: "start_datetime",
+  endDatetime: "end_datetime",
+  dayNumber: "day_number",
+  locationName: "location_name",
+  address: "address",
+  travelTimeMinutes: "travel_time_minutes",
+  flightDetails: "flight_details",
+  destinationId: "destination_id",
+  poiId: "poi_id",
+};
+
+async function getById(tripId, itemId) {
+  const [rows] = await pool.execute(
+    `SELECT ${SELECT_FIELDS}
+     FROM ItineraryItem ii
+     WHERE ii.trip_id = ? AND ii.itinerary_item_id = ?`,
+    [tripId, itemId]
+  );
+  return rows[0] || null;
+}
+
+// Itinerary ordering: scheduled items first, sorted by day_number then
+// start_datetime; items missing either field sort after the ones that have it,
+// with insertion order (id) as the final tiebreak.
+async function listForTrip(tripId) {
+  const [rows] = await pool.execute(
+    `SELECT ${SELECT_FIELDS}
+     FROM ItineraryItem ii
+     WHERE ii.trip_id = ?
+     ORDER BY (ii.day_number IS NULL), ii.day_number ASC,
+              (ii.start_datetime IS NULL), ii.start_datetime ASC,
+              ii.itinerary_item_id ASC`,
+    [tripId]
+  );
+  return rows;
+}
+
+// Accepts an optional connection so trip creation can insert items inside
+// its transaction; falls back to the pool for standalone inserts.
+async function insertItem(conn, tripId, item) {
+  const [result] = await (conn ?? pool).execute(
+    `INSERT INTO ItineraryItem
+       (trip_id, destination_id, poi_id, name, item_type, description,
+        start_datetime, end_datetime, day_number, location_name, address,
+        travel_time_minutes, flight_details)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      tripId,
+      item.destinationId,
+      item.poiId,
+      item.name,
+      item.itemType,
+      item.description,
+      item.startDatetime,
+      item.endDatetime,
+      item.dayNumber,
+      item.locationName,
+      item.address,
+      item.travelTimeMinutes,
+      item.flightDetails,
+    ]
+  );
+  return result.insertId;
+}
+
+async function create(tripId, item) {
+  try {
+    const itemId = await insertItem(null, tripId, item);
+    return getById(tripId, itemId);
+  } catch (err) {
+    throw mapDbError(err);
+  }
+}
+
+async function update(tripId, itemId, patch) {
+  const fields = Object.keys(patch).filter((key) => COLUMN_MAP[key]);
+  if (fields.length === 0) {
+    throw new AppError(400, "No editable fields provided");
+  }
+
+  const setClause = fields.map((key) => `${COLUMN_MAP[key]} = ?`).join(", ");
+  const values = fields.map((key) => patch[key]);
+
+  try {
+    const [result] = await pool.execute(
+      `UPDATE ItineraryItem SET ${setClause}
+       WHERE trip_id = ? AND itinerary_item_id = ?`,
+      [...values, tripId, itemId]
+    );
+    if (result.affectedRows === 0) {
+      throw new AppError(404, "Itinerary item not found");
+    }
+    return getById(tripId, itemId);
+  } catch (err) {
+    throw mapDbError(err);
+  }
+}
+
+async function remove(tripId, itemId) {
+  const [result] = await pool.execute(
+    `DELETE FROM ItineraryItem WHERE trip_id = ? AND itinerary_item_id = ?`,
+    [tripId, itemId]
+  );
+  if (result.affectedRows === 0) {
+    throw new AppError(404, "Itinerary item not found");
+  }
+}
+
+module.exports = { getById, listForTrip, insertItem, create, update, remove };
