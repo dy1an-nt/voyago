@@ -7,7 +7,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
-        voyago: fileURLToPath(new URL("./VoyaGo.html", import.meta.url)),
         destination: fileURLToPath(new URL("./Destination.html", import.meta.url)),
         itinerary: fileURLToPath(new URL("./Itinerary.html", import.meta.url)),
       },

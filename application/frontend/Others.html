@@ -96,8 +96,6 @@
     const backParams=new URLSearchParams();
     if(destination) backParams.set('destination',destination);
     if(budget) backParams.set('budget',budget);
-    const backLink=document.getElementById('back_link');
-    if(backLink) backLink.href=`Interest.html${backParams.toString()?`?${backParams}`:''}`;
     function validate(showMessage=false){
       const travelers=Number(travelerCount.value);
       let message='';

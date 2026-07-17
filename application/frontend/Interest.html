@@ -82,7 +82,6 @@
     fields.forEach((field,index)=>{field.value=savedInterests[index] || '';});
     const backParams=new URLSearchParams();
     if(destination) backParams.set('destination',destination);
-    const backLink=document.getElementById('back_link');
     if(backLink) backLink.href=`Budget.html${backParams.toString()?`?${backParams}`:''}`;
     document.getElementById('interest_next').addEventListener('click',event=>{
       const interests=fields.map(field=>field.value.trim()).filter(Boolean);
