@@ -16,10 +16,28 @@ USE `VoyaGoDB` ;
 DROP TABLE IF EXISTS `VoyaGoDB`.`Currency` ;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Currency` (
-  `currency_code` CHAR(3) NOT NULL COMMENT 'ISO 4217 currency code (ex. USD, EUR, JPY)',
-  `currency_name` VARCHAR(100) NOT NULL,
-  `symbol` VARCHAR(10) NULL DEFAULT NULL,
-  PRIMARY KEY (`currency_code`))
+  `name` VARCHAR(100) NOT NULL,
+  `currency_code` CHAR(3) NOT NULL COMMENT 'ISO 4217 (ex. USD, EUR, JPY)',
+  `symbol` VARCHAR(3) NULL DEFAULT NULL,
+  PRIMARY KEY (`currency_code`),
+  UNIQUE INDEX `UQ_CURRENCY_NAME` (`name` ASC) VISIBLE,
+  UNIQUE INDEX `UQ_CURRENCY_CODE` (`currency_code` ASC) VISIBLE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
+
+-- -----------------------------------------------------
+-- Table `VoyaGoDB`.`Continent`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`Continent` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Continent` (
+  `name` VARCHAR(50) NOT NULL,
+  `continent_code` CHAR(2) NOT NULL COMMENT 'ISO 3166-2 (ex. EU, AF, NA)',
+  PRIMARY KEY (`continent_code`),
+  UNIQUE INDEX `UQ_CONTINENT_NAME` (`name` ASC) VISIBLE,
+  UNIQUE INDEX `UQ_CONTINENT_CODE` (`continent_code` ASC) VISIBLE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -32,9 +50,10 @@ DROP TABLE IF EXISTS `VoyaGoDB`.`Country` ;
 
 CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Country` (
   `country_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(100) NOT NULL,
-  `country_code` CHAR(2) NOT NULL COMMENT 'ISO 3166-1 Alpha-2 (ex. US, JP, FR)',
-  `currency_code` CHAR(3) NULL COMMENT 'default/local currency for this country',
+  `name` VARCHAR(50) NOT NULL,
+  `country_code` CHAR(2) NOT NULL COMMENT 'ISO 3166-2 (ex. US, JP, FR)',
+  `currency_code` CHAR(3) NOT NULL COMMENT 'default/local currency for this country',
+  `continent_code` CHAR(2) NOT NULL COMMENT 'ISO 3166-2 (ex. EU, AF, NA)',
   PRIMARY KEY (`country_id`),
   UNIQUE INDEX `UQ_COUNTRY_NAME` (`name` ASC) VISIBLE,
   UNIQUE INDEX `UQ_COUNTRY_CODE` (`country_code` ASC) VISIBLE,
@@ -42,6 +61,12 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Country` (
   CONSTRAINT `FK_COUNTRY_CURRENCYCODE`
     FOREIGN KEY (`currency_code`)
     REFERENCES `VoyaGoDB`.`Currency` (`currency_code`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  INDEX `FK_COUNTRY_CONTINENTCODE_idx` (`continent_code` ASC) VISIBLE,
+  CONSTRAINT `FK_COUNTRY_CONTINENTCODE`
+    FOREIGN KEY (`continent_code`)
+    REFERENCES `VoyaGoDB`.`Continent` (`continent_code`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -411,7 +436,7 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Expense` (
   `expense_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `budget_id` INT UNSIGNED NOT NULL,
   `itinerary_item_id` INT UNSIGNED NOT NULL,
-  `paid_by_traveler_id` INT UNSIGNED NOT NULL DEFAULT 0,
+  `paid_by_traveler_id` INT UNSIGNED DEFAULT 0,
   `description` VARCHAR(255) NOT NULL,
   `amount` DECIMAL(10,2) NOT NULL,
   `currency_code` CHAR(3) NOT NULL,
