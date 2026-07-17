@@ -1,7 +1,7 @@
 -- VoyaGo seed data
 
 -- Without this, the mysql client's default connection charset (not
--- necessarily utf8mb4) mangles multi-byte characters on import (e.g.
+-- necessarily utf8mb4) mangles multibyte characters on import (e.g.
 -- 'Cancún' -> 'CancÃºn'), even though the column charset is utf8mb4.
 SET NAMES utf8mb4;
 
@@ -10,7 +10,7 @@ SET NAMES utf8mb4;
 -- Required before Country because Country.currency_code is an FK.
 -- -----------------------------------------------------
 INSERT INTO `VoyaGoDB`.`Currency`
-    (`currency_code`, `currency_name`, `symbol`)
+    (`currency_code`, `name`, `symbol`)
 VALUES
     ('USD','United States Dollar','$'),
     ('JPY','Japanese Yen','¥'),
@@ -25,30 +25,47 @@ VALUES
     ('AED','United Arab Emirates Dirham','د.إ')
 AS new
 ON DUPLICATE KEY UPDATE
-    `currency_name` = new.`currency_name`,
+    `name` = new.`name`,
     `symbol` = new.`symbol`;
+
+-- -----------------------------------------------------
+-- Seed data for `VoyaGoDB`.`Continent`
+-- omitting Antarctica bc DB can't handle all that
+-- -----------------------------------------------------
+INSERT INTO `VoyaGoDB`.`Continent`
+  (`name`, `continent_code`)
+VALUES
+  ('Africa', 'AF'),
+  ('Asia', 'AS'),
+  ('Europe', 'EU'),
+  ('North America', 'NA'),
+  ('Oceania', 'OC'),
+  ('South America', 'SA')
+AS new
+ON DUPLICATE KEY UPDATE
+  name = new.name;
 
 -- -----------------------------------------------------
 -- Seed data for `VoyaGoDB`.`Country`
 -- -----------------------------------------------------
 INSERT INTO `VoyaGoDB`.`Country`
-    (`country_id`, `name`, `country_code`, `currency_code`)
+    (`country_id`, `name`, `country_code`, `currency_code`, `continent_code`)
 VALUES
-    (1,'United States','US','USD'),
-    (2,'Japan','JP','JPY'),
-    (3,'France','FR','EUR'),
-    (4,'Italy','IT','EUR'),
-    (5,'United Kingdom','GB','GBP'),
-    (6,'Spain','ES','EUR'),
-    (7,'Canada','CA','CAD'),
-    (8,'Mexico','MX','MXN'),
-    (9,'Brazil','BR','BRL'),
-    (10,'Australia','AU','AUD'),
-    (11,'Thailand','TH','THB'),
-    (12,'South Korea','KR','KRW'),
-    (13,'Germany','DE','EUR'),
-    (14,'Greece','GR','EUR'),
-    (15,'United Arab Emirates','AE','AED')
+    (1,'United States','US','USD','NA'),
+    (2,'Japan','JP','JPY','AS'),
+    (3,'France','FR','EUR','EU'),
+    (4,'Italy','IT','EUR','EU'),
+    (5,'United Kingdom','GB','GBP','EU'),
+    (6,'Spain','ES','EUR','EU'),
+    (7,'Canada','CA','CAD','NA'),
+    (8,'Mexico','MX','MXN','NA'),
+    (9,'Brazil','BR','BRL','SA'),
+    (10,'Australia','AU','AUD','OC'),
+    (11,'Thailand','TH','THB','AS'),
+    (12,'South Korea','KR','KRW','AS'),
+    (13,'Germany','DE','EUR','EU'),
+    (14,'Greece','GR','EUR','EU'),
+    (15,'United Arab Emirates','AE','AED','AS')
 AS new
 ON DUPLICATE KEY UPDATE
     `name` = new.`name`,
