@@ -56,22 +56,47 @@ async function add(tripId, destinationId, isPrimary) {
   return listForTrip(tripId);
 }
 
-// A trip must keep at least one destination (FR 19.x)
+// A trip must keep at least one destination (FR 19.x). If the destination
+// being removed was primary, promote the next remaining one so a trip never
+// ends up with zero primary destinations.
 async function remove(tripId, destinationId) {
-  const [countRows] = await pool.execute(
-    `SELECT COUNT(*) AS total FROM TripDestination WHERE trip_id = ?`,
-    [tripId]
-  );
-  if (countRows[0].total <= 1) {
-    throw new AppError(400, "A trip must have at least one destination");
-  }
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
 
-  const [result] = await pool.execute(
-    `DELETE FROM TripDestination WHERE trip_id = ? AND destination_id = ?`,
-    [tripId, destinationId]
-  );
-  if (result.affectedRows === 0) {
-    throw new AppError(404, "Destination is not on this trip");
+    const [rows] = await conn.execute(
+      `SELECT trip_destination_id AS tripDestinationId, destination_id AS destinationId, is_primary AS isPrimary
+       FROM TripDestination WHERE trip_id = ? FOR UPDATE`,
+      [tripId]
+    );
+    if (rows.length <= 1) {
+      throw new AppError(400, "A trip must have at least one destination");
+    }
+
+    const target = rows.find((row) => row.destinationId === destinationId);
+    if (!target) {
+      throw new AppError(404, "Destination is not on this trip");
+    }
+
+    await conn.execute(`DELETE FROM TripDestination WHERE trip_destination_id = ?`, [
+      target.tripDestinationId,
+    ]);
+
+    if (target.isPrimary) {
+      const nextPrimary = rows
+        .filter((row) => row.tripDestinationId !== target.tripDestinationId)
+        .sort((a, b) => a.tripDestinationId - b.tripDestinationId)[0];
+      await conn.execute(`UPDATE TripDestination SET is_primary = 1 WHERE trip_destination_id = ?`, [
+        nextPrimary.tripDestinationId,
+      ]);
+    }
+
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw mapDbError(err);
+  } finally {
+    conn.release();
   }
 }
 
