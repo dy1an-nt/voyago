@@ -7,6 +7,9 @@ const authRoutes = require("./src/routes/auth.routes");
 const travelerRoutes = require("./src/routes/traveler.routes");
 const destinationRoutes = require("./src/routes/destination.routes");
 const tripRoutes = require("./src/routes/trip.routes");
+const tripDestinationRoutes = require("./src/routes/tripDestination.routes");
+const tripInterestRoutes = require("./src/routes/tripInterest.routes");
+const itineraryRoutes = require("./src/routes/itinerary.routes");
 const { notFound, errorHandler } = require("./src/middleware/errorHandler");
 
 const app = express();
@@ -20,6 +23,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/travelers", travelerRoutes);
 app.use("/api/destinations", destinationRoutes);
 app.use("/api/trips", tripRoutes);
+app.use("/api/trips/:tripId/destinations", tripDestinationRoutes);
+app.use("/api/trips/:tripId/interests", tripInterestRoutes);
+app.use("/api/trips/:tripId/itinerary", itineraryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
