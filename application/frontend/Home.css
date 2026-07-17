@@ -16,9 +16,10 @@
   box-sizing: border-box;
 }
 
-html,
-body {
-  min-height: 100%;
+html, body {
+    min-height: 100%;
+    height: auto;       /* Clears height lock-ups */
+    overflow-y: auto;   /* Enables continuous document flow vertical scrolling */
 }
 
 body {
@@ -46,6 +47,9 @@ body {
   gap: 28px;
 
   padding: 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;      /* Ensures dropdown menus render on top of glass items */
 }
 
 .nav-logo img {
@@ -183,13 +187,11 @@ body {
 
 /* home page */
 .home-page {
-  min-height: calc(100vh - 90px);
-
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-
-  padding: 95px 40px 70px;
+    min-height: calc(100vh - 90px); 
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 40px 70px; /* Reduced top padding since navbar is sticky now */
 }
 
 /* main glass container*/
