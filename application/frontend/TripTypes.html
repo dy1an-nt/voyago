@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>VoyaGo | Trips</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="./TripTypes.css">
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="main-navbar">
+
+
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
+    </a>
+
+    <div class="navbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="./Trips.html" class="active">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Trips</span>
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        <span>Currency</span>
+      </a>
+
+      <a href="./TripItinerary.html">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Itinerary</span>
+      </a>
+    </div>
+
+    <button class="profile-button" type="button">
+      <span class="profile-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+
+      <span>DZ</span>
+
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+  </nav>
+
+  <!-- main page -->
+  <main class="trips-page">
+
+    <section class="trips-glass">
+
+      <!-- page header -->
+      <header class="trips-header">
+
+        <p class="breadcrumb">
+          <a href="./Trips.html">Trips</a>
+          <i class="fa-solid fa-chevron-right"></i>
+        </p>
+
+        <h1>My Trips</h1>
+
+        <p class="trips-description">
+          Choose the type of trip that fits your travel style.
+        </p>
+
+      </header>
+
+      <!-- trip type title -->
+      <div class="trip-type-title">
+        <span></span>
+        <h2>Choose a Trip Type</h2>
+        <span></span>
+      </div>
+
+      <!-- trip type cards -->
+      <section class="trip-card-grid">
+
+        <!-- solo trips -->
+        <article class="trip-card">
+
+          <div class="trip-card-heading">
+            <div class="trip-type-icon">
+              <i class="fa-regular fa-user"></i>
+            </div>
+
+            <div>
+              <h2>Solo Trips</h2>
+              <p>Travel on your own terms.</p>
+            </div>
+          </div>
+
+          <div class="recent-heading">
+            <h3>Recent Trips</h3>
+            <a href="#">View All</a>
+          </div>
+
+          <div class="recent-trip-list">
+
+            <a href="./TripItinerary.html" class="recent-trip">
+
+              <img
+                src="https://cdn.pixabay.com/photo/2017/05/09/03/47/buildings-2297210_960_720.jpg"
+                alt="Canada trip">
+
+              <div class="recent-trip-information">
+                <h4>Canada</h4>
+
+                <p>
+                  <i class="fa-regular fa-calendar"></i>
+                  May 10 - May 24, 2026
+                </p>
+
+                <span>Niagara Falls, Ontario</span>
+              </div>
+
+            </a>
+
+            <a href="./TripItinerary.html" class="recent-trip">
+
+              <img
+                src="https://cdn.pixabay.com/photo/2018/04/25/09/26/eiffel-tower-3349075_1280.jpg"
+                alt="Canada trip">
+
+              <div class="recent-trip-information">
+                <h4>Canada</h4>
+
+                <p>
+                  <i class="fa-regular fa-calendar"></i>
+                  May 10 - May 24, 2026
+                </p>
+
+                <span>75007 Paris, France</span>
+              </div>
+
+            </a>
+
+          </div>
+
+          <a href="./CreateTrip.html" class="trip-button">
+            Plan Solo Trip
+          </a>
+
+        </article>
+
+        <!-- group trips -->
+        <article class="trip-card">
+
+          <div class="trip-card-heading">
+            <div class="trip-type-icon group-icon">
+              <i class="fa-solid fa-user-group"></i>
+            </div>
+
+            <div>
+              <h2>Group Trips</h2>
+              <p>Travel together, make memories.</p>
+            </div>
+          </div>
+
+          <div class="recent-heading">
+            <h3>Recent Trips</h3>
+            <a href="#">View All</a>
+          </div>
+
+          <div class="recent-trip-list">
+
+            <a href="./TripItinerary.html" class="recent-trip">
+
+              <img
+                src="https://cdn.pixabay.com/photo/2020/07/23/01/16/heritage-5430081_1280.jpg"
+                alt="Japan trip">
+
+              <div class="recent-trip-information">
+                <h4>Japan</h4>
+
+                <p>
+                  <i class="fa-regular fa-calendar"></i>
+                  June 10 - July 24, 2026
+                </p>
+
+                <span>Kyoto, 616-8394, Japan</span>
+              </div>
+
+            </a>
+
+          </div>
+
+          <a href="./CreateTrip.html" class="trip-button">
+            Plan Group Trip
+          </a>
+
+        </article>
+
+        <!-- shared trips -->
+        <article class="trip-card">
+
+          <div class="trip-card-heading">
+            <div class="trip-type-icon">
+              <i class="fa-solid fa-share-nodes"></i>
+            </div>
+
+            <div>
+              <h2>Shared Trips</h2>
+              <p>View and join trips shared with you.</p>
+            </div>
+          </div>
+
+          <div class="recent-heading">
+            <h3>Recent Trips</h3>
+            <a href="#">View All</a>
+          </div>
+
+          <div class="recent-trip-list">
+
+            <a href="./TripItinerary.html" class="recent-trip">
+
+              <img
+                src="https://cdn.pixabay.com/photo/2020/07/23/01/16/heritage-5430081_1280.jpg"
+                alt="Japan shared trip">
+
+              <div class="recent-trip-information">
+                <h4>Japan</h4>
+
+                <p>
+                  <i class="fa-regular fa-calendar"></i>
+                  June 10 - July 24, 2026
+                </p>
+
+                <span>Kyoto, 616-8394, Japan</span>
+              </div>
+
+            </a>
+
+          </div>
+
+          <a href="./SharedTrips.html" class="trip-button">
+            View Shared Trips
+          </a>
+
+        </article>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>
