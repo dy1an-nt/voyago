@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>VoyaGo | Trip Comparison</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="./TripComparisonResults.css">
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="main-navbar">
+
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
+    </a>
+
+    <div class="navbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+
+      <a href="./Dashboard.html" class="active">
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="./Trips.html">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Trips</span>
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        <span>Currency</span>
+      </a>
+
+      <a href="./TripItinerary.html">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Itinerary</span>
+      </a>
+    </div>
+
+    <button class="profile-button" type="button">
+      <span class="profile-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+
+      <span>DZ</span>
+
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+  </nav>
+
+  <!-- main page -->
+  <main class="comparison-page">
+
+    <section class="comparison-glass">
+
+      <!-- back link -->
+      <a href="./ChooseCompareTrips.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Compare Trips
+      </a>
+
+      <!-- page header -->
+      <header class="comparison-header">
+        <h1>Trip Comparison</h1>
+        <p>Trip Comparison Summary Table</p>
+      </header>
+
+      <!-- comparison table -->
+      <section class="comparison-table">
+
+        <!-- trip headings -->
+        <div class="comparison-row trip-heading-row">
+
+          <div class="row-label trip-title">
+            Trips
+          </div>
+
+          <div class="trip-heading">
+            <div class="trip-name">
+              <strong>Jamaica to Canada</strong>
+            </div>
+
+            <span class="trip-date">
+              <i class="fa-regular fa-calendar"></i>
+              May 10 - May 24, 2026
+            </span>
+          </div>
+
+          <div class="trip-heading">
+            <div class="trip-name">
+              <strong>Jamaica to France</strong>
+            </div>
+
+            <span class="trip-date">
+              <i class="fa-regular fa-calendar"></i>
+              August 20 - September 12, 2026
+            </span>
+          </div>
+
+        </div>
+
+        <!-- safety advisory -->
+        <div class="comparison-row">
+          <div class="row-label">Overall Safety Advisory</div>
+
+          <div class="comparison-value">
+            Level 2 - Exercise Increased Caution
+          </div>
+
+          <div class="comparison-value">
+            Level 1 - Exercise Normal Precautions
+          </div>
+        </div>
+
+        <!-- health requirements -->
+        <div class="comparison-row">
+          <div class="row-label">Health Requirements</div>
+
+          <div class="comparison-value">
+            Routine vaccines + COVID-19 Vaccine Recommended
+          </div>
+
+          <div class="comparison-value">
+            Routine Vaccine Only
+          </div>
+        </div>
+
+        <!-- estimated cost -->
+        <div class="comparison-row">
+          <div class="row-label">Estimated Cost (JMD)</div>
+
+          <div class="comparison-value">
+            $320,000.00
+          </div>
+
+          <div class="comparison-value">
+            $210,000.00
+          </div>
+        </div>
+
+        <!-- currency -->
+        <div class="comparison-row">
+          <div class="row-label">Currency</div>
+
+          <div class="comparison-value">
+            CAD - Canadian Dollar
+          </div>
+
+          <div class="comparison-value">
+            Euro
+          </div>
+        </div>
+
+        <!-- budget -->
+        <div class="comparison-row">
+          <div class="row-label">Your Budget (JMD)</div>
+
+          <div class="comparison-value">
+            $350,000.00
+          </div>
+
+          <div class="comparison-value">
+            $350,000.00
+          </div>
+        </div>
+
+        <!-- budget fit -->
+        <div class="comparison-row">
+          <div class="row-label">Fits My Budget</div>
+
+          <div class="comparison-value">
+            Close to budget limit
+          </div>
+
+          <div class="comparison-value">
+            Within budget limit
+          </div>
+        </div>
+
+        <!-- weather -->
+        <div class="comparison-row">
+          <div class="row-label">Weather (Trip Duration)</div>
+
+          <div class="comparison-value">
+            12°C - 20°C
+          </div>
+
+          <div class="comparison-value">
+            24°C - 30°C
+          </div>
+        </div>
+
+      </section>
+
+      <!-- trip selection buttons -->
+      <section class="selection-buttons">
+
+        <a href="./TripBudget.html" class="select-button">
+          Select
+        </a>
+
+        <a href="./TripBudget.html" class="select-button">
+          Select
+        </a>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>
