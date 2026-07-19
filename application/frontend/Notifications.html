@@ -2,144 +2,200 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>VoyaGo | Notifications</title>
 
-  <!-- Google fonts link -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link
     href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
     rel="stylesheet">
 
-  <!-- Font Awesome for icon uses -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
-  <link rel="stylesheet" href="Home.css" />
-  <link rel="stylesheet" href="Pages.css" />
-
-  <!-- JavaScript linking -->
-  <script type="module" src="./src/main.js" defer></script>
+  <link rel="stylesheet" href="./Notifications.css">
 </head>
 
 <body>
 
   <!-- navigation -->
-  <nav class="navbar">
+  <nav class="main-navbar">
 
-    <a href="./index.html" class="nav-logo">
-      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
     </a>
 
-    <div class="search-box">
+    <div class="navbar-search">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" placeholder="Search destinations, activities, documents..." />
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
       <a href="./Home.html">
         <i class="fa-solid fa-house"></i>
-        Home
+        <span>Home</span>
       </a>
 
       <a href="./Dashboard.html">
-        <i class="fa-solid fa-table-cells"></i>
-        Dashboard
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
       </a>
 
-      <a href="./Trips.html">
+      <a href="./Trips.html" class="active">
         <i class="fa-solid fa-umbrella-beach"></i>
-        Trips
+        <span>Trips</span>
       </a>
 
       <a href="./Currency.html">
         <i class="fa-solid fa-dollar-sign"></i>
-        Currency
+        <span>Currency</span>
       </a>
 
-      <a href="./Documents.html">
+      <a href="./TripItinerary.html">
         <i class="fa-regular fa-folder-open"></i>
-        Documents
+        <span>Itinerary</span>
       </a>
-
-      <div class="user-menu">
-        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
-          <span class="profile-circle">
-            <i class="fa-solid fa-user"></i>
-          </span>
-          DZ
-          <i class="fa-solid fa-chevron-down"></i>
-        </button>
-        <div class="user-dropdown" hidden>
-          <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
-          <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
-          <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
-          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
-        </div>
-      </div>
     </div>
+
+    <button class="profile-button" type="button">
+      <span class="profile-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+
+      <span>DZ</span>
+
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
   </nav>
 
-  <!-- notifications page -->
-  <main class="home-page">
+  <!-- main page -->
+  <main class="notifications-page">
 
-    <section class="home-card">
+    <section class="notifications-glass">
 
-      <p class="breadcrumb">
-        Home <span>&gt;</span> Notifications <span>&gt;</span>
-      </p>
+      <!-- breadcrumb -->
+      <div class="breadcrumb">
+        <a href="./Trips.html">Trips</a>
 
-      <h1 class="page-title">Notifications</h1>
-      <p class="page-subtitle">Recent activity and open tasks across your trips.</p>
+        <i class="fa-solid fa-chevron-right"></i>
 
-      <article class="panel">
-        <h2>Recent Activity</h2>
+        <a href="./Trips.html">Group</a>
 
-        <div class="list-row">
-          <span class="list-icon"><i class="fa-solid fa-map-location-dot"></i></span>
-          <div class="list-body">
-            <p class="list-title">You created a new trip: Solo Canada Trip</p>
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span>Japan Trip</span>
+      </div>
+
+      <!-- page header -->
+      <header class="notifications-header">
+        <h1>Notifications</h1>
+      </header>
+
+      <!-- notification container -->
+      <section class="notification-container">
+
+        <!-- notification tabs -->
+        <nav class="notification-tabs">
+          <button class="active" type="button">All</button>
+          <button type="button">Trips</button>
+          <button type="button">Updates</button>
+        </nav>
+
+        <!-- shared trip notification -->
+        <article class="notification-item trip-notification">
+
+          <div class="sender-avatar">
+            <i class="fa-regular fa-user"></i>
           </div>
-          <span class="list-time">Just now</span>
-        </div>
 
-        <div class="list-row">
-          <span class="list-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
-          <div class="list-body">
-            <p class="list-title">Safety advisory updated for Japan</p>
+          <div class="notification-information">
+
+            <div class="notification-heading">
+              <div>
+                <h2>Zxcvb shared a trip with you</h2>
+                <p>test@example.com</p>
+              </div>
+
+              <span class="notification-time">Just Now</span>
+            </div>
+
+            <div class="shared-trip-content">
+
+              <div class="shared-trip-details">
+                <h3>Japan Trip</h3>
+
+                <p class="trip-date">
+                  <i class="fa-regular fa-calendar"></i>
+                  May 10 - May 24, 2026
+
+                  <span></span>
+
+                  <i class="fa-solid fa-user-group"></i>
+                  Group Trip
+                </p>
+
+                <p class="shared-message">
+                  Here’s the finalized itinerary for our Japan Trip!<br>
+                  Check the schedule, transport, and budget.
+                </p>
+
+                <a href="./FinalTrip.html" class="view-trip-button">
+                  View Trips
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+
+              <img
+                src="https://cdn.pixabay.com/photo/2020/07/23/01/16/heritage-5430081_1280.jpg"
+                alt="Japan castle with cherry blossoms">
+
+            </div>
+
           </div>
-          <span class="list-time">2 days ago</span>
-        </div>
 
-        <div class="list-row">
-          <span class="list-icon"><i class="fa-solid fa-calculator"></i></span>
-          <div class="list-body">
-            <p class="list-title">You updated budget for Japan Trip w/ the boys</p>
+        </article>
+
+        <!-- shared document notification -->
+        <article class="notification-item document-notification">
+
+          <div class="sender-avatar">
+            <i class="fa-regular fa-user"></i>
           </div>
-          <span class="list-time">3 days ago</span>
-        </div>
-      </article>
 
-      <article class="panel">
-        <h2>Open Tasks</h2>
+          <div class="notification-information">
 
-        <div class="list-row">
-          <span class="list-icon"><i class="fa-solid fa-check"></i></span>
-          <div class="list-body">
-            <p class="list-title">Review Budget for Solo Canada Trip</p>
+            <div class="notification-heading">
+              <div>
+                <h2>Zxcvb shared a document with you</h2>
+
+                <a href="./Documents.html" class="document-name">
+                  Budget Breakdown.doc
+                </a>
+              </div>
+
+              <span class="notification-time">10 hours ago</span>
+            </div>
+
           </div>
-        </div>
 
-        <div class="list-row">
-          <span class="list-icon"><i class="fa-solid fa-check"></i></span>
-          <div class="list-body">
-            <p class="list-title">Check safety updates for Japan Trip w/ the boys</p>
-          </div>
-        </div>
-      </article>
+        </article>
+
+      </section>
 
     </section>
 
