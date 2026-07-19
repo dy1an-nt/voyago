@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>VoyaGo | Trip Chosen</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="./TripChosen.css">
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="main-navbar">
+
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
+    </a>
+
+    <div class="navbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+
+      <a href="./Dashboard.html" class="active">
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="./Trips.html">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Trips</span>
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        <span>Currency</span>
+      </a>
+
+      <a href="./TripItinerary.html">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Itinerary</span>
+      </a>
+    </div>
+
+    <button class="profile-button" type="button">
+      <span class="profile-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+
+      <span>DZ</span>
+
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+  </nav>
+
+  <!-- main page -->
+  <main class="chosen-page">
+
+    <section class="chosen-glass">
+
+      <!-- back link -->
+      <a href="./TripComparisonResults.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Comparison Chart
+      </a>
+
+      <!-- page header -->
+      <header class="chosen-header">
+        <h1>Choose Your Trip</h1>
+
+        <p>Select the trip that best fits your needs</p>
+      </header>
+
+      <!-- chosen content -->
+      <section class="chosen-content">
+
+        <!-- selected trip -->
+        <section class="selected-trip-card">
+
+          <div class="chosen-message">
+            <div class="success-icon">
+              <i class="fa-solid fa-check"></i>
+            </div>
+
+            <div>
+              <h2>Great choice, Daniel-Zen!</h2>
+
+              <p>
+                France Trip fits your needs best and is now set as your active plan.
+              </p>
+            </div>
+          </div>
+
+          <!-- trip dropdown -->
+          <div class="trip-select">
+            <select id="selectedTrip" name="selectedTrip">
+              <option value="jamaica-france" selected>
+                Jamaica to France
+              </option>
+
+              <option value="jamaica-canada">
+                Jamaica to Canada
+              </option>
+
+              <option value="japan">
+                Japan Trip
+              </option>
+
+              <option value="italy">
+                Italy Summer Trip
+              </option>
+            </select>
+          </div>
+
+          <!-- trip preview -->
+          <div class="trip-preview">
+
+            <img
+              src="https://cdn.pixabay.com/photo/2018/04/25/09/26/eiffel-tower-3349075_1280.jpg"
+              alt="Jamaica to France trip">
+
+            <div class="trip-details">
+              <p>
+                <i class="fa-regular fa-calendar"></i>
+                August 20 - September 12, 2026
+              </p>
+
+              <p>
+                <i class="fa-solid fa-user"></i>
+                1 Traveler
+              </p>
+            </div>
+
+          </div>
+
+          <p class="manage-message">
+            <i class="fa-solid fa-lock"></i>
+            You can view and manage your plan anytime from My Trips
+          </p>
+
+        </section>
+
+        <!-- trip information -->
+        <aside class="chosen-information">
+
+          <section class="information-card">
+            <h2>Why this trip?</h2>
+
+            <ul>
+              <li>Lower safety risk</li>
+              <li>Fewer health requirements</li>
+              <li>Estimated cost is within your budget</li>
+              <li>Better overall fit for your needs</li>
+            </ul>
+          </section>
+
+          <section class="information-card next-steps-card">
+            <h2>Next Steps</h2>
+
+            <ul>
+              <li>Review travel checklist</li>
+              <li>Set trip reminders</li>
+            </ul>
+          </section>
+
+        </aside>
+
+      </section>
+
+      <!-- page actions -->
+      <section class="chosen-actions">
+
+        <a href="./Trips.html" class="primary-button">
+          View My Trips
+        </a>
+
+        <a href="./Dashboard.html" class="secondary-button">
+          Back to Dashboard
+        </a>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>
