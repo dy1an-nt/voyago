@@ -8,7 +8,8 @@ services:
       - mysql_data:/var/lib/mysql
       - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./backend/database/lookup_seeds.sql:/docker-entrypoint-initdb.d/02-lookup_seeds.sql:ro
-      - ./backend/database/seeds.sql:/docker-entrypoint-initdb.d/03-seeds.sql:ro
+      ./backend/database/destination_seeds.sql:/docker-entrypoint-initdb.d/03-destination_seeds.sql:ro
+      - ./backend/database/itinerary_seeds.sql:/docker-entrypoint-initdb.d/04-itinerary_seeds.sql:ro
     ports:
       - "127.0.0.1:3307:3306"
     healthcheck:

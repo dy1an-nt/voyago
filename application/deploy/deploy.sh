@@ -8,9 +8,9 @@
 #   1. Pulls the latest code
 #   2. Pulls the prebuilt backend image (built by CI) and (re)starts the
 #      mysql + backend containers via Docker Compose
-#   3. If schema.sql or seeds.sql changed in this pull, mysqldumps the
+#   3. If schema.sql or itinerary_seeds.sql changed in this pull, mysqldumps the
 #      current database to ~/voyago-db-backups/ on this server, then resets
-#      the mysql volume (down -v) so schema.sql/seeds.sql re-run against a
+#      the mysql volume (down -v) so schema.sql/itinerary_seeds.sql re-run against a
 #      fresh database. schema.sql is a DROP+CREATE script
 #      (that's how MySQL Workbench forward-engineers it), so it can only be
 #      safely (re)applied against an empty volume - it is NOT safe to run
@@ -59,7 +59,7 @@ echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 echo "==> Pulling latest images"
 docker compose -f "$APP_DIR/docker-compose.yml" pull
 
-if git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/schema.sql application/backend/database/seeds.sql; then
+if git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/schema.sql application/backend/database/lookup_seeds.sql application/backend/database/destination_seeds.sql application/backend/database/itinerary_seeds.sql; then
   echo "==> No database file changes - starting containers, keeping existing data"
   docker compose -f "$APP_DIR/docker-compose.yml" up -d
 else
