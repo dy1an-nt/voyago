@@ -1,5 +1,5 @@
--- VoyaGo seed data
--- Sample data before connection to APIs,
+-- Sample Itinerary-related seed data before connection to APIs,
+-- !! ONLY RUN AFTER destination_seeds !!
 
 -- -----------------------------------------------------
 -- Seed data for `VoyaGoDB`.`PointOfInterest`
