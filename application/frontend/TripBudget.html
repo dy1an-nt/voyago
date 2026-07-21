@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>VoyaGo | Trip Budget</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="./TripBudget.css">
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="main-navbar">
+
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
+    </a>
+
+    <div class="navbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="./Trips.html" class="active">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Trips</span>
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        <span>Currency</span>
+      </a>
+
+      <a href="./TripItinerary.html">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Itinerary</span>
+      </a>
+    </div>
+
+    <button class="profile-button" type="button">
+      <span class="profile-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+
+      <span>DZ</span>
+
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+  </nav>
+
+  <!-- main page -->
+  <main class="budget-page">
+
+    <section class="budget-glass">
+
+      <!-- breadcrumb -->
+      <div class="breadcrumb">
+        <a href="./Trips.html">Trips</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a href="./Trips.html">Jamaica to Canada</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span>Budget</span>
+      </div>
+
+      <!-- page header -->
+      <header class="budget-header">
+        <h1>Trip Budget</h1>
+
+        <p>Track and manage your trip budget in one place</p>
+      </header>
+
+      <!-- budget content -->
+      <section class="budget-content">
+
+        <!-- budget information -->
+        <div class="budget-information">
+
+          <!-- trip information -->
+          <div class="trip-information">
+
+            <img
+              src="https://cdn.pixabay.com/photo/2017/05/09/03/47/buildings-2297210_960_720.jpg"
+              alt="Jamaica to Canada trip">
+
+            <div>
+              <h2>Jamaica to Canada</h2>
+
+              <p>
+                <i class="fa-regular fa-calendar"></i>
+                May 10 - May 24, 2026
+
+                <span></span>
+
+                <i class="fa-solid fa-user"></i>
+                1 Traveler
+              </p>
+            </div>
+
+          </div>
+
+          <!-- budget summary -->
+          <section class="budget-summary">
+
+            <h2>Budget Summary (JMD)</h2>
+
+            <div class="summary-grid">
+
+              <div class="summary-item">
+                <p>Total Budget</p>
+                <h3>$350,000.00</h3>
+              </div>
+
+              <div class="summary-item">
+                <p>Spent</p>
+                <h3>$0.00</h3>
+              </div>
+
+              <div class="summary-item">
+                <p>Remaining</p>
+                <h3>$350,000.00</h3>
+              </div>
+
+            </div>
+
+            <!-- budget progress -->
+            <div class="budget-progress">
+              <div class="progress-bar">
+                <span></span>
+              </div>
+
+              <p>0% of budget used</p>
+            </div>
+
+          </section>
+
+        </div>
+
+        <!-- quick actions -->
+        <aside class="quick-actions">
+
+          <h2>Quick Actions</h2>
+
+          <a href="./Currency.html" class="quick-action">
+
+            <div class="quick-icon currency-icon">
+              <i class="fa-solid fa-coins"></i>
+            </div>
+
+            <div class="quick-text">
+              <h3>Currency Conversion</h3>
+
+              <p>
+                Convert your budget to see estimated costs
+                in another currency.
+              </p>
+            </div>
+
+          </a>
+
+          <a href="./Expenses.html" class="quick-action">
+
+            <div class="quick-icon expense-icon">
+              <i class="fa-regular fa-file-excel"></i>
+            </div>
+
+            <div class="quick-text">
+              <h3>Enter Expenses</h3>
+
+              <p>
+                Add or update your estimated trip expenses.
+              </p>
+            </div>
+
+          </a>
+
+          <a href="./TripItinerary.html" class="quick-action">
+
+            <div class="quick-icon itinerary-icon">
+              <i class="fa-solid fa-chart-column"></i>
+            </div>
+
+            <div class="quick-text">
+              <h3>Add Itinerary Items</h3>
+
+              <p>
+                Add or update your itinerary items.
+              </p>
+            </div>
+
+          </a>
+
+        </aside>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>

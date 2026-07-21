@@ -2,29 +2,30 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>VoyaGo | Home</title>
 
-  <!-- Google fonts link -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link
     href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
     rel="stylesheet">
 
-  <!-- Font Awesome for icon uses -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
-  <link rel="stylesheet" href="../frontend/Home.css" />
-  <!-- Connect global animated sea backgrounds and the home structural variables -->
-  <link rel="stylesheet" href="VoyaGo.css" />
-  <link rel="stylesheet" href="Home.css" />
+  <link rel="stylesheet" href="./Home.css">
 
   <!-- JavaScript linking -->
   <script type="module" src="./src/main.js" defer></script>
+  <script src="./src/features/NavBar.js" defer></script>
 </head>
 
 <body>
@@ -32,57 +33,90 @@
   <!-- navigation -->
   <nav class="navbar">
 
-    <a href="./index.html" class="nav-logo">
-      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
     </a>
 
     <div class="search-box">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" placeholder="Search destinations, activities, documents..." />
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
+
       <a href="./Home.html" class="active">
         <i class="fa-solid fa-house"></i>
-        Home
+        <span>Home</span>
       </a>
 
       <a href="./Dashboard.html">
-        <i class="fa-solid fa-table-cells"></i>
-        Dashboard
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
       </a>
 
       <a href="./Trips.html">
         <i class="fa-solid fa-umbrella-beach"></i>
-        Trips
+        <span>Trips</span>
       </a>
 
       <a href="./Currency.html">
         <i class="fa-solid fa-dollar-sign"></i>
-        Currency
+        <span>Currency</span>
       </a>
 
-      <a href="./Documents.html">
+      <a href="./TripItinerary.html">
         <i class="fa-regular fa-folder-open"></i>
-        Documents
+        <span>Itinerary</span>
       </a>
 
-      <div class="user-menu">
-        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
-          <span class="profile-circle">
-            <i class="fa-solid fa-user"></i>
-          </span>
-          DZ
-          <i class="fa-solid fa-chevron-down"></i>
-        </button>
-        <div class="user-dropdown" hidden>
-          <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
-          <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
-          <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
-          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
-        </div>
-      </div>
     </div>
+
+    <!-- profile dropdown -->
+    <div class="profile-dropdown">
+
+      <button
+        id="profileMenuButton"
+        class="profile-button"
+        type="button"
+        aria-expanded="false"
+        aria-controls="profileMenu">
+
+        <span class="profile-icon">
+          <i class="fa-solid fa-user"></i>
+        </span>
+
+        <span>DZ</span>
+
+        <i class="fa-solid fa-chevron-down profile-arrow"></i>
+      </button>
+
+      <div
+        id="profileMenu"
+        class="profile-menu"
+        aria-hidden="true">
+
+        <a href="./Profile.html">
+          Profile
+        </a>
+
+        <a href="./LogIn.html">
+          Log Out
+        </a>
+
+        <a href="./Notifications.html">
+          Notifications
+        </a>
+
+      </div>
+
+    </div>
+
   </nav>
 
   <!-- home page -->
@@ -90,120 +124,169 @@
 
     <section class="home-card">
 
+      <!-- breadcrumb -->
       <p class="breadcrumb">
-        Home <span>&gt;</span>
+        Home
+        <span>&gt;</span>
       </p>
 
-      <!-- HERO INTRO -->
+      <!-- hero top -->
       <section class="hero-row">
+
         <div class="welcome-text">
           <h1>
-            Welcome to <br>
-            <span>VoyaGo</span>
+            Welcome Back,<br>
+            <span>Daniel-Zen</span>
           </h1>
 
-          <p class="tagline">Plan smarter - Travel safer - Experience more</p>
-          <p class="description">Your all-in-one travel planner and tracking companion.</p>
+          <p class="tagline">
+            Where will your next journey take you?
+          </p>
+
+          <p class="description">
+            Plan trips, manage your budget, organize itineraries, and explore
+            destinations all in one place.
+          </p>
         </div>
 
-        <div class="destination-search-card">
+        <!-- destination search card -->
+        <section class="destination-search-card">
+
           <h2>Where do you want to go?</h2>
 
           <div class="destination-search">
-            <input type="text" placeholder="Search destinations..." />
-            <button type="button">
+            <input
+              type="search"
+              placeholder="Search destinations..."
+              aria-label="Search destinations">
+
+            <button type="button" aria-label="Search destination">
               <i class="fa-solid fa-magnifying-glass"></i>
             </button>
           </div>
 
-        </div>
+        </section>
+
       </section>
 
-      <!-- quick access section -->
+      <!-- quick access -->
       <section class="quick-access">
+
         <h2>Quick Access</h2>
 
         <div class="quick-grid">
-          <a href="./Trips.html" class="quick-card">
+
+          <a href="./CreateTrip.html" class="quick-card">
+
             <div class="quick-icon">
-              <i class="fa-solid fa-map-location-dot"></i>
+              <i class="fa-solid fa-plane"></i>
             </div>
+
             <div>
-              <h3>My Trips</h3>
-              <p>View and manage your Trips.</p>
+              <h3>Create Trip</h3>
+              <p>Start planning a new travel experience.</p>
             </div>
+
           </a>
 
-          <a href="./SafetyHealth.html" class="quick-card">
+          <a href="./ChooseCompareTrips.html" class="quick-card">
+
             <div class="quick-icon">
-              <i class="fa-solid fa-kit-medical"></i>
+              <i class="fa-solid fa-code-compare"></i>
             </div>
+
             <div>
-              <h3>Safety &amp; Health</h3>
-              <p>Check travel advisories and health info.</p>
+              <h3>Compare Trips</h3>
+              <p>Compare safety, health, weather, and costs.</p>
             </div>
+
           </a>
 
-          <a href="./Budget.html" class="quick-card">
+          <a href="./Currency.html" class="quick-card">
+
             <div class="quick-icon">
-              <i class="fa-solid fa-calculator"></i>
+              <i class="fa-solid fa-money-bill-transfer"></i>
             </div>
+
             <div>
-              <h3>Budget</h3>
-              <p>Track expenses and budgets.</p>
+              <h3>Convert Currency</h3>
+              <p>Check travel costs in another currency.</p>
             </div>
+
           </a>
 
-          <a href="./Documents.html" class="quick-card">
+          <a href="./Notifications.html" class="quick-card">
+
             <div class="quick-icon">
-              <i class="fa-regular fa-clipboard"></i>
+              <i class="fa-solid fa-bell"></i>
             </div>
+
             <div>
-              <h3>Documents</h3>
-              <p>Upload and access documents.</p>
+              <h3>Notifications</h3>
+              <p>View shared trips, documents, and updates.</p>
             </div>
+
           </a>
+
         </div>
+
       </section>
 
       <div class="section-divider"></div>
 
-      <!-- recent trips section -->
+      <!-- recent trips -->
       <section class="recent-trips">
+
         <div class="section-header">
+
           <h2>Recent Trips</h2>
-          <a href="./Trips.html">View All <i class="fa-solid fa-arrow-right"></i></a>
+
+          <a href="./Trips.html">
+            View All Trips
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+
         </div>
 
         <div class="trip-grid">
 
-          <a href="./Trips.html#japan-detail" class="trip-card japan-card">
+          <!-- japan trip -->
+          <a href="./FinalTrip.html" class="trip-card japan-card">
+
             <div class="trip-label">
               <h3>Japan</h3>
-              <p>Japan Trip w/ the boys</p>
+              <p>May 10 - May 24, 2026</p>
             </div>
+
           </a>
 
-          <a href="./Trips.html#canada-detail" class="trip-card canada-card">
+          <!-- canada trip -->
+          <a href="./TripBudget.html" class="trip-card canada-card">
+
             <div class="trip-label">
               <h3>Canada</h3>
-              <p>Solo Canada Trip</p>
+              <p>May 10 - May 24, 2026</p>
             </div>
+
           </a>
 
-          <a href="./Destination.html" class="trip-card create-trip-card">
+          <!-- create trip -->
+          <a href="./CreateTrip.html" class="trip-card create-trip-card">
+
             <div class="create-label">
               <i class="fa-solid fa-plus"></i>
-              <span>Create New Trip</span>
+              <span>Create a New Trip</span>
             </div>
 
             <div class="plus-design">
-              <div class="circle big"></div>
-              <div class="circle small"></div>
+              <span class="circle big"></span>
+              <span class="circle small"></span>
             </div>
+
           </a>
 
         </div>
+
       </section>
 
     </section>

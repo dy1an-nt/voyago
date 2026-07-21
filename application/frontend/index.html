@@ -4,31 +4,232 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoyaGo</title>
 
+  <title>VoyaGo | Landing</title>
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Lustria&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
     rel="stylesheet">
 
+  <!-- Font Awesome for icon uses -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
   <link rel="stylesheet" href="./index.css" />
+
+    <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
 </head>
 
 <body>
-  <header class="main">
-    <div class="overlay"></div>
 
-    <div class="center-logo">
-      <a href="./index.html">
-        <img src="public/assets/Voyago-logo-hero.png" alt="VoyaGo Logo">
+  <!-- navigation -->
+  <nav class="landing-navbar">
+    <a href="./index.html" class="landing-logo">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+    </a>
+
+    <div class="landing-nav-links">
+      <a href="#features" class="active">
+        <i class="fa-solid fa-bars-staggered"></i>
+        Features
       </a>
 
-      <h2>Travel Planner</h2>
+      <a href="#how-it-works">
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+        How It Works
+      </a>
 
-      <a href="./SignUp.html" class="button-learn-more">Learn More</a>
+      <a href="./Destination.html">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        Destinations
+      </a>
+
+      <a href="./about.html">
+        <i class="fa-solid fa-phone"></i>
+        About Us
+      </a>
     </div>
-  </header>
+
+    <div class="landing-actions">
+      <a href="#" class="language-link">
+        <i class="fa-solid fa-globe"></i>
+        English
+        <i class="fa-solid fa-chevron-down"></i>
+      </a>
+
+      <a href="./LogIn.html" class="login-btn">Log In</a>
+      <a href="./SignUp.html" class="signup-btn">Sign Up</a>
+    </div>
+  </nav>
+
+  <!-- landing page -->
+  <main class="landing-page">
+
+    <section class="hero-glass">
+
+      <div class="hero-top">
+
+        <!-- left hero text -->
+        <div class="hero-content">
+          <p class="hero-kicker">Plan Smarter, Travel Safer, Experience More.</p>
+
+          <h1>
+            Your All-in-One <br>
+            <span>Travel Planning</span> <br>
+            and Tracking Companion
+          </h1>
+
+          <p class="hero-description">
+            VoyaGo brings destination research, trip planning, and travel
+            readiness tools together in one place.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="./SignUp.html" class="primary-btn">
+              <i class="fa-solid fa-plane"></i>
+              Plan Your Next Trip
+            </a>
+
+            <a href="#demo" class="secondary-btn">
+              <i class="fa-regular fa-circle-play"></i>
+              Watch Demo
+            </a>
+          </div>
+        </div>
+
+        <!-- right search card -->
+        <div class="landing-search-card">
+          <h2>Where do you want to go?</h2>
+
+          <div class="landing-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search destinations..." />
+          </div>
+
+          <div class="landing-filter-buttons">
+            <button type="button">
+              <i class="fa-regular fa-star"></i>
+              Popular
+            </button>
+
+            <button type="button">
+              <i class="fa-solid fa-plane"></i>
+              Beaches
+            </button>
+
+            <button type="button">
+              <i class="fa-solid fa-mountain-sun"></i>
+              Mountains
+            </button>
+
+            <button type="button">
+              <i class="fa-solid fa-city"></i>
+              Cities
+            </button>
+
+            <button type="button">... More</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- feature divider -->
+      <div class="feature-divider">
+        <span></span>
+        <h2>Everything You Need For Your Journey</h2>
+        <span></span>
+      </div>
+
+      <!-- feature cards -->
+      <section class="feature-grid" id="features">
+
+        <article class="feature-card">
+          <i class="fa-solid fa-plane"></i>
+
+          <div>
+            <h3>Plan Trips</h3>
+            <p>Create and organize itineraries with ease.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <i class="fa-solid fa-shield-halved"></i>
+
+          <div>
+            <h3>Stay Safe</h3>
+            <p>Get safety alerts, health tips, and travel advisories.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <i class="fa-solid fa-piggy-bank"></i>
+
+          <div>
+            <h3>Track Budget</h3>
+            <p>Manage expenses and convert currencies live.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <i class="fa-solid fa-globe"></i>
+
+          <div>
+            <h3>Explore More</h3>
+            <p>Discover top destinations and travel inspiration.</p>
+          </div>
+        </article>
+
+      </section>
+
+    </section>
+
+  </main>
+
+  <!-- footer -->
+  <footer class="footer">
+    <div class="footer-brand">
+      <img src="https://cdn.corenexis.com/f/qN7Fjt7jNZS.png" alt="VoyaGo Logo">
+
+      <p>
+        Build your journey with confidence. Create trips, explore destinations,
+        manage expenses, and receive travel guidance tailored to your plans.
+      </p>
+    </div>
+
+    <div class="footer-column">
+      <h3>Company</h3>
+      <a href="./about.html">About Us</a>
+      <a href="#">Contact Us</a>
+    </div>
+
+    <div class="footer-column">
+      <h3>Support</h3>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+    </div>
+
+    <div class="footer-column">
+      <h3>Resources</h3>
+      <a href="#">Travel Guides</a>
+      <a href="#">FAQ</a>
+    </div>
+
+    <div class="footer-column">
+      <h3>Follow Us</h3>
+
+      <div class="social-icons">
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+  </footer>
+
 </body>
 
 </html>

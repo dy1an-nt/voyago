@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>VoyaGo | Itinerary</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="./TripIntinerary.css">
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="main-navbar">
+
+
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
+    </a>
+
+    <div class="navbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="./Trips.html">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Trips</span>
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        <span>Currency</span>
+      </a>
+
+      <a href="./Itinerary.html" class="active">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Itinerary</span>
+      </a>
+    </div>
+
+    <button class="profile-button" type="button">
+      <span class="profile-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+
+      <span>DZ</span>
+
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+  </nav>
+
+  <!-- main page -->
+  <main class="itinerary-page">
+
+    <section class="itinerary-glass">
+
+      <!-- page header -->
+      <header class="itinerary-header">
+
+        <div>
+          <p class="breadcrumb">
+            <a href="./Itinerary.html">Itinerary</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span>Japan Trip</span>
+          </p>
+
+          <h1>Japan Trip Itinerary</h1>
+
+          <div class="trip-information">
+            <span>
+              <i class="fa-regular fa-calendar"></i>
+              May 10 - May 24, 2026
+            </span>
+
+            <span class="trip-divider"></span>
+
+            <span>
+              <i class="fa-solid fa-user"></i>
+              Solo Trip
+            </span>
+          </div>
+        </div>
+
+        <a href="./Trips.html" class="change-trip-button">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i>
+          Change Trip
+        </a>
+
+      </header>
+
+      <!-- action cards -->
+      <section class="itinerary-actions">
+
+        <!-- create Itinerary-->
+        <article class="action-card">
+
+          <div class="action-card-heading">
+            <div class="action-card-icon">
+              <i class="fa-regular fa-user"></i>
+            </div>
+
+            <div>
+              <h2>Add Itinerary</h2>
+              <p>Create and organize your trip schedule.</p>
+            </div>
+          </div>
+
+          <div class="action-options">
+
+            <div class="action-option">
+              <i class="fa-regular fa-calendar-plus"></i>
+
+              <div>
+                <h3>Create Trip Days</h3>
+                <p>Add and organize each day of your trip.</p>
+              </div>
+            </div>
+
+            <div class="action-option">
+              <i class="fa-solid fa-timeline"></i>
+
+              <div>
+                <h3>Schedule Timeline</h3>
+                <p>Arrange activities by date and time.</p>
+              </div>
+            </div>
+
+            <div class="action-option">
+              <i class="fa-solid fa-calendar-days"></i>
+
+              <div>
+                <h3>Organize Overall Plan</h3>
+                <p>Review your complete travel schedule.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <button class="card-button" type="button">
+            <i class="fa-solid fa-plus"></i>
+            Create Itinerary
+          </button>
+
+        </article>
+
+        <!-- add trip items -->
+        <article class="action-card">
+
+          <div class="action-card-heading">
+            <div class="action-card-icon">
+              <i class="fa-regular fa-user"></i>
+            </div>
+
+            <div>
+              <h2>Add Trip Items</h2>
+              <p>Add activities, places, reservations, and notes.</p>
+            </div>
+          </div>
+
+          <div class="trip-item-options">
+
+            <button type="button" class="trip-item-option">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Attractions &amp; Activities</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <button type="button" class="trip-item-option">
+              <i class="fa-solid fa-hotel"></i>
+              <span>Accommodation</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <button type="button" class="trip-item-option">
+              <i class="fa-solid fa-car"></i>
+              <span>Transportation</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <button type="button" class="trip-item-option">
+              <i class="fa-solid fa-utensils"></i>
+              <span>Food &amp; Dining</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <button type="button" class="trip-item-option">
+              <i class="fa-solid fa-note-sticky"></i>
+              <span>Notes &amp; Others</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+          </div>
+
+          <button class="card-button" type="button">
+            <i class="fa-solid fa-plus"></i>
+            Add Trip Item
+          </button>
+
+        </article>
+
+      </section>
+
+      <!-- itinerary preview -->
+      <section class="preview-card">
+
+        <div class="preview-heading">
+          <div>
+            <p class="section-kicker">Your Schedule</p>
+            <h2>Upcoming Itinerary Preview</h2>
+          </div>
+
+          <button class="view-all-button" type="button">
+            View Full Itinerary
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="day-section">
+
+          <div class="day-heading">
+            <div>
+              <p class="day-label">Day 1</p>
+              <h3>Arrival in Japan</h3>
+            </div>
+
+            <span>
+              <i class="fa-regular fa-calendar"></i>
+              May 10
+            </span>
+          </div>
+
+          <article class="itinerary-item">
+
+            <div class="item-time">
+              <span>10:30 AM</span>
+              <small>May 10</small>
+            </div>
+
+            <div class="item-marker">
+              <span></span>
+            </div>
+
+            <div class="item-details">
+              <div class="item-icon">
+                <i class="fa-solid fa-plane-arrival"></i>
+              </div>
+
+              <div>
+                <h4>Arrive at Kansai International Airport</h4>
+
+                <p>
+                  <i class="fa-solid fa-location-dot"></i>
+                  Osaka, Japan
+                </p>
+              </div>
+            </div>
+
+            <span class="item-category">Transportation</span>
+
+            <div class="item-actions">
+              <button type="button" aria-label="Edit itinerary item">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </button>
+
+              <button type="button" aria-label="Delete itinerary item">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+
+          </article>
+
+          <article class="itinerary-item">
+
+            <div class="item-time">
+              <span>2:00 PM</span>
+              <small>May 10</small>
+            </div>
+
+            <div class="item-marker">
+              <span></span>
+            </div>
+
+            <div class="item-details">
+              <div class="item-icon">
+                <i class="fa-solid fa-hotel"></i>
+              </div>
+
+              <div>
+                <h4>Check In at Kyoto Garden Hotel</h4>
+
+                <p>
+                  <i class="fa-solid fa-location-dot"></i>
+                  Kyoto, Japan
+                </p>
+              </div>
+            </div>
+
+            <span class="item-category">Accommodation</span>
+
+            <div class="item-actions">
+              <button type="button" aria-label="Edit itinerary item">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </button>
+
+              <button type="button" aria-label="Delete itinerary item">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+
+          </article>
+
+          <article class="itinerary-item">
+
+            <div class="item-time">
+              <span>6:30 PM</span>
+              <small>May 10</small>
+            </div>
+
+            <div class="item-marker">
+              <span></span>
+            </div>
+
+            <div class="item-details">
+              <div class="item-icon">
+                <i class="fa-solid fa-utensils"></i>
+              </div>
+
+              <div>
+                <h4>Dinner at Gion Kappa Restaurant</h4>
+
+                <p>
+                  <i class="fa-solid fa-location-dot"></i>
+                  Gion District, Kyoto
+                </p>
+              </div>
+            </div>
+
+            <span class="item-category">Food &amp; Dining</span>
+
+            <div class="item-actions">
+              <button type="button" aria-label="Edit itinerary item">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </button>
+
+              <button type="button" aria-label="Delete itinerary item">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>

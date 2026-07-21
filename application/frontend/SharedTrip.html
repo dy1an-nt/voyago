@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>VoyaGo | Shared Japan Trip</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="./SharedTrip.css">
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="main-navbar">
+
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
+    </a>
+
+    <div class="navbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="./Trips.html" class="active">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Trips</span>
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        <span>Currency</span>
+      </a>
+
+      <a href="./Documents.html">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Documents</span>
+      </a>
+    </div>
+
+    <button class="profile-button" type="button">
+      <span class="profile-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+
+      <span>DZ</span>
+
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+  </nav>
+
+  <!-- main page -->
+  <main class="shared-trip-page">
+
+    <section class="shared-trip-glass">
+
+      <!-- breadcrumb -->
+      <div class="breadcrumb">
+        <a href="./Trips.html">Shared with Me</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span>Japan Trip</span>
+      </div>
+
+      <!-- page header -->
+      <header class="shared-trip-header">
+
+        <div>
+          <div class="trip-title">
+            <h1>Japan Trip</h1>
+            <span class="shared-label">Shared</span>
+          </div>
+
+          <p class="shared-information">
+            Shared by Asdfghjk Qwertyu
+
+            <span></span>
+
+            <i class="fa-regular fa-calendar"></i>
+            May 10 - May 24, 2026
+
+            <span></span>
+
+            <i class="fa-solid fa-user-group"></i>
+            Group Trip
+          </p>
+        </div>
+
+        <div class="header-actions">
+
+          <a href="./Trips.html" class="save-trip-button">
+            <i class="fa-solid fa-share"></i>
+            Save to My Trips
+          </a>
+
+          <button
+            class="more-button"
+            type="button"
+            aria-label="More shared trip options">
+            <i class="fa-solid fa-ellipsis"></i>
+          </button>
+
+        </div>
+
+      </header>
+
+      <!-- trip navigation -->
+      <nav class="trip-tabs">
+        <a href="./SharedTripOverview.html">Overview</a>
+        <a href="./SharedTrip.html" class="active">Itinerary</a>
+        <a href="./Transportation.html">Transportation</a>
+        <a href="./TripBudget.html">Budget</a>
+      </nav>
+
+      <!-- trip content -->
+      <section class="shared-trip-content">
+
+        <!-- trip days -->
+        <aside class="trip-days">
+
+          <div class="day-progress">
+            <span></span>
+          </div>
+
+          <a href="#" class="trip-day active">
+            <strong>Day 1</strong>
+            <small>May 10</small>
+          </a>
+
+          <a href="#" class="trip-day">
+            <strong>Day 2</strong>
+            <small>May 11</small>
+          </a>
+
+          <a href="#" class="trip-day">
+            <strong>Day 3</strong>
+            <small>May 12</small>
+          </a>
+
+          <a href="#" class="trip-day">
+            <strong>Day 4</strong>
+            <small>May 13</small>
+          </a>
+
+          <a href="#" class="trip-day">
+            <strong>Day 5</strong>
+            <small>May 14</small>
+          </a>
+
+        </aside>
+
+        <!-- day itinerary -->
+        <section class="day-itinerary">
+
+          <h2>Day 1 - Arrival in Kyoto</h2>
+
+          <div class="itinerary-list">
+
+            <!-- itinerary item -->
+            <article class="itinerary-item">
+
+              <div class="item-time">
+                <i class="fa-solid fa-plane-arrival"></i>
+                <strong>10:30 AM</strong>
+              </div>
+
+              <div class="item-details">
+                <h3>Arrive at Kansai International Airport (KIX)</h3>
+                <p>Osaka 549-0001, Japan</p>
+              </div>
+
+            </article>
+
+            <!-- itinerary item -->
+            <article class="itinerary-item">
+
+              <div class="item-time">
+                <i class="fa-solid fa-bus"></i>
+                <strong>12:00 PM</strong>
+              </div>
+
+              <div class="item-details">
+                <h3>Airport Transfer</h3>
+                <p>Shuttle to Hotel</p>
+              </div>
+
+            </article>
+
+            <!-- itinerary item -->
+            <article class="itinerary-item">
+
+              <div class="item-time">
+                <i class="fa-solid fa-hotel"></i>
+                <strong>14:00 PM</strong>
+              </div>
+
+              <div class="item-details">
+                <h3>Check-in at Asdfghjk Hotel</h3>
+                <p>Kyoto, 616-8394, Japan</p>
+              </div>
+
+            </article>
+
+            <!-- itinerary item -->
+            <article class="itinerary-item">
+
+              <div class="item-time">
+                <i class="fa-solid fa-bowl-food"></i>
+                <strong>18:00 PM</strong>
+              </div>
+
+              <div class="item-details">
+                <h3>Welcome Dinner</h3>
+                <p>Local cuisine</p>
+              </div>
+
+            </article>
+
+            <!-- itinerary item -->
+            <article class="itinerary-item">
+
+              <div class="item-time">
+                <i class="fa-solid fa-hot-tub-person"></i>
+                <strong>20:00 PM</strong>
+              </div>
+
+              <div class="item-details">
+                <h3>Onsen</h3>
+                <p>Traditional hot spring bath</p>
+              </div>
+
+            </article>
+
+          </div>
+
+        </section>
+
+        <!-- trip summary -->
+        <aside class="shared-summary">
+
+          <!-- trip budget -->
+          <section class="budget-card">
+
+            <h2>Trip Budget</h2>
+
+            <p class="budget-amount">$5000.00 CAD</p>
+
+            <div class="budget-progress">
+
+              <div class="progress-bar">
+                <span></span>
+              </div>
+
+              <strong>87%</strong>
+
+            </div>
+
+          </section>
+
+          <!-- transportation -->
+          <section class="transportation-card">
+
+            <h2>Transportation</h2>
+
+            <div class="transportation-item">
+              <i class="fa-solid fa-plane"></i>
+
+              <div>
+                <h3>Flight</h3>
+                <p>Jamaica - Japan</p>
+              </div>
+            </div>
+
+            <div class="transportation-item">
+              <i class="fa-solid fa-bus"></i>
+
+              <div>
+                <h3>Private Shuttle</h3>
+                <p>Airport - Hotel</p>
+              </div>
+            </div>
+
+          </section>
+
+        </aside>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>

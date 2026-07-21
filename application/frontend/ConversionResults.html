@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>VoyaGo | Conversion Results</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- CSS linking -->
+  <link rel="stylesheet" href="./ConversionResults.css">
+</head>
+
+<body>
+
+  <!-- navigation -->
+  <nav class="main-navbar">
+
+    <a href="./Home.html" class="nav-logo">
+      <img
+        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        alt="VoyaGo Logo">
+    </a>
+
+    <div class="navbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input
+        type="search"
+        placeholder="Search destinations, activities, documents..."
+        aria-label="Search VoyaGo">
+    </div>
+
+    <div class="nav-links">
+      <a href="./Home.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+
+      <a href="./Dashboard.html">
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="./Trips.html" class="active">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Trips</span>
+      </a>
+
+      <a href="./Currency.html">
+        <i class="fa-solid fa-dollar-sign"></i>
+        <span>Currency</span>
+      </a>
+
+      <a href="./TripItinerary.html">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Itinerary</span>
+      </a>
+    </div>
+
+    <button class="profile-button" type="button">
+      <span class="profile-icon">
+        <i class="fa-solid fa-user"></i>
+      </span>
+
+      <span>DZ</span>
+
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+  </nav>
+
+  <!-- main page -->
+  <main class="results-page">
+
+    <section class="results-glass">
+
+      <!-- breadcrumb -->
+      <div class="breadcrumb">
+        <a href="./Trips.html">Trips</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a href="./TripBudget.html">Jamaica to Canada</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a href="./TripBudget.html">Budget</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a href="./EnterExpenses.html">Enter Expenses</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a href="./CurrencySelection.html">Currency Conversion</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span>Conversion Results</span>
+      </div>
+
+      <!-- page header -->
+      <header class="results-header">
+        <h1>Converted Budget Results</h1>
+
+        <p>Here’s your budget in Canadian Dollars (CAD)</p>
+      </header>
+
+      <!-- budget overview -->
+      <section class="budget-overview">
+
+        <div class="budget-message">
+          <div class="success-icon">
+            <i class="fa-solid fa-check"></i>
+          </div>
+
+          <div>
+            <h2>Great news! You’re within budget.</h2>
+
+            <p>
+              Your estimated expenses fit within your planned budget.
+            </p>
+          </div>
+        </div>
+
+        <div class="overview-item">
+          <p>Planned Budget CAD</p>
+          <h3>$3,185.00</h3>
+        </div>
+
+        <div class="overview-item">
+          <p>Total Converted Cost (CAD)</p>
+          <h3 class="green-text">$2,520.00</h3>
+        </div>
+
+        <div class="overview-item">
+          <p>Remaining (CAD)</p>
+          <h3 class="green-text">$665.00</h3>
+        </div>
+
+        <div class="budget-used">
+          <p>Budget Used</p>
+
+          <div class="budget-used-content">
+            <h3>79%</h3>
+
+            <div class="progress-bar">
+              <span></span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- results content -->
+      <section class="results-content">
+
+        <!-- converted expenses -->
+        <section class="expenses-card">
+
+          <h2>Converted Expenses (CAD)</h2>
+
+          <div class="expense-table-heading">
+            <span>Category</span>
+            <span>Original Amount (JMD)</span>
+            <span>Converted Amount (CAD)</span>
+          </div>
+
+          <!-- meals -->
+          <div class="expense-row">
+
+            <div class="expense-category">
+              <div class="expense-icon meals-icon">
+                <i class="fa-solid fa-bowl-food"></i>
+              </div>
+
+              <div>
+                <h3>Meals</h3>
+                <p>Estimate for food and dining</p>
+              </div>
+            </div>
+
+            <strong>$50,000.00</strong>
+            <strong>$455.00</strong>
+
+          </div>
+
+          <!-- transportation -->
+          <div class="expense-row">
+
+            <div class="expense-category">
+              <div class="expense-icon transportation-icon">
+                <i class="fa-solid fa-plane-departure"></i>
+              </div>
+
+              <div>
+                <h3>Transportation</h3>
+                <p>Flights, local transport, etc.</p>
+              </div>
+            </div>
+
+            <strong>$80,000.00</strong>
+            <strong>$728.00</strong>
+
+          </div>
+
+          <!-- lodging -->
+          <div class="expense-row">
+
+            <div class="expense-category">
+              <div class="expense-icon lodging-icon">
+                <i class="fa-solid fa-hotel"></i>
+              </div>
+
+              <div>
+                <h3>Lodging</h3>
+                <p>Hotels, accommodations, etc.</p>
+              </div>
+            </div>
+
+            <strong>$150,000.00</strong>
+            <strong>$1,365.00</strong>
+
+          </div>
+
+          <!-- shopping -->
+          <div class="expense-row">
+
+            <div class="expense-category">
+              <div class="expense-icon shopping-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+              </div>
+
+              <div>
+                <h3>Shopping</h3>
+                <p>Souvenirs, personal items, gifts, etc.</p>
+              </div>
+            </div>
+
+            <strong>$70,000.00</strong>
+            <strong>$637.00</strong>
+
+          </div>
+
+          <!-- total -->
+          <div class="expense-total">
+            <h3>Total</h3>
+            <strong>$350,000.00</strong>
+            <strong class="green-text">$2,520.00</strong>
+          </div>
+
+        </section>
+
+        <!-- conversion summary -->
+        <aside class="summary-column">
+
+          <section class="conversion-summary">
+
+            <h2>Conversion Summary</h2>
+
+            <div class="summary-line"></div>
+
+            <div class="summary-item">
+              <span>Exchange Rate</span>
+              <strong>1 JMD&nbsp; = &nbsp;0.0090 CAD</strong>
+            </div>
+
+            <div class="summary-item">
+              <span>Converted On</span>
+              <strong>May 1, 2026, 14:00 PM</strong>
+            </div>
+
+            <a href="./CurrencySelection.html" class="convert-again-button">
+              Convert Again
+              <i class="fa-solid fa-rotate"></i>
+            </a>
+
+          </section>
+
+          <button class="export-button" type="button">
+            Export Report
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          </button>
+
+        </aside>
+
+      </section>
+
+      <!-- exchange notice -->
+      <div class="exchange-notice">
+        <i class="fa-solid fa-circle-info"></i>
+
+        <p>
+          Exchange rates may change. Re-convert before finalizing your bookings.
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>
