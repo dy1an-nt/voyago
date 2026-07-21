@@ -51,4 +51,23 @@ async function getPopular(limit = MAX_POPULAR_RESULTS) {
   return rows;
 }
 
-module.exports = { search, getPopular };
+async function getSummaryByName(name) {
+  const [rows] = await pool.execute(
+    `SELECT d.destination_id AS destinationId, d.city AS name, d.location_name AS locationName,
+            d.latitude, d.longitude, c.name AS countryName,
+            s.summary, s.readiness_notes AS readinessNotes
+     FROM Destination d
+     JOIN Country c ON c.country_id = d.country_id
+     LEFT JOIN DestinationSummary s ON s.destination_id = d.destination_id
+     WHERE LOWER(d.city) = LOWER(?)
+     LIMIT 1`,
+    [name]
+  );
+  const row = rows[0];
+  if (!row) return null;
+
+  // mysql2 returns DECIMAL columns as strings; coerce for callers that do math on them.
+  return { ...row, latitude: Number(row.latitude), longitude: Number(row.longitude) };
+}
+
+module.exports = { search, getPopular, getSummaryByName };

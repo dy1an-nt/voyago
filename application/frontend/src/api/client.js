@@ -24,6 +24,21 @@ export async function fetchPopularDestinations(limit = 5) {
     return Array.isArray(data.results) ? data.results : [];
 }
 
+export async function fetchDestinationSummary(name) {
+    const response = await fetch(`${API_BASE_URL}/destinations/summary?name=${encodeURIComponent(name)}`);
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error("Destination summary request failed.");
+    }
+
+    const data = await response.json();
+    return data.result;
+}
+
 export async function registerAccount({ name, email, username, password }) {
     const response = await fetch(API_BASE_URL + "/auth/register", {
         method: "POST",
