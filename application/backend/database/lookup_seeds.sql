@@ -8,6 +8,11 @@
 --       * despite some countries accepting multiple currencies, Country currently takes ONE currency_code
 --       * this is fine as long as exchange rates are still accurate
 
+-- without this, the mysql client's default connection charset (not
+-- necessarily utf8mb4) mangles multibyte characters on import (e.g.
+-- 'Cancún' -> 'CancÃºn'), even though the column charset is utf8mb4.
+SET NAMES utf8mb4;
+
 -- -----------------------------------------------------
 -- ADDING USER `professor` AS PART OF DOCKER INIT
 -- -----------------------------------------------------

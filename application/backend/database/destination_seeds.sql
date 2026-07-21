@@ -4,6 +4,11 @@
 -- !! RUN THIS AFTER lookup_seeds !!
 -- !! DO NOT RUN itinerary_seeds BEFORE THIS ONE !!
 
+-- without this, the mysql client's default connection charset (not
+-- necessarily utf8mb4) mangles multibyte characters on import (e.g.
+-- 'Cancún' -> 'CancÃºn'), even though the column charset is utf8mb4.
+SET NAMES utf8mb4;
+
 -- -----------------------------------------------------
 -- Seed data for `VoyaGoDB`.`Destination`
 -- !! PLEASE NOTE THAT COORDS ARE NOT ACCURATE,
