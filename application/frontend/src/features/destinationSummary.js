@@ -1,4 +1,4 @@
-import destinationSeedsSql from "../../../backend/database/seeds.sql?raw";
+import destinationSeedsSql from "../../../backend/database/destination_seeds.sql?raw";
 import { normalizeDestinationName } from "../utils/text.js";
 
 function extractInsertValues(sql, tableName) {
