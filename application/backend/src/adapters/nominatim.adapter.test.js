@@ -62,3 +62,62 @@ test("geocode throws AppError(502) when the network call fails", async () => {
     return true;
   });
 });
+
+// Fake clock: `now` is a plain counter and `sleep` advances it directly
+// instead of actually waiting, so these tests verify the 1/sec throttle
+// spacing without slowing the suite down.
+function createFakeClock() {
+  let currentTime = 0;
+  return {
+    now: () => currentTime,
+    sleep: async (ms) => {
+      currentTime += ms;
+    },
+  };
+}
+
+test("geocode does not delay a single request", async () => {
+  const { now, sleep } = createFakeClock();
+  let fetchTime;
+  const fetchImpl = async () => {
+    fetchTime = now();
+    return { ok: true, status: 200, json: async () => [] };
+  };
+
+  const adapter = createNominatimAdapter({ fetchImpl, userAgent: "test-agent", now, sleep });
+  await adapter.geocode("Paris");
+
+  assert.equal(fetchTime, 0);
+});
+
+test("geocode throttles back-to-back requests to at least 1/sec", async () => {
+  const { now, sleep } = createFakeClock();
+  const fetchTimes = [];
+  const fetchImpl = async () => {
+    fetchTimes.push(now());
+    return { ok: true, status: 200, json: async () => [] };
+  };
+
+  const adapter = createNominatimAdapter({ fetchImpl, userAgent: "test-agent", now, sleep, minIntervalMs: 1000 });
+
+  await Promise.all([adapter.geocode("Paris"), adapter.geocode("Lyon"), adapter.geocode("Nice")]);
+
+  assert.deepEqual(fetchTimes, [0, 1000, 2000]);
+});
+
+test("geocode does not re-delay once enough real time has already passed", async () => {
+  const { now, sleep } = createFakeClock();
+  const fetchTimes = [];
+  const fetchImpl = async () => {
+    fetchTimes.push(now());
+    return { ok: true, status: 200, json: async () => [] };
+  };
+
+  const adapter = createNominatimAdapter({ fetchImpl, userAgent: "test-agent", now, sleep, minIntervalMs: 1000 });
+
+  await adapter.geocode("Paris");
+  await sleep(1500); // simulate the caller doing other work between requests
+  await adapter.geocode("Lyon");
+
+  assert.deepEqual(fetchTimes, [0, 1500]);
+});
