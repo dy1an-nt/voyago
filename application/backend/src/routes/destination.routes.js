@@ -30,4 +30,22 @@ router.get("/popular", async (req, res, next) => {
   }
 });
 
+router.get("/summary", async (req, res, next) => {
+  try {
+    const name = typeof req.query.name === "string" ? req.query.name.trim() : "";
+    if (!name) {
+      throw new AppError(400, "name query parameter is required");
+    }
+
+    const result = await destinationService.getSummaryByName(name);
+    if (!result) {
+      throw new AppError(404, "Destination not found");
+    }
+
+    res.json({ result });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
