@@ -53,6 +53,8 @@ export function initDestinationSummary() {
             return;
         }
 
+        validationMessage.textContent = match.stale ? "Showing saved data — may be out of date." : "";
+
         const globe = document.getElementById("globe");
         const texture = document.getElementById("globe_texture");
         const card = document.getElementById("summary_card");
