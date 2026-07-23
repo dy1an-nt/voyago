@@ -4,6 +4,7 @@ import { initDestinationSummary } from "./features/destinationSummary.js";
 import { initAuthModals } from "./features/auth.js";
 import { initSiteSearch } from "./features/siteSearch.js";
 import { initProfileMenu } from "./features/profileMenu.js";
+import { initCurrencyConverter } from "./features/currency.js";
 
 document.addEventListener("DOMContentLoaded", () => {
     initItineraryHeader();
@@ -12,4 +13,5 @@ document.addEventListener("DOMContentLoaded", () => {
     initAuthModals();
     initSiteSearch();
     initProfileMenu();
+    initCurrencyConverter();
 });
