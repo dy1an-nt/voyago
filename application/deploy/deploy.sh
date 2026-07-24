@@ -8,17 +8,21 @@
 #   1. Pulls the latest code
 #   2. Pulls the prebuilt backend image (built by CI) and (re)starts the
 #      mysql + backend containers via Docker Compose
-#   3. If schema.sql or itinerary_seeds.sql changed in this pull, mysqldumps the
-#      current database to ~/voyago-db-backups/ on this server, then resets
-#      the mysql volume (down -v) so schema.sql/itinerary_seeds.sql re-run against a
-#      fresh database. schema.sql is a DROP+CREATE script
-#      (that's how MySQL Workbench forward-engineers it), so it can only be
-#      safely (re)applied against an empty volume - it is NOT safe to run
-#      against a live database with existing rows. This project currently
-#      has no real user data worth preserving across schema changes, so a
-#      full reset is the deliberate tradeoff for keeping this simple; if
-#      that stops being true, this step needs to become a real migration
-#      instead of a reset.
+#   3. Database file handling depends on what changed in this pull:
+#        - schema.sql changed: schema.sql is a DROP+CREATE script (that's how
+#          MySQL Workbench forward-engineers it), so it can only be safely
+#          (re)applied against an empty volume - it is NOT safe to run against
+#          a live database with existing rows. In this case the script
+#          mysqldumps the current database to ~/voyago-db-backups/ on this
+#          server, then resets the mysql volume (down -v) so schema.sql and
+#          the seed files re-run against a fresh database. This destroys all
+#          existing rows (accounts, trips, etc.), so it should only happen
+#          when the schema itself actually changes.
+#        - only seed files changed (schema.sql unchanged): the seed files are
+#          idempotent (ON DUPLICATE KEY UPDATE), so they're piped directly
+#          into the running mysql container instead of resetting the volume.
+#          This refreshes reference/lookup data while leaving live rows
+#          (Traveler/Trip/Itinerary/Budget/Expense, etc.) intact.
 #   4. Validates the nginx config BEFORE touching the live server
 #   5. Reloads nginx only if the config is valid
 #   6. Verifies the frontend responds with 200 OK
@@ -59,11 +63,17 @@ echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 echo "==> Pulling latest images"
 docker compose -f "$APP_DIR/docker-compose.yml" pull
 
-if git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/schema.sql application/backend/database/lookup_seeds.sql application/backend/database/destination_seeds.sql application/backend/database/itinerary_seeds.sql; then
-  echo "==> No database file changes - starting containers, keeping existing data"
-  docker compose -f "$APP_DIR/docker-compose.yml" up -d
-else
-  echo "==> Database files changed - resetting the DB volume and reseeding"
+SCHEMA_CHANGED=false
+SEEDS_CHANGED=false
+if ! git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/schema.sql; then
+  SCHEMA_CHANGED=true
+fi
+if ! git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/lookup_seeds.sql application/backend/database/destination_seeds.sql application/backend/database/itinerary_seeds.sql; then
+  SEEDS_CHANGED=true
+fi
+
+if [ "$SCHEMA_CHANGED" = true ]; then
+  echo "==> schema.sql changed - resetting the DB volume and reseeding"
   echo "WARNING: this destroys all existing rows (accounts, trips, etc.)" >&2
 
   if docker compose -f "$APP_DIR/docker-compose.yml" exec -T mysql true 2>/dev/null; then
@@ -81,6 +91,30 @@ else
   fi
 
   docker compose -f "$APP_DIR/docker-compose.yml" down -v
+  docker compose -f "$APP_DIR/docker-compose.yml" up -d
+elif [ "$SEEDS_CHANGED" = true ]; then
+  echo "==> Seed file(s) changed (schema unchanged) - re-applying seeds live, keeping existing data"
+  docker compose -f "$APP_DIR/docker-compose.yml" up -d
+
+  DB_PW="$(grep -m1 '^MYSQL_ROOT_PASSWORD=' "$APP_DIR/backend/.env" | cut -d= -f2-)"
+  DB_NAME="$(grep -m1 '^DB_NAME=' "$APP_DIR/backend/.env" | cut -d= -f2-)"
+
+  echo "==> Waiting for mysql to accept connections"
+  for i in $(seq 1 20); do
+    if docker compose -f "$APP_DIR/docker-compose.yml" exec -T mysql \
+      mysqladmin ping -u root -p"$DB_PW" --silent 2>/dev/null; then
+      break
+    fi
+    sleep 3
+  done
+
+  for f in lookup_seeds destination_seeds itinerary_seeds; do
+    echo "==> Re-applying $f.sql"
+    docker compose -f "$APP_DIR/docker-compose.yml" exec -T mysql \
+      mysql -u root -p"$DB_PW" "$DB_NAME" < "$APP_DIR/backend/database/$f.sql"
+  done
+else
+  echo "==> No database file changes - starting containers, keeping existing data"
   docker compose -f "$APP_DIR/docker-compose.yml" up -d
 fi
 
