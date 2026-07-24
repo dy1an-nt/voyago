@@ -1,4 +1,10 @@
-import { fetchDestinationSummary } from "../api/client.js";
+import { fetchDestinationSummary, fetchDestinationReadiness } from "../api/client.js";
+
+function describeAdvisory(readiness) {
+    const advisory = readiness?.safetyAdvisories?.[0];
+    if (!advisory) return "No active safety advisories reported.";
+    return `${advisory.advisoryTitle}: ${advisory.description}`;
+}
 
 function positionSummaryConnector(globe, card, connector, latitude, longitude) {
     const row = document.querySelector(".visual-row");
@@ -55,6 +61,11 @@ export function initDestinationSummary() {
 
         validationMessage.textContent = match.stale ? "Showing saved data — may be out of date." : "";
 
+        // Best-effort: readiness comes from a separate live lookup (nominatim +
+        // exchange rate + advisories), so it shouldn't block the summary card
+        // if it's slow or unavailable.
+        const readinessPromise = fetchDestinationReadiness(query).catch(() => null);
+
         const globe = document.getElementById("globe");
         const texture = document.getElementById("globe_texture");
         const card = document.getElementById("summary_card");
@@ -64,13 +75,14 @@ export function initDestinationSummary() {
         connector.classList.remove("visible");
         globe.classList.add("spinning");
 
-        setTimeout(() => {
+        setTimeout(async () => {
             globe.classList.remove("spinning");
             const longitudeOffset = 142.5 - ((match.longitude + 180) / 360) * 570;
             texture.style.backgroundPosition = `${Math.round(longitudeOffset)}px center`;
             document.getElementById("summary_title").textContent = match.name;
             document.getElementById("summary_text").textContent = match.summary;
             document.getElementById("summary_notes").textContent = match.readinessNotes;
+            document.getElementById("summary_advisory").textContent = describeAdvisory(await readinessPromise);
             card.classList.add("visible");
             positionSummaryConnector(globe, card, connector, match.latitude, match.longitude);
             connector.classList.add("visible");

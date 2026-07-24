@@ -136,47 +136,12 @@
         </form>
 
         <p class="currency-result" id="currencyResult"></p>
-        <p class="currency-note">Prototype rates are fixed for demo purposes and are not live market data.</p>
+        <p class="currency-note">Rates are live when available, falling back to the last cached rate if the provider is unreachable.</p>
       </article>
 
     </section>
 
   </main>
-
-  <script>
-    // Fixed demo exchange rates relative to USD (prototype only, no live API yet).
-    const RATES = { USD: 1, EUR: 0.92, GBP: 0.79, JPY: 157.8, CAD: 1.36, AUD: 1.52, MXN: 18.1 };
-
-    const form = document.getElementById('currencyForm');
-    const fromAmount = document.getElementById('fromAmount');
-    const fromCurrency = document.getElementById('fromCurrency');
-    const toCurrency = document.getElementById('toCurrency');
-    const result = document.getElementById('currencyResult');
-    const swapBtn = document.getElementById('swapCurrencies');
-
-    function convert() {
-      const amount = Number(fromAmount.value) || 0;
-      const from = fromCurrency.value;
-      const to = toCurrency.value;
-      const inUsd = amount / RATES[from];
-      const converted = inUsd * RATES[to];
-      result.textContent = `${amount.toLocaleString()} ${from} = ${converted.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${to}`;
-    }
-
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      convert();
-    });
-
-    swapBtn.addEventListener('click', () => {
-      const temp = fromCurrency.value;
-      fromCurrency.value = toCurrency.value;
-      toCurrency.value = temp;
-      convert();
-    });
-
-    convert();
-  </script>
 
 </body>
 

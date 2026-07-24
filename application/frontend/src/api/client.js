@@ -74,6 +74,38 @@ export async function fetchDestinationSummary(name) {
     return data.result;
 }
 
+export async function fetchDestinationReadiness(name, homeCurrencyCode) {
+    const params = new URLSearchParams({ name });
+    if (homeCurrencyCode) {
+        params.set("homeCurrency", homeCurrencyCode);
+    }
+
+    const response = await fetch(`${API_BASE_URL}/destinations/readiness?${params.toString()}`);
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error("Destination readiness request failed.");
+    }
+
+    const data = await response.json();
+    return data.result;
+}
+
+export async function convertCurrency(amount, from, to) {
+    const params = new URLSearchParams({ amount, from, to });
+    const response = await fetch(`${API_BASE_URL}/currency/convert?${params.toString()}`);
+
+    if (!response.ok) {
+        throw new Error("Currency conversion request failed.");
+    }
+
+    const data = await response.json();
+    return data.result;
+}
+
 export async function registerAccount({ name, email, username, password }) {
     const response = await fetch(API_BASE_URL + "/auth/register", {
         method: "POST",
