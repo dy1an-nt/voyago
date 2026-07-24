@@ -1,72 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>VoyaGo | My Trips</title>
-
+  
   <!-- Google fonts link -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap"
-    rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Lustria&display=swap" rel="stylesheet">
+  
   <!-- Font Awesome for icon uses -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
+  
   <!-- CSS linking -->
   <link rel="stylesheet" href="Home.css" />
   <link rel="stylesheet" href="Pages.css" />
-
+  
   <!-- JavaScript linking -->
   <script type="module" src="./src/main.js" defer></script>
 </head>
-
 <body>
+
+  <!-- App Loader  -->
+  <div id="app-loader" class="loader-container">
+    <div class="loader-content">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <p>Loading VoyaGo...</p>
+    </div>
+  </div>
 
   <!-- navigation -->
   <nav class="navbar">
-
     <a href="./index.html" class="nav-logo">
       <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
     </a>
-
     <div class="search-box">
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" placeholder="Search destinations, activities, documents..." />
     </div>
-
     <div class="nav-links">
       <a href="./Home.html">
-        <i class="fa-solid fa-house"></i>
-        Home
+        <i class="fa-solid fa-house"></i> Home
       </a>
-
       <a href="./Dashboard.html">
-        <i class="fa-solid fa-table-cells"></i>
-        Dashboard
+        <i class="fa-solid fa-table-cells"></i> Dashboard
       </a>
-
       <a href="./Trips.html" class="active">
-        <i class="fa-solid fa-umbrella-beach"></i>
-        Trips
+        <i class="fa-solid fa-umbrella-beach"></i> Trips
       </a>
-
       <a href="./Currency.html">
-        <i class="fa-solid fa-dollar-sign"></i>
-        Currency
+        <i class="fa-solid fa-dollar-sign"></i> Currency
       </a>
-
       <div class="user-menu">
         <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
           <span class="profile-circle">
             <i class="fa-solid fa-user"></i>
-          </span>
-          DZ
-          <i class="fa-solid fa-chevron-down"></i>
+          </span> DZ <i class="fa-solid fa-chevron-down"></i>
         </button>
         <div class="user-dropdown" hidden>
           <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
@@ -80,16 +70,13 @@
 
   <!-- trips page -->
   <main class="home-page">
-
     <section class="home-card">
-
       <p class="breadcrumb">
         Home <span>&gt;</span> Trips <span>&gt;</span>
       </p>
-
       <h1 class="page-title">My Trips</h1>
       <p class="page-subtitle">View and manage every trip you've planned in VoyaGo.</p>
-
+      
       <div class="trip-grid">
         <a href="#japan-detail" class="trip-card japan-card">
           <div class="trip-label">
@@ -97,20 +84,16 @@
             <p>Japan Trip w/ the boys</p>
           </div>
         </a>
-
         <a href="#canada-detail" class="trip-card canada-card">
           <div class="trip-label">
             <h3>Canada</h3>
             <p>Solo Canada Trip</p>
           </div>
         </a>
-
         <a href="./Destination.html" class="trip-card create-trip-card">
           <div class="create-label">
-            <i class="fa-solid fa-plus"></i>
-            <span>Create New Trip</span>
+            <i class="fa-solid fa-plus"></i> <span>Create New Trip</span>
           </div>
-
           <div class="plus-design">
             <div class="circle big"></div>
             <div class="circle small"></div>
@@ -122,7 +105,6 @@
 
       <article class="panel" id="japan-detail">
         <h2>Japan Trip w/ the boys</h2>
-
         <div class="trip-detail-grid">
           <div class="trip-detail-item">
             <span class="label">Destination</span>
@@ -141,7 +123,6 @@
             <span class="badge badge-upcoming">Upcoming</span>
           </div>
         </div>
-
         <div class="trip-actions">
           <a href="./Itinerary.html">View Itinerary</a>
           <a href="./Budget.html">Manage Budget</a>
@@ -152,7 +133,6 @@
 
       <article class="panel" id="canada-detail">
         <h2>Solo Canada Trip</h2>
-
         <div class="trip-detail-grid">
           <div class="trip-detail-item">
             <span class="label">Destination</span>
@@ -171,7 +151,6 @@
             <span class="badge badge-progress">In Progress</span>
           </div>
         </div>
-
         <div class="trip-actions">
           <a href="./Itinerary.html">View Itinerary</a>
           <a href="./Budget.html">Manage Budget</a>
@@ -179,11 +158,7 @@
           <a href="./CompareTrips.html">Compare Trips</a>
         </div>
       </article>
-
     </section>
-
   </main>
-
 </body>
-
 </html>
