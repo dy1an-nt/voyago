@@ -73,7 +73,8 @@
       <div class="progress" aria-label="Trip entry progress"><div class="step">Destination</div><div class="step">Budget</div><div class="step">Interest</div><div class="step active" aria-current="step">Others</div></div>
     </section>
   </main>
-  <script>
+  <script type="module">
+    import { createTrip } from "./src/api/client.js";
     const params=new URLSearchParams(location.search);
     const destination=params.get('destination') || sessionStorage.getItem('voyagoDestination') || '';
     const budget=params.get('budget') || sessionStorage.getItem('voyagoBudget') || '';
@@ -89,9 +90,6 @@
     endDate.value=sessionStorage.getItem('voyagoEndDate') || '';
     currentLocation.value=sessionStorage.getItem('voyagoCurrentLocation') || '';
     travelerCount.value=sessionStorage.getItem('voyagoTravelers') || '1';
-    const backParams=new URLSearchParams();
-    if(destination) backParams.set('destination',destination);
-    if(budget) backParams.set('budget',budget);
     function validate(showMessage=false){
       const travelers=Number(travelerCount.value);
       let message='';
@@ -105,22 +103,57 @@
       return valid;
     }
     [startDate,endDate,currentLocation,travelerCount].forEach(field=>field.addEventListener('input',()=>validate(false)));
-    buildButton.addEventListener('click',event=>{
-      if(!validate(true)){event.preventDefault();return;}
+    buildButton.addEventListener('click', async event=>{
+      event.preventDefault();
+      if(!validate(true)) return;
       const locationValue=currentLocation.value.trim();
       const travelers=travelerCount.value;
       sessionStorage.setItem('voyagoStartDate',startDate.value);
       sessionStorage.setItem('voyagoEndDate',endDate.value);
       sessionStorage.setItem('voyagoCurrentLocation',locationValue);
       sessionStorage.setItem('voyagoTravelers',travelers);
-      const nextParams=new URLSearchParams();
-      if(destination) nextParams.set('destination',destination);
-      if(budget) nextParams.set('budget',budget);
-      nextParams.set('startDate',startDate.value);
-      nextParams.set('endDate',endDate.value);
-      nextParams.set('currentLocation',locationValue);
-      nextParams.set('travelers',travelers);
-      event.currentTarget.href=`Itinerary.html?${nextParams}`;
+
+      const destinationId=sessionStorage.getItem('voyagoDestinationId');
+      if(!localStorage.getItem('token')){
+        validation.textContent='Please log in to save your trip.';
+        return;
+      }
+      if(!destinationId){
+        validation.textContent='Please choose a destination before continuing.';
+        return;
+      }
+
+      buildButton.classList.add('disabled');
+      buildButton.setAttribute('aria-disabled','true');
+      validation.textContent='Saving your trip...';
+
+      try{
+        const { response, data }=await createTrip({
+          name: `Trip to ${destination}`,
+          description: null,
+          startDate: startDate.value,
+          endDate: endDate.value,
+          destinationId,
+        });
+        if(!response.ok) throw new Error(data.message || 'Trip creation failed.');
+
+        sessionStorage.setItem('voyagoTripId', String(data.tripId));
+        validation.textContent='';
+
+        const nextParams=new URLSearchParams();
+        if(destination) nextParams.set('destination',destination);
+        if(budget) nextParams.set('budget',budget);
+        nextParams.set('startDate',startDate.value);
+        nextParams.set('endDate',endDate.value);
+        nextParams.set('currentLocation',locationValue);
+        nextParams.set('travelers',travelers);
+        nextParams.set('tripId', String(data.tripId));
+        window.location.href=`Itinerary.html?${nextParams}`;
+      }catch(err){
+        validation.textContent='Could not save your trip. Please make sure you are logged in and the backend is running.';
+        buildButton.classList.remove('disabled');
+        buildButton.setAttribute('aria-disabled','false');
+      }
     });
     validate(false);
   </script>
