@@ -119,6 +119,21 @@ export async function registerAccount({ name, email, username, password }) {
     return { response, data };
 }
 
+export async function createTrip({ name, description, startDate, endDate, destinationId }) {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${API_BASE_URL}/trips`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name, description, startDate, endDate, destinationId }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    return { response, data };
+}
+
 export async function loginAccount({ email, password }) {
     const response = await fetch(API_BASE_URL + "/auth/login", {
         method: "POST",

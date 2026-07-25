@@ -52,10 +52,11 @@ async function getDetail(travelerId, tripId) {
   return { ...trip, destinations, itinerary };
 }
 
-// FR 19.1-19.3: a Trip must be created with at least one Destination and one
-// ItineraryItem, so all three inserts happen in a single transaction — either
-// the whole trip exists or none of it does.
-async function create(travelerId, { name, description, startDate, endDate, destinationId, itineraryItems }) {
+// FR 19.1: a Trip must be created with a Destination. ItineraryItems are
+// optional at creation time; when given, they're inserted in the same
+// transaction as the trip and destination — either the whole thing exists or
+// none of it does.
+async function create(travelerId, { name, description, startDate, endDate, destinationId, itineraryItems = [] }) {
   const conn = await pool.getConnection();
   let tripId;
   try {
