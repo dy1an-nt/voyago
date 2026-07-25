@@ -131,3 +131,74 @@ export async function loginAccount({ email, password }) {
     const data = await response.json().catch(() => ({}));
     return { response, data };
 }
+
+function extractApiError(data, fallback) {
+    if (typeof data?.error === "string") return data.error;
+    if (typeof data?.error?.message === "string") return data.error.message;
+    if (typeof data?.message === "string") return data.message;
+    return fallback;
+}
+
+async function authenticatedRequest(path, { method = "GET", body } = {}) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+        throw new Error("Please log in before building an itinerary.");
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+
+    const data = response.status === 204 ? null : await response.json().catch(() => ({}));
+    if (!response.ok) {
+        if (response.status === 401) {
+            throw new Error("Your login has expired. Please log in again.");
+        }
+        throw new Error(extractApiError(data, `Request failed (${response.status})`));
+    }
+    return data;
+}
+
+export async function createDatabaseTrip(payload) {
+    return authenticatedRequest("/trips", { method: "POST", body: payload });
+}
+
+export async function deleteDatabaseTrip(tripId) {
+    return authenticatedRequest(`/trips/${tripId}`, { method: "DELETE" });
+}
+
+export async function createTripBudget(tripId, payload) {
+    return authenticatedRequest(`/trips/${tripId}/budget`, { method: "POST", body: payload });
+}
+
+export async function addTripInterest(tripId, keyword) {
+    return authenticatedRequest(`/trips/${tripId}/interests`, {
+        method: "POST",
+        body: { keyword },
+    });
+}
+
+export async function requestTripRecommendations(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/recommendations`, { method: "POST" });
+}
+
+export async function createItineraryItem(tripId, item) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary`, { method: "POST", body: item });
+}
+
+export async function deleteItineraryItem(tripId, itemId) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary/${itemId}`, { method: "DELETE" });
+}
+
+export async function fetchDatabaseTrip(tripId) {
+    return authenticatedRequest(`/trips/${tripId}`);
+}
+
+export async function fetchDatabaseTrips() {
+    return authenticatedRequest("/trips");
+}

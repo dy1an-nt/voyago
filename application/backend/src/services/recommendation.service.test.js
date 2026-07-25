@@ -61,12 +61,12 @@ test("getRecommendations returns parsed, capped recommendations on success", asy
     description: "desc",
     estimatedCost: 10,
   }));
-  const strategy = { generate: async () => ({ text: JSON.stringify(items), model: "gemini-2.0-flash" }) };
+  const strategy = { generate: async () => ({ text: JSON.stringify(items), model: "gemini-2.5-flash" }) };
 
   const result = await getRecommendations(1, trip, fakeDeps({ strategy }));
 
   assert.equal(result.recommendations.length, 5);
-  assert.equal(result.model, "gemini-2.0-flash");
+  assert.equal(result.model, "gemini-2.5-flash");
   assert.equal(result.disclaimer, "AI-generated");
   assert.equal(result.recommendations[0].aiGenerated, true);
 });
@@ -77,7 +77,7 @@ test("getRecommendations uses the budget currency when present", async () => {
       assert.match(prompt, /EUR/);
       return {
         text: JSON.stringify([{ title: "a", description: "b", estimatedCost: 20 }]),
-        model: "gemini-2.0-flash",
+        model: "gemini-2.5-flash",
       };
     },
   };
@@ -97,7 +97,7 @@ test("getRecommendations safe-fails when the strategy throws", async () => {
 });
 
 test("getRecommendations safe-fails on unparseable model output", async () => {
-  const strategy = { generate: async () => ({ text: "not json", model: "gemini-2.0-flash" }) };
+  const strategy = { generate: async () => ({ text: "not json", model: "gemini-2.5-flash" }) };
 
   const result = await getRecommendations(1, trip, fakeDeps({ strategy }));
 
@@ -106,7 +106,7 @@ test("getRecommendations safe-fails on unparseable model output", async () => {
 
 test("getRecommendations safe-fails when every item fails validation", async () => {
   const strategy = {
-    generate: async () => ({ text: JSON.stringify([{ title: "a" }]), model: "gemini-2.0-flash" }),
+    generate: async () => ({ text: JSON.stringify([{ title: "a" }]), model: "gemini-2.5-flash" }),
   };
 
   const result = await getRecommendations(1, trip, fakeDeps({ strategy }));
@@ -170,7 +170,7 @@ test("getRecommendations' real budget wiring never puts literal 'undefined' in t
       capturedPrompt = prompt;
       return {
         text: JSON.stringify([{ title: "a", description: "b", estimatedCost: 20 }]),
-        model: "gemini-2.0-flash",
+        model: "gemini-2.5-flash",
       };
     },
   };

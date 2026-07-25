@@ -1,0 +1,192 @@
+:root {
+  color-scheme: dark;
+  font-family: "Lustria", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.loading-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(5, 19, 35, 0.25), rgba(2, 12, 24, 0.55)),
+    url("./public/assets/mountains-bg.jpg") center / cover fixed;
+  color: #fff;
+}
+
+.loading-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 36px 20px;
+}
+
+.loading-card {
+  width: min(760px, 94vw);
+  padding: clamp(30px, 5vw, 58px);
+  border: 1px solid rgba(192, 225, 255, 0.9);
+  border-radius: 18px;
+  background: rgba(91, 137, 181, 0.42);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  text-align: center;
+}
+
+.loading-logo {
+  width: min(220px, 52vw);
+  border-radius: 10px;
+  filter: drop-shadow(0 7px 12px rgba(0, 0, 0, 0.28));
+}
+
+.journey-graphic {
+  width: min(390px, 80vw);
+  height: 145px;
+  margin: 10px auto 2px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.journey-graphic .fa-earth-americas {
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 8rem;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.25));
+}
+
+.flight-path {
+  width: 270px;
+  height: 85px;
+  border-bottom: 3px dashed rgba(7, 26, 47, 0.85);
+  border-radius: 50%;
+  position: absolute;
+  bottom: 8px;
+  transform: rotate(-8deg);
+}
+
+.journey-graphic .fa-plane {
+  position: absolute;
+  color: #102b45;
+  font-size: 1.7rem;
+}
+
+.plane-one {
+  left: 38px;
+  bottom: 42px;
+  transform: rotate(28deg);
+}
+
+.plane-two {
+  right: 40px;
+  top: 22px;
+  transform: rotate(-20deg);
+}
+
+.loading-card h1 {
+  margin: 8px 0 10px;
+  font-family: "Bacasime Antique", serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 400;
+}
+
+.loading-status,
+.loading-note {
+  margin: 8px 0;
+}
+
+.progress-row {
+  width: min(520px, 100%);
+  margin: 24px auto 14px;
+  display: grid;
+  grid-template-columns: 1fr 52px;
+  align-items: center;
+  gap: 12px;
+}
+
+.loading-progress {
+  height: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  background: rgba(10, 34, 58, 0.78);
+}
+
+.loading-progress span {
+  width: 0;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5dd9dc, #89eff0);
+  transition: width 0.45s ease;
+}
+
+#loading_percent {
+  color: #fff;
+  font-weight: 700;
+}
+
+.loading-note {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.9rem;
+}
+
+.loading-error {
+  margin: 18px auto;
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 182, 182, 0.8);
+  border-radius: 10px;
+  background: rgba(105, 15, 24, 0.72);
+  color: #fff;
+}
+
+.loading-error[hidden] {
+  display: none;
+}
+
+.loading-login[hidden] {
+  display: none;
+}
+
+.loading-login {
+  margin-right: 10px;
+  background: rgba(67, 191, 205, 0.9);
+}
+
+.loading-cancel {
+  margin-top: 22px;
+  padding: 12px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 47, 73, 0.82);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.loading-cancel:hover,
+.loading-cancel:focus-visible {
+  background: rgba(35, 79, 115, 0.95);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 560px) {
+  .loading-card {
+    padding: 28px 20px;
+  }
+
+  .journey-graphic {
+    height: 125px;
+  }
+
+  .journey-graphic .fa-earth-americas {
+    font-size: 6.5rem;
+  }
+}

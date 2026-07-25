@@ -1,7 +1,7 @@
 const AppError = require("../utils/AppError");
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
-const DEFAULT_MODEL = "gemini-2.0-flash";
+const DEFAULT_MODEL = "gemini-2.5-flash";
 
 function normalizeResponse(raw, model) {
   const candidate = raw.candidates?.[0];

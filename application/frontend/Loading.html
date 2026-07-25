@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preparing Your Journey | VoyaGo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Lustria&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="./Loading.css">
+</head>
+<body class="loading-page">
+  <main class="loading-shell">
+    <section class="loading-card" aria-labelledby="loading_title">
+      <img class="loading-logo" src="./public/assets/Voyago-logo-hero.png" alt="VoyaGo">
+
+      <div class="journey-graphic" aria-hidden="true">
+        <i class="fa-solid fa-earth-americas"></i>
+        <span class="flight-path"></span>
+        <i class="fa-solid fa-plane plane-one"></i>
+        <i class="fa-solid fa-plane plane-two"></i>
+      </div>
+
+      <h1 id="loading_title">Preparing your personalized journey</h1>
+      <p id="loading_status" class="loading-status" aria-live="polite">Starting your trip...</p>
+
+      <div class="progress-row">
+        <div class="loading-progress" role="progressbar" aria-label="Itinerary preparation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="loading_progress_fill"></span>
+        </div>
+        <output id="loading_percent">0%</output>
+      </div>
+
+      <p id="loading_error" class="loading-error" role="alert" hidden></p>
+      <a id="login_to_continue" class="loading-cancel loading-login" href="./LogIn.html?returnTo=Loading.html" hidden>Log in and continue</a>
+      <p class="loading-note">Please wait while we get everything ready for you.</p>
+      <a id="cancel_build" class="loading-cancel" href="./Others.html">Cancel and go back</a>
+    </section>
+  </main>
+  <script type="module" src="./src/features/loadingItinerary.js"></script>
+</body>
+</html>

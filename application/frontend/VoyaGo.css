@@ -815,3 +815,19 @@
       body.itinerary-page .flight-top { align-items: flex-start; flex-direction: column; }
       body.itinerary-page .feature { margin-top: 30px; }
     }
+
+.generated-schedule-item {
+  grid-column: 1 / -1;
+  align-items: flex-start;
+}
+
+.generated-schedule-item span,
+.generated-schedule-item small {
+  display: block;
+}
+
+.generated-schedule-item small {
+  margin-top: 6px;
+  font-weight: 400;
+  line-height: 1.45;
+}

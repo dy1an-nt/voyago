@@ -5,9 +5,13 @@ import { initAuthModals } from "./features/auth.js";
 import { initSiteSearch } from "./features/siteSearch.js";
 import { initProfileMenu } from "./features/profileMenu.js";
 import { initCurrencyConverter } from "./features/currency.js";
+import { initTripLists } from "./features/tripList.js";
+import { initDatabaseItinerary } from "./features/databaseItinerary.js";
 
 document.addEventListener("DOMContentLoaded", () => {
+    initTripLists();
     initItineraryHeader();
+    initDatabaseItinerary();
     initDestinationSearch();
     initDestinationSummary();
     initAuthModals();

@@ -73,7 +73,7 @@
       <div class="progress" aria-label="Trip entry progress"><div class="step">Destination</div><div class="step">Budget</div><div class="step">Interest</div><div class="step active" aria-current="step">Others</div></div>
     </section>
   </main>
-  <script>
+  <script type="module">
     const params=new URLSearchParams(location.search);
     const destination=params.get('destination') || sessionStorage.getItem('voyagoDestination') || '';
     const budget=params.get('budget') || sessionStorage.getItem('voyagoBudget') || '';
@@ -106,21 +106,29 @@
     }
     [startDate,endDate,currentLocation,travelerCount].forEach(field=>field.addEventListener('input',()=>validate(false)));
     buildButton.addEventListener('click',event=>{
-      if(!validate(true)){event.preventDefault();return;}
+      event.preventDefault();
+      if(!validate(true)) return;
+
       const locationValue=currentLocation.value.trim();
-      const travelers=travelerCount.value;
+      const travelers=Number(travelerCount.value);
+      const interests=JSON.parse(sessionStorage.getItem('voyagoInterests') || '[]');
+      const pendingTrip={
+        destination,
+        destinationId:sessionStorage.getItem('voyagoDestinationId'),
+        budget:Number(budget),
+        interests:Array.isArray(interests)?interests:[],
+        startDate:startDate.value,
+        endDate:endDate.value,
+        currentLocation:locationValue,
+        travelers,
+      };
+
       sessionStorage.setItem('voyagoStartDate',startDate.value);
       sessionStorage.setItem('voyagoEndDate',endDate.value);
       sessionStorage.setItem('voyagoCurrentLocation',locationValue);
-      sessionStorage.setItem('voyagoTravelers',travelers);
-      const nextParams=new URLSearchParams();
-      if(destination) nextParams.set('destination',destination);
-      if(budget) nextParams.set('budget',budget);
-      nextParams.set('startDate',startDate.value);
-      nextParams.set('endDate',endDate.value);
-      nextParams.set('currentLocation',locationValue);
-      nextParams.set('travelers',travelers);
-      event.currentTarget.href=`Itinerary.html?${nextParams}`;
+      sessionStorage.setItem('voyagoTravelers',String(travelers));
+      sessionStorage.setItem('voyagoPendingTrip',JSON.stringify(pendingTrip));
+      window.location.href='./Loading.html';
     });
     validate(false);
   </script>

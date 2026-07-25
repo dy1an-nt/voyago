@@ -187,25 +187,7 @@
       document.getElementById('summary_dates').textContent = `${tripDuration} day${tripDuration === 1 ? '' : 's'}`;
     }
 
-    const dayPlans = [
-      ['Welcome & Highlights', 'City walking tour', 'Local breakfast', 'Museum visit', 'Neighborhood lunch', 'Scenic viewpoint', 'Welcome dinner'],
-      ['Culture & Discovery', 'Historic landmark', 'Café stop', 'Guided experience', 'Regional lunch', 'Cultural performance', 'Local dinner'],
-      ['Nature & Neighborhoods', 'Garden or park visit', 'Bakery breakfast', 'Neighborhood exploration', 'Market lunch', 'Sunset walk', 'Popular restaurant'],
-      ['Local Favorites', 'Local market tour', 'Coffee and pastry', 'Hands-on workshop', 'Street-food tasting', 'Shopping district', 'Chef recommendation']
-    ];
-    const itineraryDays = document.getElementById('itinerary_days');
-    for (let dayNumber = 1; dayNumber <= tripDuration; dayNumber += 1) {
-      const plan = dayPlans[(dayNumber - 1) % dayPlans.length];
-      const date = startDate ? new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + dayNumber - 1) : null;
-      const day = document.createElement('div');
-      day.className = 'day';
-      day.innerHTML = `
-        <h3 class="day-title">Day ${dayNumber}: ${dayNumber === 1 ? `Welcome to ${destination}` : plan[0]}${date ? ` <small>(${formatDate(date)})</small>` : ''}</h3>
-        <div class="time-block"><p class="time-label">Morning</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[1]}</span><strong>$20</strong></div><div class="schedule-item"><span>${plan[2]}</span><strong>$20</strong></div></div></div>
-        <div class="time-block"><p class="time-label">Afternoon</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[3]}</span><strong>$30</strong></div><div class="schedule-item"><span>${plan[4]}</span><strong>$25</strong></div></div></div>
-        <div class="time-block"><p class="time-label">Evening</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[5]}</span><strong>$15</strong></div><div class="schedule-item"><span>${plan[6]}</span><strong>$40</strong></div></div></div>`;
-      itineraryDays.appendChild(day);
-    }
+    // Itinerary items are loaded from the authenticated trip API by databaseItinerary.js.
 
     // The activity warning highlights the first entered interest; hide it when
     // the Traveler skipped the interests step (see FR 24.1).

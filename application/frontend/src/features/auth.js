@@ -8,6 +8,13 @@ function extractErrorMessage(data, fallback) {
     return fallback;
 }
 
+function getSafeReturnTarget() {
+    const target = new URLSearchParams(window.location.search).get("returnTo");
+    return target && /^[A-Za-z0-9_-]+\.html(?:\?[^#]*)?$/.test(target)
+        ? `./${target}`
+        : "./Home.html";
+}
+
 export function initAuthModals() {
     const modal = document.getElementById("myModal");
     const modalCreate = document.getElementById("myCreateModal");
@@ -27,7 +34,13 @@ export function initAuthModals() {
     const loginForm = document.getElementById("loginForm");
     const loginErrorDisplay = document.getElementById("loginErrorMessage");
 
-    if (localStorage.getItem("currentUser") && openLoginBtn) {
+    const storedUser = localStorage.getItem("currentUser");
+    const storedToken = localStorage.getItem("token");
+    if (storedUser && !storedToken) {
+        localStorage.removeItem("currentUser");
+    }
+
+    if (storedUser && storedToken && openLoginBtn) {
         openLoginBtn.textContent = "Log out";
     }
 
@@ -124,9 +137,8 @@ export function initAuthModals() {
                 }
 
                 // auto-login using the token returned by the backend
-                if (data.token) {
-                    localStorage.setItem("token", data.token);
-                }
+                if (!data.token) throw new Error("The server did not create a login session. Please try again.");
+                localStorage.setItem("token", data.token);
 
                 const currentUser = data.user || data.traveler || {
                     name: name,
@@ -152,7 +164,7 @@ export function initAuthModals() {
 
                 // On the standalone SignUp page (no modal) continue to Home.
                 if (!modalCreate) {
-                    window.location.href = "./Home.html";
+                    window.location.href = getSafeReturnTarget();
                 }
 
             } catch (error) {
@@ -185,9 +197,8 @@ export function initAuthModals() {
                     throw new Error(extractErrorMessage(data, "Login failed"));
                 }
 
-                if (data.token) {
-                    localStorage.setItem("token", data.token);
-                }
+                if (!data.token) throw new Error("The server did not create a login session. Please try again.");
+                localStorage.setItem("token", data.token);
 
                 const currentUser = data.user || data.traveler || { email };
                 localStorage.setItem("currentUser", JSON.stringify(currentUser));
@@ -201,8 +212,8 @@ export function initAuthModals() {
                 if (modalLogin) {
                     modalLogin.style.display = "none";
                 } else {
-                    // On the standalone LogIn page continue to Home.
-                    window.location.href = "./Home.html";
+                    // Return to the interrupted workflow when login was requested there.
+                    window.location.href = getSafeReturnTarget();
                 }
             } catch (error) {
                 loginErrorDisplay.textContent = error.message;
