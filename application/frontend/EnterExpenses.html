@@ -22,6 +22,7 @@
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./EnterExpenses.css">
+  <link rel="stylesheet" href="./Pages.css">
 </head>
 
 <body>
@@ -121,122 +122,94 @@
       </header>
 
       <!-- expenses form -->
-      <form class="expenses-form">
+      <div id="expenses_loading" class="state-block state-loading" aria-live="polite" hidden>
+        Loading expenses…
+      </div>
+      
+      <div id="expenses_error" class="error-banner" aria-live="assertive" hidden></div>
+      
+      <div id="expenses_empty" class="state-block state-empty" aria-live="polite" hidden>
+        No expenses yet — add your first one below.
+      </div>
 
-        <div class="form-heading">
-          <h2>Currency</h2>
-          <h2>Estimated Cost (JMD)</h2>
-        </div>
-
-        <!-- meals -->
-        <div class="expense-row">
-
-          <div class="expense-information">
-            <div class="expense-icon meals-icon">
-              <i class="fa-solid fa-bowl-food"></i>
-            </div>
-
-            <div>
-              <h3>Meals</h3>
-              <p>Estimate for food and dining</p>
-            </div>
+      <div id="expenses_list">
+        <!-- expenses form -->
+        <form class="expenses-form">
+          <div class="form-heading">
+            <h2>Currency</h2>
+            <h2>Estimated Cost (JMD)</h2>
           </div>
 
-          <div class="expense-input">
-            <span>$</span>
-
-            <input
-              type="number"
-              name="meals"
-              value="50000"
-              min="0"
-              aria-label="Meals estimated cost">
-          </div>
-
-        </div>
-
-        <!-- transportation -->
-        <div class="expense-row">
-
-          <div class="expense-information">
-            <div class="expense-icon transportation-icon">
-              <i class="fa-solid fa-plane-departure"></i>
+          <!-- meals -->
+          <div class="expense-row">
+            <div class="expense-information">
+              <div class="expense-icon meals-icon">
+                <i class="fa-solid fa-bowl-food"></i>
+              </div>
+              <div>
+                <h3>Meals</h3>
+                <p>Estimate for food and dining</p>
+              </div>
             </div>
-
-            <div>
-              <h3>Transportation</h3>
-              <p>Flights, local transport, etc.</p>
+            <div class="expense-input">
+              <span>$</span>
+              <input type="number" name="meals" value="50000" min="0" aria-label="Meals estimated cost">
             </div>
           </div>
 
-          <div class="expense-input">
-            <span>$</span>
-
-            <input
-              type="number"
-              name="transportation"
-              value="50000"
-              min="0"
-              aria-label="Transportation estimated cost">
-          </div>
-
-        </div>
-
-        <!-- lodging -->
-        <div class="expense-row">
-
-          <div class="expense-information">
-            <div class="expense-icon lodging-icon">
-              <i class="fa-solid fa-hotel"></i>
+          <!-- transportation -->
+          <div class="expense-row">
+            <div class="expense-information">
+              <div class="expense-icon transportation-icon">
+                <i class="fa-solid fa-plane-departure"></i>
+              </div>
+              <div>
+                <h3>Transportation</h3>
+                <p>Flights, local transport, etc.</p>
+              </div>
             </div>
-
-            <div>
-              <h3>Lodging</h3>
-              <p>Hotels, accommodations, etc.</p>
+            <div class="expense-input">
+              <span>$</span>
+              <input type="number" name="transportation" value="50000" min="0" aria-label="Transportation estimated cost">
             </div>
           </div>
 
-          <div class="expense-input">
-            <span>$</span>
-
-            <input
-              type="number"
-              name="lodging"
-              value="50000"
-              min="0"
-              aria-label="Lodging estimated cost">
-          </div>
-
-        </div>
-
-        <!-- shopping -->
-        <div class="expense-row">
-
-          <div class="expense-information">
-            <div class="expense-icon shopping-icon">
-              <i class="fa-solid fa-cart-shopping"></i>
+          <!-- lodging -->
+          <div class="expense-row">
+            <div class="expense-information">
+              <div class="expense-icon lodging-icon">
+                <i class="fa-solid fa-hotel"></i>
+              </div>
+              <div>
+                <h3>Lodging</h3>
+                <p>Hotels, accommodations, etc.</p>
+              </div>
             </div>
-
-            <div>
-              <h3>Shopping</h3>
-              <p>Souvenirs, personal items, gifts, etc.</p>
+            <div class="expense-input">
+              <span>$</span>
+              <input type="number" name="lodging" value="50000" min="0" aria-label="Lodging estimated cost">
             </div>
           </div>
 
-          <div class="expense-input">
-            <span>$</span>
-
-            <input
-              type="number"
-              name="shopping"
-              value="50000"
-              min="0"
-              aria-label="Shopping estimated cost">
+          <!-- shopping -->
+          <div class="expense-row">
+            <div class="expense-information">
+              <div class="expense-icon shopping-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+              </div>
+              <div>
+                <h3>Shopping</h3>
+                <p>Souvenirs, personal items, gifts, etc.</p>
+              </div>
+            </div>
+            <div class="expense-input">
+              <span>$</span>
+              <input type="number" name="shopping" value="50000" min="0" aria-label="Shopping estimated cost">
+            </div>
           </div>
+        </form>
+      </div> 
 
-        </div>
-
-      </form>
 
       <!-- bottom actions -->
       <section class="expense-actions">

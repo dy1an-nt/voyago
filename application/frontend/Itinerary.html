@@ -37,10 +37,6 @@
         <i class="fa-solid fa-dollar-sign" aria-hidden="true"></i>
         Currency
       </a>
-      <a href="./Documents.html">
-        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-        Documents
-      </a>
 
       <div class="user-menu">
         <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
@@ -114,8 +110,21 @@
 
       <section class="feature" aria-labelledby="itinerary-title">
         <h2 id="itinerary-title" class="feature-title">Itinerary</h2>
-        <div id="itinerary_days" class="glass-panel" aria-live="polite"></div>
+        
+        <div id="itinerary_loading" class="state-block state-loading" aria-live="polite" hidden>
+          Loading itinerary…
+        </div>
+        
+        <div id="itinerary_error" class="error-banner" aria-live="assertive" hidden></div>
+        
+        <div id="itinerary_empty" class="state-block state-empty" aria-live="polite" hidden>
+          No items yet — add your first one below.
+        </div>
+
+        <div id="itinerary_list" class="glass-panel" aria-live="polite"></div>
       </section>
+
+
 
       <section class="feature" aria-labelledby="budget-title">
         <h2 id="budget-title" class="feature-title">Budget Breakdown</h2>
@@ -198,7 +207,7 @@
       ['Nature & Neighborhoods', 'Garden or park visit', 'Bakery breakfast', 'Neighborhood exploration', 'Market lunch', 'Sunset walk', 'Popular restaurant'],
       ['Local Favorites', 'Local market tour', 'Coffee and pastry', 'Hands-on workshop', 'Street-food tasting', 'Shopping district', 'Chef recommendation']
     ];
-    const itineraryDays = document.getElementById('itinerary_days');
+    const itineraryDays = document.getElementById('itinerary_list');
     for (let dayNumber = 1; dayNumber <= tripDuration; dayNumber += 1) {
       const plan = dayPlans[(dayNumber - 1) % dayPlans.length];
       const date = startDate ? new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + dayNumber - 1) : null;
