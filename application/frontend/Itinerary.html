@@ -75,34 +75,36 @@
 
       <section class="feature" aria-labelledby="flight-title">
         <h2 id="flight-title" class="feature-title">Flight Recommendation</h2>
-        <div class="glass-panel">
-          <div class="flight-top"><span class="flight-name">Zipair Tokyo</span><span class="flight-price">$1,100</span></div>
+        <div id="flight_recommendation" class="glass-panel" aria-live="polite" aria-busy="true">
+          <p id="flight_status" class="flight-status"></p>
+          <div class="flight-top"><span id="flight_carrier" class="flight-name"></span><span id="flight_price" class="flight-price">—</span></div>
           <div class="flight-route"><span id="flight_origin">San Jose, CA</span> to <span data-destination>Tokyo</span></div>
           <div class="flight-grid">
-            <div class="flight-detail"><span class="label">From</span><span class="value">San Jose International Airport</span></div>
-            <div class="flight-detail"><span class="label">To</span><span class="value"><span data-destination>Tokyo</span> International Airport</span></div>
-            <div class="flight-detail"><span class="label">Outbound</span><span class="value" id="flight_outbound">2026-08-15 · 11:00 AM</span></div>
-            <div class="flight-detail"><span class="label">Return</span><span class="value" id="flight_return">2026-08-22 · 5:00 PM</span></div>
-            <div class="flight-detail"><span class="label">Duration</span><span class="value">11h 10m</span></div>
-            <div class="flight-detail"><span class="label">Stops</span><span class="value">Non-stop</span></div>
+            <div class="flight-detail"><span class="label">From</span><span id="flight_from_airport" class="value">—</span></div>
+            <div class="flight-detail"><span class="label">To</span><span id="flight_to_airport" class="value">—</span></div>
+            <div class="flight-detail"><span class="label">Outbound</span><span class="value" id="flight_outbound">—</span></div>
+            <div class="flight-detail"><span class="label">Return</span><span class="value" id="flight_return">—</span></div>
+            <div class="flight-detail"><span class="label">Flight time</span><span id="flight_duration" class="value">—</span></div>
+            <div class="flight-detail"><span class="label">Stops</span><span id="flight_stops" class="value">—</span></div>
           </div>
+          <p class="flight-disclaimer">Live fare estimate from the flight provider. Price and availability can change before booking.</p>
         </div>
       </section>
 
-      <section class="feature" aria-labelledby="vaccine-title">
+      <section id="vaccination_section" class="feature" aria-labelledby="vaccine-title" hidden>
         <h2 id="vaccine-title" class="feature-title">Vaccination Requirement</h2>
         <div class="glass-panel notice-panel">
           <img class="vaccine-image" src="public/assets/Vaccine.png" alt="Vaccination syringe">
-          <p class="notice-copy">If you plan to go to <span data-destination>Tokyo</span>, check the latest health guidance and routine vaccination requirements before your trip. A <strong>travel health consultation</strong> is recommended.</p>
+          <div id="vaccination_requirements" class="notice-copy"></div>
         </div>
       </section>
 
-      <section class="feature" aria-labelledby="warning-title">
+      <section id="activity_warning_section" class="feature" aria-labelledby="warning-title" hidden>
         <h2 id="warning-title" class="feature-title">Activity Warning</h2>
         <div class="glass-panel notice-panel">
           <div class="warning-icon" aria-hidden="true">!</div>
           <div class="warning-tag">Hiking</div>
-          <p class="warning-text">Outdoor activities in <span data-destination>Tokyo</span> may be affected by summer heat. Stay hydrated, avoid the hottest hours, and check local weather alerts.</p>
+          <p class="warning-text" id="activity_warning_text"></p>
           <button id="rebuild_button" class="rebuild-btn" type="button">Rebuild itinerary without this interest</button>
           <p id="rebuild_message" class="rebuild-message" aria-live="polite"></p>
         </div>
@@ -192,59 +194,14 @@
     document.getElementById('summary_location').textContent = currentLocation;
     document.getElementById('summary_interests').textContent = interests;
     document.getElementById('flight_origin').textContent = currentLocation;
-    document.getElementById('remaining_budget').textContent = `$${Math.max(0, budget - 4500).toLocaleString('en-US')}`;
     if (startDate && endDate) {
       document.getElementById('summary_dates').textContent = `${formatDate(startDate)} – ${formatDate(endDate)}`;
-      document.getElementById('flight_outbound').textContent = `${startDateRaw} · 11:00 AM`;
-      document.getElementById('flight_return').textContent = `${endDateRaw} · 5:00 PM`;
     } else {
       document.getElementById('summary_dates').textContent = `${tripDuration} day${tripDuration === 1 ? '' : 's'}`;
     }
 
-    const dayPlans = [
-      ['Welcome & Highlights', 'City walking tour', 'Local breakfast', 'Museum visit', 'Neighborhood lunch', 'Scenic viewpoint', 'Welcome dinner'],
-      ['Culture & Discovery', 'Historic landmark', 'Café stop', 'Guided experience', 'Regional lunch', 'Cultural performance', 'Local dinner'],
-      ['Nature & Neighborhoods', 'Garden or park visit', 'Bakery breakfast', 'Neighborhood exploration', 'Market lunch', 'Sunset walk', 'Popular restaurant'],
-      ['Local Favorites', 'Local market tour', 'Coffee and pastry', 'Hands-on workshop', 'Street-food tasting', 'Shopping district', 'Chef recommendation']
-    ];
-    const itineraryDays = document.getElementById('itinerary_list');
-    for (let dayNumber = 1; dayNumber <= tripDuration; dayNumber += 1) {
-      const plan = dayPlans[(dayNumber - 1) % dayPlans.length];
-      const date = startDate ? new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + dayNumber - 1) : null;
-      const day = document.createElement('div');
-      day.className = 'day';
-      day.innerHTML = `
-        <h3 class="day-title">Day ${dayNumber}: ${dayNumber === 1 ? `Welcome to ${destination}` : plan[0]}${date ? ` <small>(${formatDate(date)})</small>` : ''}</h3>
-        <div class="time-block"><p class="time-label">Morning</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[1]}</span><strong>$20</strong></div><div class="schedule-item"><span>${plan[2]}</span><strong>$20</strong></div></div></div>
-        <div class="time-block"><p class="time-label">Afternoon</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[3]}</span><strong>$30</strong></div><div class="schedule-item"><span>${plan[4]}</span><strong>$25</strong></div></div></div>
-        <div class="time-block"><p class="time-label">Evening</p><div class="schedule-grid"><div class="schedule-item"><span>${plan[5]}</span><strong>$15</strong></div><div class="schedule-item"><span>${plan[6]}</span><strong>$40</strong></div></div></div>`;
-      itineraryDays.appendChild(day);
-    }
+    // Itinerary items are loaded from the authenticated trip API by databaseItinerary.js.
 
-    // The activity warning highlights the first entered interest; hide it when
-    // the Traveler skipped the interests step (see FR 24.1).
-    const warningSection = document.querySelector('[aria-labelledby="warning-title"]');
-    const flaggedInterest = interestList[0] || '';
-    if (flaggedInterest) {
-      const label = flaggedInterest.charAt(0).toUpperCase() + flaggedInterest.slice(1);
-      warningSection.querySelector('.warning-tag').textContent = label;
-      warningSection.querySelector('.warning-text').innerHTML =
-        `Activities related to <strong>${label.replace(/[<>&]/g, '')}</strong> in <span data-destination>${destination}</span> may carry seasonal risks. Stay informed, follow local guidance, and check weather alerts.`;
-    } else {
-      warningSection.style.display = 'none';
-    }
-
-    document.getElementById('rebuild_button').addEventListener('click', event => {
-      event.currentTarget.disabled = true;
-      event.currentTarget.textContent = 'Itinerary updated';
-      const remaining = interestList.slice(1);
-      sessionStorage.setItem('voyagoInterests', JSON.stringify(remaining));
-      document.getElementById('rebuild_message').textContent =
-        `${flaggedInterest ? flaggedInterest.charAt(0).toUpperCase() + flaggedInterest.slice(1) : 'The interest'} was removed. Rebuilding your itinerary...`;
-      const url = new URL(window.location.href);
-      url.searchParams.delete('interests');
-      setTimeout(() => { window.location.href = url.toString(); }, 900);
-    });
   </script>
   <script type="module" src="src/main.js"></script>
 </body>

@@ -816,3 +816,41 @@
       body.itinerary-page .flight-top { align-items: flex-start; flex-direction: column; }
       body.itinerary-page .feature { margin-top: 30px; }
     }
+
+.generated-schedule-item { align-items: flex-start; gap: 16px; }
+
+.generated-schedule-item span,
+.generated-schedule-item small {
+  display: block;
+}
+.schedule-kind { color: #567184; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.generated-schedule-item strong { margin-top: 3px; color: #102c40; }
+.schedule-price { flex: 0 0 auto; align-self: flex-end; color: #102c40; white-space: nowrap; }
+
+.generated-schedule-item small {
+  margin-top: 6px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.flight-status,
+.flight-disclaimer {
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body);
+}
+
+.flight-status[data-state="error"] {
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 170, 170, 0.75);
+  border-radius: 10px;
+  background: rgba(105, 15, 24, 0.55);
+}
+
+.flight-status[data-state="ready"] {
+  color: #b6ff68;
+}
+
+.flight-disclaimer {
+  margin: 18px 0 0;
+  font-size: 0.85rem;
+}

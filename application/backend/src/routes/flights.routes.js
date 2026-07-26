@@ -66,4 +66,41 @@ router.get("/search/poll", async (req, res, next) => {
   }
 });
 
+router.get("/round-trip", async (req, res, next) => {
+  try {
+    const origin = typeof req.query.origin === "string" ? req.query.origin.trim() : "";
+    const destination = typeof req.query.destination === "string" ? req.query.destination.trim() : "";
+    const departDate = typeof req.query.departDate === "string" ? req.query.departDate.trim() : "";
+    const returnDate = typeof req.query.returnDate === "string" ? req.query.returnDate.trim() : "";
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    if (!origin || !destination || !datePattern.test(departDate) || !datePattern.test(returnDate)) {
+      throw new AppError(400, "origin, destination, departDate, and returnDate are required");
+    }
+    if (returnDate < departDate) {
+      throw new AppError(400, "returnDate must be on or after departDate");
+    }
+    const adults = Number.parseInt(req.query.adults, 10);
+    if (req.query.adults !== undefined && (!Number.isInteger(adults) || adults < 1 || adults > 9)) {
+      throw new AppError(400, "adults must be an integer from 1 to 9");
+    }
+
+    const result = await flightsService.recommendRoundTrip({
+      origin,
+      destination,
+      departDate,
+      returnDate,
+      adults: Number.isInteger(adults) ? adults : 1,
+      children: req.query.children,
+      infants: req.query.infants,
+      cabinClass: req.query.cabinClass,
+      currency: req.query.currency,
+      market: req.query.market,
+      locale: req.query.locale,
+    });
+    res.json({ result });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;

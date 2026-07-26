@@ -80,8 +80,10 @@ export function initDestinationSummary() {
             const longitudeOffset = 142.5 - ((match.longitude + 180) / 360) * 570;
             texture.style.backgroundPosition = `${Math.round(longitudeOffset)}px center`;
             document.getElementById("summary_title").textContent = match.name;
-            document.getElementById("summary_text").textContent = match.summary;
-            document.getElementById("summary_notes").textContent = match.readinessNotes;
+            document.getElementById("summary_text").textContent = match.summary ||
+                `${match.name} is a destination in ${match.countryName || "this region"}${match.locationName ? `, known for ${match.locationName}` : ""}.`;
+            document.getElementById("summary_notes").textContent = match.readinessNotes ||
+                "Review current entry requirements, local conditions, and transportation options before traveling.";
             document.getElementById("summary_advisory").textContent = describeAdvisory(await readinessPromise);
             card.classList.add("visible");
             positionSummaryConnector(globe, card, connector, match.latitude, match.longitude);

@@ -23,7 +23,13 @@ export function initDestinationSearch() {
     }
 
     function setNextDestination(destination) {
-        nextBtn.href = `Budget.html?destination=${encodeURIComponent(destination.name)}`;
+        sessionStorage.setItem("voyagoDestination", destination.name);
+        sessionStorage.setItem("voyagoDestinationId", String(destination.destinationId));
+        const destinationParams = new URLSearchParams({
+            destination: destination.name,
+            destinationId: destination.destinationId,
+        });
+        nextBtn.href = `Budget.html?${destinationParams}`;
         nextBtn.classList.remove("disabled");
         nextBtn.setAttribute("aria-disabled", "false");
         setValidationMessage("");

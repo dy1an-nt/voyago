@@ -146,3 +146,116 @@ export async function loginAccount({ email, password }) {
     const data = await response.json().catch(() => ({}));
     return { response, data };
 }
+
+function extractApiError(data, fallback) {
+    if (typeof data?.error === "string") return data.error;
+    if (typeof data?.error?.message === "string") return data.error.message;
+    if (typeof data?.message === "string") return data.message;
+    return fallback;
+}
+
+async function authenticatedRequest(path, { method = "GET", body } = {}) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+        throw new Error("Please log in before building an itinerary.");
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+
+    const data = response.status === 204 ? null : await response.json().catch(() => ({}));
+    if (!response.ok) {
+        if (response.status === 401) {
+            throw new Error("Your login has expired. Please log in again.");
+        }
+        throw new Error(extractApiError(data, `Request failed (${response.status})`));
+    }
+    return data;
+}
+
+export async function createDatabaseTrip(payload) {
+    return authenticatedRequest("/trips", { method: "POST", body: payload });
+}
+
+export async function deleteDatabaseTrip(tripId) {
+    return authenticatedRequest(`/trips/${tripId}`, { method: "DELETE" });
+}
+
+export async function createTripBudget(tripId, payload) {
+    return authenticatedRequest(`/trips/${tripId}/budget`, { method: "POST", body: payload });
+}
+
+export async function addTripInterest(tripId, keyword) {
+    return authenticatedRequest(`/trips/${tripId}/interests`, {
+        method: "POST",
+        body: { keyword },
+    });
+}
+
+export async function requestTripRecommendations(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/recommendations`, { method: "POST" });
+}
+
+export async function createItineraryItem(tripId, item) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary`, { method: "POST", body: item });
+}
+
+export async function fetchTripInterests(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/interests`);
+}
+
+export async function deleteTripInterest(tripId, interestId) {
+    return authenticatedRequest(`/trips/${tripId}/interests/${interestId}`, { method: "DELETE" });
+}
+
+export async function createItineraryItems(tripId, items) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary/bulk`, { method: "POST", body: { items } });
+}
+
+export async function deleteItineraryItem(tripId, itemId) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary/${itemId}`, { method: "DELETE" });
+}
+
+export async function fetchDatabaseTrip(tripId) {
+    return authenticatedRequest(`/trips/${tripId}`);
+}
+
+export async function updateItineraryItem(tripId, itemId, patch) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary/${itemId}`, { method: "PATCH", body: patch });
+}
+
+export async function fetchTripAdvisories(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/advisories`);
+}
+
+export async function fetchDatabaseTrips() {
+    return authenticatedRequest("/trips");
+}
+
+export async function fetchRoundTripFlight({ origin, destination, departDate, returnDate, adults = 1 }) {
+    const params = new URLSearchParams({
+        origin,
+        destination,
+        departDate,
+        returnDate,
+        adults: String(adults),
+        currency: "USD",
+        market: "US",
+        locale: "en-US",
+    });
+    const response = await fetch(`${API_BASE_URL}/flights/round-trip?${params}`);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const error = new Error(extractApiError(data, "Live round-trip flights are unavailable for this route."));
+        error.status = response.status;
+        error.retryAfter = Number(response.headers.get("Retry-After")) || null;
+        throw error;
+    }
+    return data.result;
+}

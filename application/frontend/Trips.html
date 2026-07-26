@@ -72,102 +72,59 @@
       <h1 class="page-title">My Trips</h1>
       <p class="page-subtitle">View and manage every trip you've planned in VoyaGo.</p>
 
-      <!-- State Blocks placed directly above related list container per brief guidelines -->
-      <div id="trips_loading" class="state-block state-loading" aria-live="polite" hidden>
-        Loading your trips…
-      </div>
-      
-      <div id="trips_error" class="error-banner" aria-live="assertive" hidden></div>
-      
-      <div id="trips_empty" class="state-block state-empty" aria-live="polite" hidden>
-        No trips yet. <a href="./Destination.html">Create your first trip</a>
+      <div id="trips_loading" class="trip-list-state" role="status" aria-live="polite" hidden>
+        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+        Loading trips...
       </div>
 
-      <!-- Dynamic Content Hooks Shell Wrap -->
-      <div id="trips_list">
-        <div class="trip-grid">
-          <a href="#japan-detail" class="trip-card japan-card">
-            <div class="trip-label">
-              <h3>Japan</h3>
-              <p>Japan Trip w/ the boys</p>
-            </div>
-          </a>
-          <a href="#canada-detail" class="trip-card canada-card">
-            <div class="trip-label">
-              <h3>Canada</h3>
-              <p>Solo Canada Trip</p>
-            </div>
-          </a>
-          <a href="./Destination.html" class="trip-card create-trip-card">
-            <div class="create-label">
-              <i class="fa-solid fa-plus"></i>
-              <span>Create New Trip</span>
-            </div>
-            <div class="plus-design">
-              <div class="circle big"></div>
-              <div class="circle small"></div>
-            </div>
-          </a>
-        </div>
+<div class="trip-grid" data-trip-list>
+        <a id="trips_empty" class="trip-card trip-empty-state" href="./Destination.html" hidden>
+          <span>No trips yet. Create your first trip.</span>
+        </a>
+        <a href="./Destination.html" class="trip-card create-trip-card" data-create-trip>
+          <div class="create-label">
+            <i class="fa-solid fa-plus"></i>
+            <span>Create New Trip</span>
+          </div>
 
-        <div class="section-divider"></div>
+          <div class="plus-design">
+            <div class="circle big"></div>
+            <div class="circle small"></div>
+          </div>
+        </a>
+      </div>
+      <div class="section-divider"></div>
 
-        <article class="panel" id="japan-detail">
-          <h2>Japan Trip w/ the boys</h2>
-          <div class="trip-detail-grid">
-            <div class="trip-detail-item">
-              <span class="label">Destination</span>
-              <span class="value">Japan</span>
-            </div>
-            <div class="trip-detail-item">
-              <span class="label">Dates</span>
-              <span class="value">Dec 18 - Dec 30, 2026</span>
-            </div>
-            <div class="trip-detail-item">
-              <span class="label">Duration</span>
-              <span class="value">12 days</span>
-            </div>
-            <div class="trip-detail-item">
-              <span class="label">Status</span>
-              <span class="badge badge-upcoming">Upcoming</span>
-            </div>
-          </div>
-          <div class="trip-actions">
-            <a href="./Itinerary.html">View Itinerary</a>
-            <a href="./Budget.html">Manage Budget</a>
-            <a href="./SafetyHealth.html">Safety &amp; Health</a>
-            <a href="./CompareTrips.html">Compare Trips</a>
-          </div>
-        </article>
+      <section class="manage-trips" aria-labelledby="manage_trips_title">
+        <h2 id="manage_trips_title">Manage Trips</h2>
+        <p class="page-subtitle">Review and update your saved itineraries.</p>
 
-        <article class="panel" id="canada-detail">
-          <h2>Solo Canada Trip</h2>
-          <div class="trip-detail-grid">
-            <div class="trip-detail-item">
-              <span class="label">Destination</span>
-              <span class="value">Canada</span>
+        <a id="manage_trips_empty" class="manage-trips-empty" href="./Destination.html">
+          No trips yet. Create your first trip.
+        </a>
+
+        <div id="manage_trip_list" class="manage-trip-list" aria-live="polite"></div>
+
+        <template id="trip_card_template">
+          <article class="manage-trip-card">
+            <div class="manage-trip-summary">
+              <div class="manage-trip-copy">
+                <h3 data-trip-title></h3>
+                <p><time data-trip-start></time><span aria-hidden="true"> – </span><time data-trip-end></time></p>
+              </div>
+              <span class="manage-trip-status" data-trip-status></span>
+              <button class="manage-trip-delete" type="button" data-trip-delete aria-label="Delete trip">
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+              </button>
             </div>
-            <div class="trip-detail-item">
-              <span class="label">Dates</span>
-              <span class="value">May 1 - May 24, 2026</span>
-            </div>
-            <div class="trip-detail-item">
-              <span class="label">Duration</span>
-              <span class="value">13 days</span>
-            </div>
-            <div class="trip-detail-item">
-              <span class="label">Status</span>
-              <span class="badge badge-progress">In Progress</span>
-            </div>
-          </div>
-          <div class="trip-actions">
-            <a href="./Itinerary.html">View Itinerary</a>
-            <a href="./Budget.html">Manage Budget</a>
-            <a href="./SafetyHealth.html">Safety &amp; Health</a>
-            <a href="./CompareTrips.html">Compare Trips</a>
-          </div>
-        </article>
-      </div> 
+            <nav class="manage-trip-actions" aria-label="Trip actions">
+              <a data-itinerary-link>Edit Itinerary</a>
+              <a href="./Budget.html">Manage Budget</a>
+              <a href="./SafetyHealth.html">Safety &amp; Health</a>
+            </nav>
+          </article>
+        </template>
+      </section>
     </section>
   </main>
 </body>

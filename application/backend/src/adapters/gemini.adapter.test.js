@@ -9,17 +9,17 @@ test("normalizeResponse joins text parts from the first candidate", () => {
     ],
   };
 
-  assert.deepEqual(normalizeResponse(raw, "gemini-2.0-flash"), {
+  assert.deepEqual(normalizeResponse(raw, "gemini-2.5-flash"), {
     text: "Pack layers, the coast is cold in July.",
-    model: "gemini-2.0-flash",
+    model: "gemini-2.5-flash",
     finishReason: "STOP",
   });
 });
 
 test("normalizeResponse tolerates an empty candidates array", () => {
-  assert.deepEqual(normalizeResponse({ candidates: [] }, "gemini-2.0-flash"), {
+  assert.deepEqual(normalizeResponse({ candidates: [] }, "gemini-2.5-flash"), {
     text: null,
-    model: "gemini-2.0-flash",
+    model: "gemini-2.5-flash",
     finishReason: null,
   });
 });
@@ -37,12 +37,15 @@ test("generateText posts the prompt and the API key as a query param", async () 
     return { ok: true, status: 200, json: async () => mockPayload };
   };
 
-  const adapter = createGeminiAdapter({ fetchImpl, apiKey: "test-key", model: "gemini-2.0-flash" });
+  const adapter = createGeminiAdapter({ fetchImpl, apiKey: "test-key", model: "gemini-2.5-flash" });
   const result = await adapter.generateText("Say hello");
 
-  assert.match(capturedUrl, /models\/gemini-2\.0-flash:generateContent\?key=test-key$/);
+  assert.match(capturedUrl, /models\/gemini-2\.5-flash:generateContent\?key=test-key$/);
   assert.equal(capturedOptions.method, "POST");
-  assert.deepEqual(JSON.parse(capturedOptions.body), { contents: [{ parts: [{ text: "Say hello" }] }] });
+  assert.deepEqual(JSON.parse(capturedOptions.body), {
+    contents: [{ parts: [{ text: "Say hello" }] }],
+    generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192, temperature: 0.45 },
+  });
   assert.equal(result.text, "Hello traveler");
 });
 

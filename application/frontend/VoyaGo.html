@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VoyaGo</title>
+    <link rel="stylesheet" href="VoyaGo.css">
+    <script type="module" src="src/main.js"></script>
+</head>
+
+<body style="background-color: rgb(207, 251, 251);">
+
+    <div class="auth_actions">
+        <a class="about_us_btn" href="about.html">About Us</a>
+        <button class="create_account_btn" id="openModalCreateBtn">Create Account</button>
+        <button class="login_btn" id="openModalLoginBtn">Login</button>
+    </div>
+
+    <div id="myCreateModal" class="modalCreate">
+        <div class="modal-content">
+            <span class="close" id="closeModalCreateBtn">&times;</span>
+            <h2>Please fill out the below sections</h2>
+            <form id="createAccountForm">
+
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" placeholder="Enter name" required>
+
+                <label for="email">Email:</label>
+                <input type="text" id="email" name="email" placeholder="Enter email" required>
+                
+                <label for="username">Username:</label>
+                <input type="text" id="username" name="username" placeholder="Enter username" required>
+
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required><br>
+                <div id="errorMessage" style="color: red; display: none;"></div>
+
+                <button type="submit" id="createAccount">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="myLoginModal" class="modalLogin">
+        <div class="modal-content">
+            <span class="close" id="closeModalLoginBtn">&times;</span>
+            <h2>Please fill out the below sections</h2>
+            <form id="loginForm">
+                <label for="loginEmail">Email:</label>
+                <input type="text" id="loginEmail" name="email" placeholder="Enter email" required>
+
+                <label for="loginPassword">Password:</label>
+                <input type="password" id="loginPassword" name="password" placeholder="Enter password" required><br>
+                <div id="loginErrorMessage" style="color: red; display: none;"></div>
+
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <h1 style="color: #ff6b6b;">
+        <p style="font-size: 60px; font-family: 'Arial', sans-serif; text-align: center;">
+            VoyaGo✈️
+        </p>
+    </h1>
+
+
+    <div style="text-align: center;">
+        <a class="open_btn" href="Destination.html">Start a new Trip</a>
+    </div>
+</body>
+
+</html>

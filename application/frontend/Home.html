@@ -231,31 +231,16 @@
 
         </div>
 
-        <div class="trip-grid">
+        <div id="trips_loading" class="trip-list-state" role="status" aria-live="polite" hidden>
+          <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+          Loading trips...
+        </div>
 
-          <!-- japan trip -->
-          <a href="./FinalTrip.html" class="trip-card japan-card">
-
-            <div class="trip-label">
-              <h3>Japan</h3>
-              <p>May 10 - May 24, 2026</p>
-            </div>
-
+<div class="trip-grid" data-trip-list data-trip-limit="2">
+          <a id="trips_empty" class="trip-card trip-empty-state" href="./Destination.html" hidden>
+            <span>No trips yet. Create your first trip.</span>
           </a>
-
-          <!-- canada trip -->
-          <a href="./TripBudget.html" class="trip-card canada-card">
-
-            <div class="trip-label">
-              <h3>Canada</h3>
-              <p>May 10 - May 24, 2026</p>
-            </div>
-
-          </a>
-
-          <!-- create trip -->
-          <a href="./CreateTrip.html" class="trip-card create-trip-card">
-
+          <a href="./Destination.html" class="trip-card create-trip-card" data-create-trip>
             <div class="create-label">
               <i class="fa-solid fa-plus"></i>
               <span>Create a New Trip</span>
@@ -265,9 +250,7 @@
               <span class="circle big"></span>
               <span class="circle small"></span>
             </div>
-
           </a>
-
         </div>
 
       </section>

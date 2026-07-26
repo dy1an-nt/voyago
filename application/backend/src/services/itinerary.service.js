@@ -89,6 +89,22 @@ async function create(tripId, item) {
   }
 }
 
+async function createMany(tripId, items) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const ids = [];
+    for (const item of items) ids.push(await insertItem(conn, tripId, item));
+    await conn.commit();
+    const created = [];
+    for (const id of ids) created.push(await getById(tripId, id));
+    return created;
+  } catch (err) {
+    await conn.rollback();
+    throw mapDbError(err);
+  } finally { conn.release(); }
+}
+
 async function update(tripId, itemId, patch) {
   const fields = Object.keys(patch).filter((key) => COLUMN_MAP[key]);
   if (fields.length === 0) {
@@ -123,4 +139,4 @@ async function remove(tripId, itemId) {
   }
 }
 
-module.exports = { getById, listForTrip, insertItem, create, update, remove };
+module.exports = { getById, listForTrip, insertItem, create, createMany, update, remove };

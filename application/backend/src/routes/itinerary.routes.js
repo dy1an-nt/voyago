@@ -19,6 +19,17 @@ router.post("/", async (req, res, next) => {
   }
 });
 
+router.post("/bulk", async (req, res, next) => {
+  try {
+    if (!Array.isArray(req.body?.items) || req.body.items.length < 1 || req.body.items.length > 100) {
+      throw new (require("../utils/AppError"))(400, "items must be an array containing 1 to 100 entries");
+    }
+    const items = req.body.items.map((item) => parseItineraryItemFields(item));
+    const created = await itineraryService.createMany(req.tripId, items);
+    res.status(201).json(created);
+  } catch (err) { next(err); }
+});
+
 router.get("/", async (req, res, next) => {
   try {
     const items = await itineraryService.listForTrip(req.tripId);
