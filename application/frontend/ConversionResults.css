@@ -266,11 +266,9 @@ input {
   border-radius: 12px;
 
   background:
-    linear-gradient(
-      120deg,
+    linear-gradient(120deg,
       rgba(104, 130, 159, 0.42),
-      rgba(23, 51, 81, 0.68)
-    );
+      rgba(23, 51, 81, 0.68));
 
   box-shadow:
     inset 0 0 20px rgba(255, 255, 255, 0.04),
@@ -333,7 +331,7 @@ input {
 }
 
 .overview-item p,
-.budget-used > p {
+.budget-used>p {
   margin-bottom: 15px;
 
   font-family: var(--font-body);
@@ -442,7 +440,7 @@ input {
   background: var(--card-bg);
 }
 
-.expenses-card > h2 {
+.expenses-card>h2 {
   margin: 0 6px 10px;
 
   font-family: var(--font-heading);
@@ -523,7 +521,7 @@ input {
   font-weight: 700;
 }
 
-.expense-row > strong {
+.expense-row>strong {
   font-family: var(--font-body);
   font-size: 1rem;
   text-align: center;
@@ -783,11 +781,11 @@ input {
     padding: 15px 6px;
   }
 
-  .expense-row > strong {
+  .expense-row>strong {
     text-align: left;
   }
 
-  .expense-row > strong::before {
+  .expense-row>strong::before {
     content: "Amount: ";
     color: rgba(255, 255, 255, 0.65);
   }

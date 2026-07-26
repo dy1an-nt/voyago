@@ -16,9 +16,7 @@
     rel="stylesheet">
 
   <!-- Font Awesome -->
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./SharedTrip.css">
@@ -30,18 +28,13 @@
   <nav class="main-navbar">
 
     <a href="./Home.html" class="nav-logo">
-      <img
-        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
-        alt="VoyaGo Logo">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
     </a>
 
     <div class="navbar-search">
       <i class="fa-solid fa-magnifying-glass"></i>
 
-      <input
-        type="search"
-        placeholder="Search destinations, activities, documents..."
-        aria-label="Search VoyaGo">
+      <input type="search" placeholder="Search destinations, activities, documents..." aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
@@ -128,10 +121,7 @@
             Save to My Trips
           </a>
 
-          <button
-            class="more-button"
-            type="button"
-            aria-label="More shared trip options">
+          <button class="more-button" type="button" aria-label="More shared trip options">
             <i class="fa-solid fa-ellipsis"></i>
           </button>
 
@@ -319,6 +309,106 @@
 
         </aside>
 
+      </section>
+
+      <section class="group-panel" aria-labelledby="group-panel-title">
+        <div class="group-panel-header">
+          <div>
+            <h2 id="group-panel-title">Group Panel</h2>
+            <p>Coordinate shared planning and split expenses with your travel crew.</p>
+          </div>
+        </div>
+
+        <div class="state-card" id="group_loading" hidden>
+          Loading group details…
+        </div>
+
+        <div class="state-card" id="group_error" hidden>
+          Unable to load group details right now.
+        </div>
+
+        <div class="state-card" id="group_empty" hidden>
+          No group members yet.
+        </div>
+
+        <div class="group-panel-grid">
+          <section class="group-card">
+            <div class="group-card-header">
+              <h3>Members</h3>
+              <span class="group-card-subtitle">Travelers sharing this trip</span>
+            </div>
+
+            <div id="group_members_list" class="member-list" aria-live="polite">
+              <!-- Group members will be added here -->
+            </div>
+
+            <template id="group_member_template">
+              <article class="member-card" data-member-id>
+                <div class="member-main">
+                  <strong class="member-name" data-member-name></strong>
+                  <span class="member-role-badge" data-member-role></span>
+                </div>
+              </article>
+            </template>
+
+            <form id="add_member_form" class="group-form">
+              <div class="field-group">
+                <label for="traveler_id">Traveler</label>
+                <input id="traveler_id" name="travelerId" required placeholder="Traveler ID or email">
+              </div>
+
+              <p id="add_member_error" class="validation" aria-live="polite"></p>
+
+              <button type="submit" id="add_member_submit">Add member</button>
+            </form>
+          </section>
+
+          <section class="group-card">
+            <div class="group-card-header">
+              <h3>Expense shares</h3>
+              <span class="group-card-subtitle">Review who owes what</span>
+            </div>
+
+            <div id="shares_list" class="share-list" aria-live="polite">
+              <!-- Expense shares will be added here -->
+            </div>
+
+            <template id="share_row_template">
+              <article class="share-card" data-share-id>
+                <div class="share-main">
+                  <strong class="share-member" data-share-member></strong>
+                  <span class="share-amount" data-share-amount></span>
+                </div>
+
+                <span class="share-paid" data-share-paid></span>
+              </article>
+            </template>
+
+            <form id="share_form" class="group-form">
+              <div class="field-group">
+                <label for="share_member">Group member</label>
+                <select id="share_member" name="groupTravelerId" required>
+                  <!-- Member options will be added later -->
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="share_amount">Share amount</label>
+                <input id="share_amount" type="number" name="shareAmount" min="0" step="0.01" required
+                  placeholder="0.00">
+              </div>
+
+              <div class="field-group">
+                <label for="share_currency">Currency</label>
+                <input id="share_currency" name="currencyCode" maxlength="3" placeholder="USD" required>
+              </div>
+
+              <p id="share_form_error" class="validation" aria-live="polite"></p>
+
+              <button type="submit" id="share_submit">Add share</button>
+            </form>
+          </section>
+        </div>
       </section>
 
     </section>

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,8 +8,9 @@
 
   <!-- Font Awesome for navigation icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link rel="stylesheet" href="VoyaGo.css">
+  <link rel="stylesheet" href="VoyaGo.css">
 </head>
+
 <body class="DataEntryBackground budget-page">
   <nav class="navbar" aria-label="Main navigation">
     <a href="./index.html" class="nav-logo">
@@ -63,49 +65,57 @@
     <section class="budget-card" aria-labelledby="page_title">
       <h1 id="page_title">Tell me your budget</h1>
       <div class="budget-control">
-        <input id="budget_slider" class="budget-slider" type="range" min="0" max="50000" step="100" value="5000" aria-label="Budget amount">
+        <input id="budget_slider" class="budget-slider" type="range" min="0" max="50000" step="100" value="5000"
+          aria-label="Budget amount">
         <div class="range-labels"><span>$0</span><span>$50,000</span></div>
       </div>
-      <div class="amount-wrap"><span class="currency-symbol" aria-hidden="true">$</span><input id="budget_input" type="text" inputmode="numeric" value="5,000" aria-label="Enter budget amount"></div>
+      <div class="amount-wrap"><span class="currency-symbol" aria-hidden="true">$</span><input id="budget_input"
+          type="text" inputmode="numeric" value="5,000" aria-label="Enter budget amount"></div>
       <p id="budget_validation" class="validation" aria-live="polite"></p>
       <a id="budget_next" class="next_btn" href="Interest.html">NEXT</a>
-      <div class="progress" aria-label="Trip entry progress"><div class="step">Destination</div><div class="step active" aria-current="step">Budget</div><div class="step">Interest</div><div class="step">Others</div></div>
+      <div class="progress" aria-label="Trip entry progress">
+        <div class="step">Destination</div>
+        <div class="step active" aria-current="step">Budget</div>
+        <div class="step">Interest</div>
+        <div class="step">Others</div>
+      </div>
     </section>
   </main>
   <script>
-    const slider=document.getElementById('budget_slider');
-    const input=document.getElementById('budget_input');
-    const next=document.getElementById('budget_next');
-    const validation=document.getElementById('budget_validation');
-    const params=new URLSearchParams(location.search);
-    const destination=params.get('destination') || sessionStorage.getItem('voyagoDestination') || '';
-    if(destination) sessionStorage.setItem('voyagoDestination',destination);
-    const format=value=>Number(value).toLocaleString('en-US');
-    const readInput=()=>Number(input.value.replace(/[^0-9]/g,''));
-    function setBudget(value,source){
-      const amount=Math.max(0,Math.min(50000,Math.round(Number(value)||0)));
-      if(source!=='slider') slider.value=amount;
-      if(source!=='input') input.value=format(amount);
-      slider.style.setProperty('--fill',`${amount/500}%`);
-      validation.textContent=amount>0?'':'Please enter a budget greater than $0.';
-      next.classList.toggle('disabled',amount<=0);
-      next.setAttribute('aria-disabled',String(amount<=0));
+    const slider = document.getElementById('budget_slider');
+    const input = document.getElementById('budget_input');
+    const next = document.getElementById('budget_next');
+    const validation = document.getElementById('budget_validation');
+    const params = new URLSearchParams(location.search);
+    const destination = params.get('destination') || sessionStorage.getItem('voyagoDestination') || '';
+    if (destination) sessionStorage.setItem('voyagoDestination', destination);
+    const format = value => Number(value).toLocaleString('en-US');
+    const readInput = () => Number(input.value.replace(/[^0-9]/g, ''));
+    function setBudget(value, source) {
+      const amount = Math.max(0, Math.min(50000, Math.round(Number(value) || 0)));
+      if (source !== 'slider') slider.value = amount;
+      if (source !== 'input') input.value = format(amount);
+      slider.style.setProperty('--fill', `${amount / 500}%`);
+      validation.textContent = amount > 0 ? '' : 'Please enter a budget greater than $0.';
+      next.classList.toggle('disabled', amount <= 0);
+      next.setAttribute('aria-disabled', String(amount <= 0));
       return amount;
     }
-    slider.addEventListener('input',()=>setBudget(slider.value,'slider'));
-    input.addEventListener('input',()=>setBudget(readInput(),'input'));
-    input.addEventListener('blur',()=>{input.value=format(readInput());});
-    next.addEventListener('click',event=>{
-      const budget=setBudget(readInput());
-      if(!budget){event.preventDefault();input.focus();return;}
-      sessionStorage.setItem('voyagoBudget',String(budget));
-      const nextParams=new URLSearchParams();
-      if(destination) nextParams.set('destination',destination);
-      nextParams.set('budget',String(budget));
-      next.href=`Interest.html?${nextParams.toString()}`;
+    slider.addEventListener('input', () => setBudget(slider.value, 'slider'));
+    input.addEventListener('input', () => setBudget(readInput(), 'input'));
+    input.addEventListener('blur', () => { input.value = format(readInput()); });
+    next.addEventListener('click', event => {
+      const budget = setBudget(readInput());
+      if (!budget) { event.preventDefault(); input.focus(); return; }
+      sessionStorage.setItem('voyagoBudget', String(budget));
+      const nextParams = new URLSearchParams();
+      if (destination) nextParams.set('destination', destination);
+      nextParams.set('budget', String(budget));
+      next.href = `Interest.html?${nextParams.toString()}`;
     });
     setBudget(5000);
   </script>
   <script type="module" src="src/main.js"></script>
 </body>
+
 </html>

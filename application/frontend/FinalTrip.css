@@ -429,18 +429,16 @@ textarea {
   border-radius: 12px;
 
   background:
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       rgba(23, 51, 81, 0.96),
-      rgba(53, 75, 105, 0.88)
-    );
+      rgba(53, 75, 105, 0.88));
 
   box-shadow:
     inset 0 0 20px rgba(255, 255, 255, 0.04),
     0 12px 27px rgba(0, 0, 0, 0.16);
 }
 
-.trip-overview > h2 {
+.trip-overview>h2 {
   margin-bottom: 23px;
 
   font-family: var(--font-heading);
@@ -456,7 +454,7 @@ textarea {
   margin-bottom: 25px;
 }
 
-.overview-item > i {
+.overview-item>i {
   margin-top: 3px;
   font-size: 1rem;
 }
@@ -489,7 +487,7 @@ textarea {
   gap: 10px;
 }
 
-.traveler-information > i {
+.traveler-information>i {
   margin-top: 3px;
 }
 
@@ -809,7 +807,7 @@ body.modal-open {
   font-size: 1rem;
 }
 
-.member-option input:checked + .custom-checkbox {
+.member-option input:checked+.custom-checkbox {
   border-color: #70d46c;
 
   background: rgba(42, 78, 80, 0.65);
@@ -897,11 +895,9 @@ body.modal-open {
   border: 1px solid rgba(121, 164, 255, 0.75);
 
   background:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(23, 67, 160, 0.98),
-      rgba(79, 123, 225, 0.98)
-    );
+      rgba(79, 123, 225, 0.98));
 }
 
 .cancel-share-button:hover,
