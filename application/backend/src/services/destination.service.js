@@ -98,8 +98,9 @@ async function getCurrency(destination, homeCurrencyCode, exchangeRateAdapter) {
   return { code: destination.currencyCode, homeCurrencyCode, exchangeRate: rates[destination.currencyCode] ?? null, fetchedAt };
 }
 
-// SafetyAdvisory/HealthRequirement aren't seeded yet, so these just come
-// back empty - the shape is ready for whenever that data lands.
+// Seeded from health_safety_seeds.sql with real CDC and State Department data.
+// Both lists can legitimately come back empty - not every country has a
+// published advisory - and the data goes stale, so keep showing sourceUrl.
 async function getSafetyAdvisories(countryId, dbPool) {
   const [rows] = await dbPool.execute(
     `SELECT safety_advisory_id AS safetyAdvisoryId, advisory_level AS advisoryLevel,
