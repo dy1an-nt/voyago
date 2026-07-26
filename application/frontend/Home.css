@@ -652,11 +652,9 @@ input {
   border: 2px dashed rgba(255, 255, 255, 0.8);
 
   background:
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       rgba(16, 36, 61, 0.95),
-      rgba(4, 12, 23, 0.95)
-    );
+      rgba(4, 12, 23, 0.95));
 }
 
 .create-label {
@@ -883,7 +881,7 @@ input {
 }
 
 @media (max-width: 420px) {
-  .profile-button > span:not(.profile-icon) {
+  .profile-button>span:not(.profile-icon) {
     display: none;
   }
 

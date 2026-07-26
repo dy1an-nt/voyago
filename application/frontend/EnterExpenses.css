@@ -496,11 +496,9 @@ input {
   border-radius: 12px;
 
   background:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(18, 58, 141, 0.95),
-      rgba(76, 119, 222, 0.95)
-    );
+      rgba(76, 119, 222, 0.95));
 
   color: var(--white);
   text-decoration: none;
@@ -512,6 +510,199 @@ input {
 .reset-button:hover,
 .continue-button:hover {
   filter: brightness(1.12);
+}
+
+/*expense panel UI*/
+
+[hidden] {
+  display: none !important;
+}
+
+.expense-panel {
+  display: grid;
+  gap: 22px;
+}
+
+.expense-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.summary-card,
+.state-card,
+.expense-card,
+.expense-form {
+  padding: 20px 22px;
+
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+
+  background: rgba(130, 166, 203, 0.16);
+  box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.05);
+}
+
+.summary-label {
+  display: block;
+  margin-bottom: 10px;
+
+  color: rgba(255, 255, 255, 0.78);
+
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.summary-card strong {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.state-card {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.expense-list {
+  display: grid;
+  gap: 14px;
+}
+
+.expense-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.expense-card-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex: 1;
+}
+
+.expense-label {
+  margin-bottom: 4px;
+
+  color: rgba(255, 255, 255, 0.76);
+
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.expense-description {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+
+.expense-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.expense-amount,
+.expense-currency,
+.expense-status-pill {
+  padding: 7px 10px;
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+
+  background: rgba(20, 49, 79, 0.9);
+
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.delete-button {
+  border: none;
+  border-radius: 8px;
+
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--white);
+
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+
+  cursor: pointer;
+  padding: 8px 12px;
+}
+
+.expense-form {
+  display: grid;
+  gap: 16px;
+}
+
+.field-group {
+  display: grid;
+  gap: 8px;
+}
+
+.field-group label {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.field-group input,
+.field-group select {
+  min-height: 45px;
+
+  padding: 0 14px;
+
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+
+  background: var(--input-bg);
+  color: var(--white);
+}
+
+.field-group input::placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.validation {
+  min-height: 18px;
+
+  color: #ffe2a8;
+
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+#expense_submit {
+  width: fit-content;
+  min-height: 46px;
+
+  padding: 0 18px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: linear-gradient(135deg, rgba(16, 67, 120, 0.95), rgba(111, 227, 229, 0.95));
+  color: var(--white);
+
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 700;
+
+  cursor: pointer;
 }
 
 /*responsive*/
@@ -538,12 +729,19 @@ input {
     font-size: 1.1rem;
   }
 
-  .expense-actions {
-    gap: 25px;
+  .expense-summary {
+    grid-template-columns: 1fr;
   }
 
-  .action-buttons {
-    gap: 15px;
+  .expense-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .expense-card-main {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -611,24 +809,11 @@ input {
     width: 100%;
   }
 
-  .estimated-total {
-    align-items: flex-start;
-    flex-direction: column;
-
-    padding-top: 18px;
-    padding-bottom: 18px;
+  .expense-card {
+    padding: 18px 18px;
   }
 
-  .action-buttons {
-    align-items: stretch;
-    flex-direction: column;
-
-    padding-top: 16px;
-    padding-bottom: 16px;
-  }
-
-  .reset-button,
-  .continue-button {
+  #expense_submit {
     width: 100%;
   }
 }

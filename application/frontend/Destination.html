@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,8 +8,9 @@
 
   <!-- Font Awesome for navigation icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link rel="stylesheet" href="VoyaGo.css">
+  <link rel="stylesheet" href="VoyaGo.css">
 </head>
+
 <body class="DataEntryBackground destination-page">
   <nav class="navbar" aria-label="Main navigation">
     <a href="./index.html" class="nav-logo">
@@ -59,14 +61,19 @@
     <section class="entry-card" aria-labelledby="page_title">
       <h1 id="page_title" class="visually-hidden">Choose your destination</h1>
       <div class="visual-row">
-        <div class="globe-stage"><div id="globe" class="globe" role="img" aria-label="Rotating 3D globe"><div id="globe_texture" class="globe-texture"></div></div></div>
+        <div class="globe-stage">
+          <div id="globe" class="globe" role="img" aria-label="Rotating 3D globe">
+            <div id="globe_texture" class="globe-texture"></div>
+          </div>
+        </div>
         <div id="summary_connector" class="summary-connector" aria-hidden="true"></div>
         <article id="summary_card" class="summary-card" aria-live="polite"><h2 id="summary_title">Destination summary</h2><p id="summary_advisory" class="summary-advisory">Loading safety information...</p><p id="summary_text">Choose a valid destination and select View Summary.</p><p id="summary_notes" class="notes"></p></article>
       </div>
       <div class="entry-controls">
         <div class="entry-primary">
           <div class="destination-search">
-            <input type="text" id="dest_search" placeholder="Enter Destination" autocomplete="off" aria-describedby="destination_validation">
+            <input type="text" id="dest_search" placeholder="Enter Destination" autocomplete="off"
+              aria-describedby="destination_validation">
             <ul id="destination_suggestions" class="suggestions"></ul>
             <p id="destination_validation" class="validation-message" aria-live="polite"></p>
           </div>
@@ -74,9 +81,15 @@
         </div>
         <a class="next_btn disabled" href="#" aria-disabled="true">NEXT</a>
       </div>
-      <div class="progress" aria-label="Trip entry progress"><div class="step active" aria-current="step">Destination</div><div class="step">Budget</div><div class="step">Interest</div><div class="step">Others</div></div>
+      <div class="progress" aria-label="Trip entry progress">
+        <div class="step active" aria-current="step">Destination</div>
+        <div class="step">Budget</div>
+        <div class="step">Interest</div>
+        <div class="step">Others</div>
+      </div>
     </section>
   </main>
   <script type="module" src="src/main.js"></script>
 </body>
+
 </html>
