@@ -1,4 +1,6 @@
 const pool = require("../db/pool");
+const { createNominatimAdapter } = require("../adapters/nominatim.adapter");
+const { createExchangeRateAdapter } = require("../adapters/exchangeRate.adapter");
 
 const MAX_RESULTS = 50;
 
@@ -51,4 +53,116 @@ async function getPopular(limit = MAX_POPULAR_RESULTS) {
   return rows;
 }
 
-module.exports = { search, getPopular };
+async function getSummaryByName(name) {
+  const [rows] = await pool.execute(
+    `SELECT d.destination_id AS destinationId, d.city AS name, d.location_name AS locationName,
+            d.latitude, d.longitude, c.name AS countryName,
+            s.summary, s.readiness_notes AS readinessNotes
+     FROM Destination d
+     JOIN Country c ON c.country_id = d.country_id
+     LEFT JOIN DestinationSummary s ON s.destination_id = d.destination_id
+     WHERE LOWER(d.city) = LOWER(?)
+     LIMIT 1`,
+    [name]
+  );
+  const row = rows[0];
+  if (!row) return null;
+
+  // mysql2 returns DECIMAL columns as strings; coerce for callers that do math on them.
+  return { ...row, latitude: Number(row.latitude), longitude: Number(row.longitude) };
+}
+
+const DEFAULT_HOME_CURRENCY_CODE = "USD";
+
+async function getCoordinates(destination, nominatimAdapter) {
+  if (destination.latitude != null && destination.longitude != null) {
+    return { latitude: Number(destination.latitude), longitude: Number(destination.longitude), source: "db" };
+  }
+
+  // Not every Destination row has been backfilled with lat/long yet - geocode
+  // on demand so the endpoint still returns coordinates in the meantime.
+  const geocoded = await nominatimAdapter.geocode(`${destination.name}, ${destination.countryName}`);
+  if (!geocoded) return null;
+
+  return { latitude: geocoded.latitude, longitude: geocoded.longitude, source: "geocoded" };
+}
+
+async function getCurrency(destination, homeCurrencyCode, exchangeRateAdapter) {
+  if (!destination.currencyCode) return null;
+
+  if (destination.currencyCode === homeCurrencyCode) {
+    return { code: destination.currencyCode, homeCurrencyCode, exchangeRate: 1, fetchedAt: null };
+  }
+
+  const { rates, fetchedAt } = await exchangeRateAdapter.getRates(homeCurrencyCode);
+  return { code: destination.currencyCode, homeCurrencyCode, exchangeRate: rates[destination.currencyCode] ?? null, fetchedAt };
+}
+
+// SafetyAdvisory/HealthRequirement aren't seeded yet, so these just come
+// back empty - the shape is ready for whenever that data lands.
+async function getSafetyAdvisories(countryId, dbPool) {
+  const [rows] = await dbPool.execute(
+    `SELECT safety_advisory_id AS safetyAdvisoryId, advisory_level AS advisoryLevel,
+            advisory_title AS advisoryTitle, description, source_url AS sourceUrl, retrieved_at AS retrievedAt
+     FROM SafetyAdvisory
+     WHERE country_id = ?
+     ORDER BY advisory_level DESC, retrieved_at DESC`,
+    [countryId]
+  );
+  return rows;
+}
+
+async function getHealthRequirements(countryId, dbPool) {
+  const [rows] = await dbPool.execute(
+    `SELECT health_requirement_id AS healthRequirementId, requirement_name AS requirementName,
+            description, is_required AS isRequired, source_url AS sourceUrl, retrieved_at AS retrievedAt
+     FROM HealthRequirement
+     WHERE country_id = ?
+     ORDER BY is_required DESC, requirement_name ASC`,
+    [countryId]
+  );
+  return rows.map((row) => ({ ...row, isRequired: Boolean(row.isRequired) }));
+}
+
+async function getReadinessByName(name, deps = {}) {
+  const {
+    dbPool = pool,
+    nominatimAdapter = createNominatimAdapter(),
+    exchangeRateAdapter = createExchangeRateAdapter(),
+    homeCurrencyCode = DEFAULT_HOME_CURRENCY_CODE,
+  } = deps;
+
+  const [rows] = await dbPool.execute(
+    `SELECT d.destination_id AS destinationId, d.city AS name, d.location_name AS locationName,
+            d.latitude, d.longitude, d.country_id AS countryId,
+            c.name AS countryName, c.country_code AS countryCode, c.currency_code AS currencyCode
+     FROM Destination d
+     JOIN Country c ON c.country_id = d.country_id
+     WHERE LOWER(d.city) = LOWER(?)
+     LIMIT 1`,
+    [name]
+  );
+  const destination = rows[0];
+  if (!destination) return null;
+
+  const [coordinates, currency, safetyAdvisories, healthRequirements] = await Promise.all([
+    getCoordinates(destination, nominatimAdapter),
+    getCurrency(destination, homeCurrencyCode, exchangeRateAdapter),
+    getSafetyAdvisories(destination.countryId, dbPool),
+    getHealthRequirements(destination.countryId, dbPool),
+  ]);
+
+  return {
+    destinationId: destination.destinationId,
+    name: destination.name,
+    locationName: destination.locationName,
+    countryName: destination.countryName,
+    countryCode: destination.countryCode,
+    coordinates,
+    currency,
+    safetyAdvisories,
+    healthRequirements,
+  };
+}
+
+module.exports = { search, getPopular, getSummaryByName, getReadinessByName };

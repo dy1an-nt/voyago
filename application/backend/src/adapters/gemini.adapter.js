@@ -1,0 +1,47 @@
+const AppError = require("../utils/AppError");
+
+const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
+const DEFAULT_MODEL = "gemini-2.0-flash";
+
+function normalizeResponse(raw, model) {
+  const candidate = raw.candidates?.[0];
+  const text = candidate?.content?.parts?.map((part) => part.text).join("") ?? null;
+
+  return { text, model, finishReason: candidate?.finishReason ?? null };
+}
+
+function createGeminiAdapter({
+  fetchImpl = fetch,
+  apiKey = process.env.GEMINI_API_KEY,
+  baseUrl = BASE_URL,
+  model = DEFAULT_MODEL,
+} = {}) {
+  async function generateText(prompt) {
+    if (!apiKey) {
+      throw new AppError(500, "GEMINI_API_KEY is not configured");
+    }
+
+    const url = `${baseUrl}/models/${model}:generateContent?key=${apiKey}`;
+    let response;
+    try {
+      response = await fetchImpl(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      });
+    } catch (err) {
+      throw new AppError(502, `Gemini request failed: ${err.message}`);
+    }
+
+    if (!response.ok) {
+      throw new AppError(502, `Gemini responded with ${response.status}`);
+    }
+
+    const raw = await response.json();
+    return normalizeResponse(raw, model);
+  }
+
+  return { generateText };
+}
+
+module.exports = { createGeminiAdapter, normalizeResponse };

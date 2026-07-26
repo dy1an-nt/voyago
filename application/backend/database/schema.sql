@@ -11,6 +11,27 @@ CREATE SCHEMA IF NOT EXISTS `VoyaGoDB` DEFAULT CHARACTER SET utf8mb4 COLLATE utf
 USE `VoyaGoDB` ;
 
 -- -----------------------------------------------------
+-- Table `VoyaGoDB`.`DestinationSummary`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `VoyaGoDB`.`DestinationSummary` ;
+
+CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`DestinationSummary` (
+  `summary_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `destination_id` INT UNSIGNED NOT NULL,
+  `summary` VARCHAR(1000) NULL DEFAULT NULL,
+  `readiness_notes` VARCHAR(1000) NULL DEFAULT NULL,
+  PRIMARY KEY (`summary_id`, `destination_id`),
+  UNIQUE INDEX `UQ_DESTINATIONSUMMARY_DESTINATIONID` (`destination_id` ASC) VISIBLE,
+  CONSTRAINT `FK_DESTINATIONSUMMARY_DESTINATIONID`
+    FOREIGN KEY (`destination_id`)
+    REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
+-- -----------------------------------------------------
 -- Table `VoyaGoDB`.`Currency`
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `VoyaGoDB`.`Currency` ;
@@ -259,8 +280,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Traveler` (
   `last_name` VARCHAR(45) NULL DEFAULT NULL,
   `home_country_id` INT UNSIGNED NULL DEFAULT NULL,
   `home_currency_code` CHAR(3) NULL DEFAULT NULL COMMENT 'Traveler preferred/home currency',
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL DEFAULT NOW(),
+  `updated_at` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW(),
   PRIMARY KEY (`traveler_id`),
   UNIQUE INDEX `UQ_TRAVELER_EMAIL` (`email` ASC) VISIBLE,
   UNIQUE INDEX `UQ_TRAVELER_USERNAME` (`username` ASC) VISIBLE,
@@ -295,8 +316,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Trip` (
   `start_date` DATE NULL DEFAULT NULL,
   `end_date` DATE NULL DEFAULT NULL,
   `notes` VARCHAR(1000) NULL DEFAULT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL DEFAULT NOW(),
+  `updated_at` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW(),
   PRIMARY KEY (`trip_id`, `trip_status_id`, `trip_owner`),
   INDEX `FK_TRIP_TRIPOWNER_idx` (`trip_owner` ASC) VISIBLE,
   INDEX `FK_TRIP_STATUSID_idx` (`trip_status_id` ASC) VISIBLE,
@@ -350,30 +371,6 @@ ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
 
-
--- -----------------------------------------------------
--- Table `VoyaGoDB`.`DestinationSummary`
--- -----------------------------------------------------
-DROP TABLE IF EXISTS `VoyaGoDB`.`DestinationSummary` ;
-
-CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`DestinationSummary` (
-  `summary_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `destination_id` INT UNSIGNED NOT NULL,
-  `summary` VARCHAR(1000) NULL DEFAULT NULL,
-  `readiness_notes` VARCHAR(1000) NULL DEFAULT NULL,
-  `picture_url` VARCHAR(100) NULL DEFAULT NULL,
-  PRIMARY KEY (`summary_id`, `destination_id`),
-  UNIQUE INDEX `UQ_DESTINATIONSUMMARY_DESTINATIONID` (`destination_id` ASC) VISIBLE,
-  CONSTRAINT `FK_DESTINATIONSUMMARY_DESTINATIONID`
-    FOREIGN KEY (`destination_id`)
-    REFERENCES `VoyaGoDB`.`Destination` (`destination_id`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb4
-COLLATE = utf8mb4_0900_ai_ci;
-
-
 -- -----------------------------------------------------
 -- Table `VoyaGoDB`.`ItineraryItem`
 -- -----------------------------------------------------
@@ -395,8 +392,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`ItineraryItem` (
   `address` VARCHAR(255) NULL DEFAULT NULL,
   `travel_time_minutes` SMALLINT UNSIGNED NULL DEFAULT NULL,
   `flight_details` VARCHAR(500) NULL DEFAULT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL DEFAULT NOW(),
+  `updated_at` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW(),
   PRIMARY KEY (`itinerary_item_id`, `trip_id`),
   INDEX `FK_ITINERARYITEM_TRIPID_idx` (`trip_id` ASC) VISIBLE,
   INDEX `FK_ITINERARYITEM_DESTINATIONID_idx` (`destination_id` ASC) VISIBLE,
@@ -442,8 +439,8 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Expense` (
   `currency_code` CHAR(3) NOT NULL,
   `exchange_rate_id` INT UNSIGNED NULL DEFAULT NULL,
   `expense_status` ENUM('Estimated', 'Confirmed', 'Paid', 'Cancelled') NOT NULL DEFAULT 'Estimated',
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL DEFAULT NOW(),
+  `updated_at` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW(),
   PRIMARY KEY (`expense_id`, `budget_id`, `itinerary_item_id`),
   INDEX `FK_EXPENSE_BUDGETID_idx` (`budget_id` ASC) VISIBLE,
   INDEX `FK_EXPENSE_ITINERARYITEMID_idx` (`itinerary_item_id` ASC) VISIBLE,
@@ -579,7 +576,7 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`GroupTraveler` (
   `group_trip_id` INT UNSIGNED NOT NULL,
   `traveler_id` INT UNSIGNED NOT NULL,
   `role` ENUM('Coordinator', 'Member') NOT NULL DEFAULT 'Member',
-  `joined_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `joined_at` DATETIME NOT NULL DEFAULT NOW(),
   PRIMARY KEY (`group_traveler_id`),
   UNIQUE INDEX `UQ_GROUPTRAVELER_GROUP_TRAVELER` (`group_trip_id` ASC, `traveler_id` ASC) VISIBLE,
   INDEX `FK_GROUPTRAVELER_TRAVELERID_idx` (`traveler_id` ASC) VISIBLE,
@@ -636,7 +633,7 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Notification` (
   `title` VARCHAR(150) NOT NULL,
   `message` VARCHAR(1000) NOT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT '0',
-  `issued_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `issued_at` DATETIME NOT NULL DEFAULT NOW(),
   `read_at` DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (`notification_id`, `traveler_id`),
   INDEX `FK_NOTIFICATION_TRAVELERID_idx` (`traveler_id` ASC) VISIBLE,
@@ -665,7 +662,7 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Profile` (
   `profile_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `traveler_id` INT UNSIGNED NOT NULL,
   `profile_picture` VARCHAR(255) NULL DEFAULT NULL COMMENT 'URL or path only; binary media is not stored in MySQL',
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW(),
   PRIMARY KEY (`profile_id`, `traveler_id`),
   UNIQUE INDEX `UQ_PROFILE_TRAVELERID` (`traveler_id` ASC) VISIBLE,
   CONSTRAINT `FK_PROFILE_TRAVELERID`

@@ -20,7 +20,8 @@
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./SharedTrip.css">
-</head>
+<link rel="stylesheet" href="./Pages.css">
+</head><h2>Day 1 - Arrival in Kyoto</h2>
 
 <body>
 
@@ -57,12 +58,6 @@
         <i class="fa-solid fa-dollar-sign"></i>
         <span>Currency</span>
       </a>
-
-      <a href="./Documents.html">
-        <i class="fa-regular fa-folder-open"></i>
-        <span>Documents</span>
-      </a>
-    </div>
 
     <button class="profile-button" type="button">
       <span class="profile-icon">
@@ -174,91 +169,84 @@
 
         </aside>
 
-        <!-- day itinerary -->
+                <!-- day itinerary -->
         <section class="day-itinerary">
-
           <h2>Day 1 - Arrival in Kyoto</h2>
 
-          <div class="itinerary-list">
+          <div id="group_loading" class="state-block state-loading" aria-live="polite" hidden>
+            Loading group…
+          </div>
+          
+          <div id="group_error" class="error-banner" aria-live="assertive" hidden></div>
+          
+          <div id="group_empty" class="state-block state-empty" aria-live="polite" hidden>
+            No group members yet.
+          </div>
 
+         
+          <div id="group_members_list" class="itinerary-list">
             <!-- itinerary item -->
             <article class="itinerary-item">
-
               <div class="item-time">
                 <i class="fa-solid fa-plane-arrival"></i>
                 <strong>10:30 AM</strong>
               </div>
-
               <div class="item-details">
                 <h3>Arrive at Kansai International Airport (KIX)</h3>
                 <p>Osaka 549-0001, Japan</p>
               </div>
-
             </article>
 
             <!-- itinerary item -->
             <article class="itinerary-item">
-
               <div class="item-time">
                 <i class="fa-solid fa-bus"></i>
                 <strong>12:00 PM</strong>
               </div>
-
               <div class="item-details">
                 <h3>Airport Transfer</h3>
                 <p>Shuttle to Hotel</p>
               </div>
-
             </article>
 
             <!-- itinerary item -->
             <article class="itinerary-item">
-
               <div class="item-time">
                 <i class="fa-solid fa-hotel"></i>
                 <strong>14:00 PM</strong>
               </div>
-
               <div class="item-details">
                 <h3>Check-in at Asdfghjk Hotel</h3>
                 <p>Kyoto, 616-8394, Japan</p>
               </div>
-
             </article>
 
             <!-- itinerary item -->
             <article class="itinerary-item">
-
               <div class="item-time">
                 <i class="fa-solid fa-bowl-food"></i>
                 <strong>18:00 PM</strong>
               </div>
-
               <div class="item-details">
                 <h3>Welcome Dinner</h3>
                 <p>Local cuisine</p>
               </div>
-
             </article>
 
             <!-- itinerary item -->
             <article class="itinerary-item">
-
               <div class="item-time">
                 <i class="fa-solid fa-hot-tub-person"></i>
                 <strong>20:00 PM</strong>
               </div>
-
               <div class="item-details">
                 <h3>Onsen</h3>
                 <p>Traditional hot spring bath</p>
               </div>
-
             </article>
-
-          </div>
-
+          </div> 
         </section>
+
 
         <!-- trip summary -->
         <aside class="shared-summary">

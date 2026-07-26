@@ -1,94 +1,9 @@
-import destinationSeedsSql from "../../../backend/database/seeds.sql?raw";
-import { normalizeDestinationName } from "../utils/text.js";
+import { fetchDestinationSummary, fetchDestinationReadiness } from "../api/client.js";
 
-function extractInsertValues(sql, tableName) {
-    const insertMarker = `INSERT INTO \`VoyaGoDB\`.\`${tableName}\``;
-    const insertStart = sql.indexOf(insertMarker);
-    if (insertStart === -1) throw new Error(`Missing ${tableName} seed data.`);
-
-    const valuesStart = sql.indexOf("VALUES", insertStart);
-    const valuesEnd = sql.indexOf("\nAS new", valuesStart);
-    if (valuesStart === -1 || valuesEnd === -1) {
-        throw new Error(`Could not read ${tableName} seed values.`);
-    }
-
-    return sql.slice(valuesStart + "VALUES".length, valuesEnd);
-}
-
-function parseSqlTuples(valuesSql) {
-    const rows = [];
-    let row = null;
-    let token = "";
-    let tokenWasQuoted = false;
-    let inString = false;
-
-    function finishToken() {
-        const trimmed = token.trim();
-        let value;
-
-        if (tokenWasQuoted) value = token;
-        else if (/^null$/i.test(trimmed)) value = null;
-        else value = Number(trimmed);
-
-        row.push(value);
-        token = "";
-        tokenWasQuoted = false;
-    }
-
-    for (let index = 0; index < valuesSql.length; index += 1) {
-        const character = valuesSql[index];
-
-        if (inString) {
-            if (character === "'" && valuesSql[index + 1] === "'") {
-                token += "'";
-                index += 1;
-            } else if (character === "'") {
-                inString = false;
-            } else {
-                token += character;
-            }
-            continue;
-        }
-
-        if (character === "'") {
-            inString = true;
-            tokenWasQuoted = true;
-        } else if (character === "(") {
-            row = [];
-            token = "";
-            tokenWasQuoted = false;
-        } else if (character === "," && row) {
-            finishToken();
-        } else if (character === ")" && row) {
-            finishToken();
-            rows.push(row);
-            row = null;
-        } else if (row) {
-            token += character;
-        }
-    }
-
-    return rows;
-}
-
-function loadDestinationDetails() {
-    const destinations = parseSqlTuples(extractInsertValues(destinationSeedsSql, "Destination"));
-    const summaries = parseSqlTuples(extractInsertValues(destinationSeedsSql, "DestinationSummary"));
-    const summariesByDestinationId = new Map(
-        summaries.map(([, destinationId, summary, readinessNotes]) => [
-            destinationId,
-            { summary, readinessNotes },
-        ]),
-    );
-
-    return destinations.map(([id, , name, locationName, latitude, longitude]) => ({
-        id,
-        name,
-        locationName,
-        latitude,
-        longitude,
-        ...summariesByDestinationId.get(id),
-    }));
+function describeAdvisory(readiness) {
+    const advisory = readiness?.safetyAdvisories?.[0];
+    if (!advisory) return "No active safety advisories reported.";
+    return `${advisory.advisoryTitle}: ${advisory.description}`;
 }
 
 function positionSummaryConnector(globe, card, connector, latitude, longitude) {
@@ -119,20 +34,37 @@ export function initDestinationSummary() {
     const input = document.getElementById("dest_search");
     if (!summaryButton || !input) return;
 
-    const destinationDetails = loadDestinationDetails();
+    summaryButton.addEventListener("click", async () => {
+        const query = input.value.trim();
+        const validationMessage = document.getElementById("destination_validation");
 
-    summaryButton.addEventListener("click", () => {
-        const normalizedInput = normalizeDestinationName(input.value);
-        const match = destinationDetails.find(
-            (destination) => normalizeDestinationName(destination.name) === normalizedInput,
-        );
-
-        if (!match) {
-            document.getElementById("destination_validation").textContent =
-                "Please choose a destination from the database suggestions.";
+        if (!query) {
+            validationMessage.textContent = "Please choose a destination from the database suggestions.";
             input.focus();
             return;
         }
+
+        let match;
+        try {
+            match = await fetchDestinationSummary(query);
+        } catch (error) {
+            validationMessage.textContent =
+                "Could not connect to the destination database. Please make sure the backend is running.";
+            return;
+        }
+
+        if (!match) {
+            validationMessage.textContent = "Please choose a destination from the database suggestions.";
+            input.focus();
+            return;
+        }
+
+        validationMessage.textContent = match.stale ? "Showing saved data — may be out of date." : "";
+
+        // Best-effort: readiness comes from a separate live lookup (nominatim +
+        // exchange rate + advisories), so it shouldn't block the summary card
+        // if it's slow or unavailable.
+        const readinessPromise = fetchDestinationReadiness(query).catch(() => null);
 
         const globe = document.getElementById("globe");
         const texture = document.getElementById("globe_texture");
@@ -143,13 +75,14 @@ export function initDestinationSummary() {
         connector.classList.remove("visible");
         globe.classList.add("spinning");
 
-        setTimeout(() => {
+        setTimeout(async () => {
             globe.classList.remove("spinning");
             const longitudeOffset = 142.5 - ((match.longitude + 180) / 360) * 570;
             texture.style.backgroundPosition = `${Math.round(longitudeOffset)}px center`;
             document.getElementById("summary_title").textContent = match.name;
             document.getElementById("summary_text").textContent = match.summary;
             document.getElementById("summary_notes").textContent = match.readinessNotes;
+            document.getElementById("summary_advisory").textContent = describeAdvisory(await readinessPromise);
             card.classList.add("visible");
             positionSummaryConnector(globe, card, connector, match.latitude, match.longitude);
             connector.classList.add("visible");
