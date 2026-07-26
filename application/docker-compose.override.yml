@@ -5,6 +5,23 @@ services:
   backend:
     build: ./backend
     image: voyago-backend-local
+    # Use the checked-out source, not stale code from an older local image.
+    # The anonymous volume preserves the image's Linux node_modules directory.
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   mysql:
     ports: !override

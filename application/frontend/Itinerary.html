@@ -79,17 +79,19 @@
 
       <section class="feature" aria-labelledby="flight-title">
         <h2 id="flight-title" class="feature-title">Flight Recommendation</h2>
-        <div class="glass-panel">
-          <div class="flight-top"><span class="flight-name">Zipair Tokyo</span><span class="flight-price">$1,100</span></div>
+        <div id="flight_recommendation" class="glass-panel" aria-live="polite" aria-busy="true">
+          <p id="flight_status" class="flight-status"></p>
+          <div class="flight-top"><span id="flight_carrier" class="flight-name"></span><span id="flight_price" class="flight-price">—</span></div>
           <div class="flight-route"><span id="flight_origin">San Jose, CA</span> to <span data-destination>Tokyo</span></div>
           <div class="flight-grid">
-            <div class="flight-detail"><span class="label">From</span><span class="value">San Jose International Airport</span></div>
-            <div class="flight-detail"><span class="label">To</span><span class="value"><span data-destination>Tokyo</span> International Airport</span></div>
-            <div class="flight-detail"><span class="label">Outbound</span><span class="value" id="flight_outbound">2026-08-15 · 11:00 AM</span></div>
-            <div class="flight-detail"><span class="label">Return</span><span class="value" id="flight_return">2026-08-22 · 5:00 PM</span></div>
-            <div class="flight-detail"><span class="label">Duration</span><span class="value">11h 10m</span></div>
-            <div class="flight-detail"><span class="label">Stops</span><span class="value">Non-stop</span></div>
+            <div class="flight-detail"><span class="label">From</span><span id="flight_from_airport" class="value">—</span></div>
+            <div class="flight-detail"><span class="label">To</span><span id="flight_to_airport" class="value">—</span></div>
+            <div class="flight-detail"><span class="label">Outbound</span><span class="value" id="flight_outbound">—</span></div>
+            <div class="flight-detail"><span class="label">Return</span><span class="value" id="flight_return">—</span></div>
+            <div class="flight-detail"><span class="label">Flight time</span><span id="flight_duration" class="value">—</span></div>
+            <div class="flight-detail"><span class="label">Stops</span><span id="flight_stops" class="value">—</span></div>
           </div>
+          <p class="flight-disclaimer">Live fare estimate from the flight provider. Price and availability can change before booking.</p>
         </div>
       </section>
 
@@ -183,11 +185,8 @@
     document.getElementById('summary_location').textContent = currentLocation;
     document.getElementById('summary_interests').textContent = interests;
     document.getElementById('flight_origin').textContent = currentLocation;
-    document.getElementById('remaining_budget').textContent = `$${Math.max(0, budget - 4500).toLocaleString('en-US')}`;
     if (startDate && endDate) {
       document.getElementById('summary_dates').textContent = `${formatDate(startDate)} – ${formatDate(endDate)}`;
-      document.getElementById('flight_outbound').textContent = `${startDateRaw} · 11:00 AM`;
-      document.getElementById('flight_return').textContent = `${endDateRaw} · 5:00 PM`;
     } else {
       document.getElementById('summary_dates').textContent = `${tripDuration} day${tripDuration === 1 ? '' : 's'}`;
     }

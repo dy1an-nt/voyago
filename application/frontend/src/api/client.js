@@ -202,3 +202,25 @@ export async function fetchDatabaseTrip(tripId) {
 export async function fetchDatabaseTrips() {
     return authenticatedRequest("/trips");
 }
+
+export async function fetchRoundTripFlight({ origin, destination, departDate, returnDate, adults = 1 }) {
+    const params = new URLSearchParams({
+        origin,
+        destination,
+        departDate,
+        returnDate,
+        adults: String(adults),
+        currency: "USD",
+        market: "US",
+        locale: "en-US",
+    });
+    const response = await fetch(`${API_BASE_URL}/flights/round-trip?${params}`);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const error = new Error(extractApiError(data, "Live round-trip flights are unavailable for this route."));
+        error.status = response.status;
+        error.retryAfter = Number(response.headers.get("Retry-After")) || null;
+        throw error;
+    }
+    return data.result;
+}

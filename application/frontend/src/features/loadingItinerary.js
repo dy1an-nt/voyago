@@ -1,4 +1,5 @@
 import { buildAuthenticatedItinerary } from "./itineraryBuilder.js";
+import { fetchRoundTripFlight } from "../api/client.js";
 
 const fill = document.getElementById("loading_progress_fill");
 const progress = document.querySelector(".loading-progress");
@@ -8,6 +9,36 @@ const errorDisplay = document.getElementById("loading_error");
 const loginLink = document.getElementById("login_to_continue");
 const cancel = document.getElementById("cancel_build");
 let cancelled = false;
+
+const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function prepareFlight(pendingTrip) {
+  const request = {
+    origin: pendingTrip.currentLocation,
+    destination: pendingTrip.destination,
+    departDate: pendingTrip.startDate,
+    returnDate: pendingTrip.endDate,
+    adults: Math.max(1, Number(pendingTrip.travelers) || 1),
+  };
+  let attempt = 0;
+  while (!cancelled) {
+    try {
+      const result = await fetchRoundTripFlight(request);
+      sessionStorage.setItem(FLIGHT_RESULT_KEY, JSON.stringify({ request, result }));
+      return;
+    } catch (error) {
+      attempt += 1;
+      const retryable = error.status === 429 || error.status >= 500 || !error.status;
+      if (!retryable) throw error;
+      const seconds = error.retryAfter || Math.min(30, 2 ** Math.min(attempt, 5));
+      await wait(seconds * 1000);
+    }
+  }
+}
 
 function updateProgress(value, message) {
   const safeValue = Math.max(0, Math.min(100, Number(value) || 0));
@@ -49,8 +80,22 @@ async function startBuild() {
   }
 
   try {
-    const tripId = await buildAuthenticatedItinerary(pendingTrip, { onProgress: updateProgress });
+    sessionStorage.removeItem(FLIGHT_RESULT_KEY);
+    // Flight lookup and itinerary generation are independent. Start them
+    // together so provider latency does not get added after itinerary latency.
+    const flightPromise = prepareFlight(pendingTrip).then(
+      () => ({ error: null }),
+      (error) => ({ error })
+    );
+    const tripId = await buildAuthenticatedItinerary(pendingTrip, {
+      onProgress: (value, message) => updateProgress(Math.min(90, value), message),
+    });
     if (cancelled) return;
+    updateProgress(96, "Finishing your travel recommendations...");
+    const flightOutcome = await flightPromise;
+    if (flightOutcome.error) throw flightOutcome.error;
+    if (cancelled) return;
+    updateProgress(100, "Your itinerary is ready!");
     sessionStorage.removeItem("voyagoPendingTrip");
     window.location.href = `./Itinerary.html?tripId=${encodeURIComponent(tripId)}`;
   } catch (error) {

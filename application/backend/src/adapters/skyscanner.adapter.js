@@ -16,6 +16,7 @@ function normalizeAirport(raw) {
     entityId: flightParams.entityId ?? nav.entityId ?? null,
     name: nav.localizedName ?? raw.presentation?.title ?? null,
     subtitle: raw.presentation?.subtitle ?? null,
+    entityType: flightParams.flightPlaceType ?? nav.entityType ?? null,
   };
 }
 
@@ -63,6 +64,8 @@ function createSkyscannerAdapter({
   apiKey = process.env.SKYSCANNER_API_KEY,
   apiHost = process.env.SKYSCANNER_API_HOST || DEFAULT_HOST,
   baseUrl = BASE_URL,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  maxRateLimitRetries = 2,
 } = {}) {
   async function request(path, params) {
     if (!apiKey) {
@@ -71,16 +74,27 @@ function createSkyscannerAdapter({
 
     const url = `${baseUrl}${path}?${buildQuery(params)}`;
     let response;
-    try {
-      response = await fetchImpl(url, {
-        headers: { "Content-Type": "application/json", "x-rapidapi-key": apiKey, "x-rapidapi-host": apiHost },
-      });
-    } catch (err) {
-      throw new AppError(502, `Skyscanner request failed: ${err.message}`);
+    for (let attempt = 0; attempt <= maxRateLimitRetries; attempt += 1) {
+      try {
+        response = await fetchImpl(url, {
+          headers: { "Content-Type": "application/json", "x-rapidapi-key": apiKey, "x-rapidapi-host": apiHost },
+        });
+      } catch (err) {
+        throw new AppError(502, `Flight provider request failed: ${err.message}`);
+      }
+      if (response.status !== 429 || attempt === maxRateLimitRetries) break;
+      const retryAfter = Number(response.headers?.get?.("retry-after"));
+      const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter * 1000
+        : Math.min(30000, 1000 * (2 ** attempt));
+      await sleep(delayMs);
     }
 
     if (!response.ok) {
-      throw new AppError(502, `Skyscanner responded with ${response.status}`);
+      const message = response.status === 429
+        ? "Flight provider is temporarily busy; please keep waiting"
+        : `Flight provider responded with ${response.status}`;
+      throw new AppError(502, message);
     }
 
     const body = await response.json();

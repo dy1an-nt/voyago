@@ -1,0 +1,141 @@
+import { fetchDatabaseTrip, fetchRoundTripFlight } from "../api/client.js";
+
+const OTHER_TRIP_COSTS = 1400 + 750 + 900 + 350;
+const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
+
+function sessionValue(key) {
+  return sessionStorage.getItem(key) || "";
+}
+
+function tripContext(trip) {
+  const description = String(trip?.description || "");
+  const originMatch = description.match(/\sfrom\s(.+?)\.?$/i);
+  const travelerMatch = description.match(/for\s(\d+)\straveler/i);
+  return {
+    origin: (sessionValue("voyagoCurrentLocation") || originMatch?.[1] || "").replace(/\.$/, ""),
+    destination: trip?.destinations?.[0]?.city || sessionValue("voyagoDestination"),
+    departDate: String(trip?.startDate || sessionValue("voyagoStartDate")).slice(0, 10),
+    returnDate: String(trip?.endDate || sessionValue("voyagoEndDate")).slice(0, 10),
+    adults: Math.max(1, Number(sessionValue("voyagoTravelers") || travelerMatch?.[1]) || 1),
+  };
+}
+
+function formatMoney(amount, currency = "USD") {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+}
+
+function formatDateTime(value) {
+  if (!value) return "Time unavailable";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function duration(minutes) {
+  const value = Number(minutes);
+  if (!Number.isFinite(value)) return "Unavailable";
+  return `${Math.floor(value / 60)}h ${value % 60}m`;
+}
+
+function stops(count) {
+  const value = Number(count);
+  if (!Number.isFinite(value)) return "Unavailable";
+  return value === 0 ? "Non-stop" : `${value} stop${value === 1 ? "" : "s"}`;
+}
+
+function setText(id, text) {
+  const node = document.getElementById(id);
+  if (node) node.textContent = text;
+}
+
+function setBudgetRow(label, text) {
+  document.querySelectorAll(".budget-table tr").forEach((row) => {
+    if (row.querySelector("th")?.textContent.trim() === label) row.querySelector("td").textContent = text;
+  });
+}
+
+function renderRecommendation(result, context) {
+  const outbound = result.outbound;
+  const inbound = result.return;
+  const carrier = outbound.carrier === inbound.carrier
+    ? outbound.carrier
+    : [outbound.carrier, inbound.carrier].filter(Boolean).join(" / ");
+  setText("flight_carrier", carrier || "Recommended round trip");
+  setText("flight_price", formatMoney(result.totalPrice, result.currency));
+  setText("flight_origin", context.origin);
+  setText("flight_from_airport", `${result.originPlace.name} (${outbound.origin || result.originPlace.skyId})`);
+  setText("flight_to_airport", `${result.destinationPlace.name} (${outbound.destination || result.destinationPlace.skyId})`);
+  setText("flight_outbound", `${formatDateTime(outbound.departureTime)} – ${formatDateTime(outbound.arrivalTime)}`);
+  setText("flight_return", `${formatDateTime(inbound.departureTime)} – ${formatDateTime(inbound.arrivalTime)}`);
+  setText("flight_duration", `Outbound ${duration(outbound.durationMinutes)} · Return ${duration(inbound.durationMinutes)}`);
+  setText("flight_stops", `Outbound ${stops(outbound.stopCount)} · Return ${stops(inbound.stopCount)}`);
+  setBudgetRow("Flight", formatMoney(result.totalPrice, result.currency));
+
+  const budget = Number(sessionValue("voyagoBudget"));
+  const estimatedTotal = OTHER_TRIP_COSTS + Number(result.totalPrice);
+  setBudgetRow("Estimated Total", formatMoney(estimatedTotal, result.currency));
+  if (Number.isFinite(budget)) {
+    setText("remaining_budget", formatMoney(Math.max(0, budget - estimatedTotal), result.currency));
+  }
+  const status = document.getElementById("flight_status");
+  status.dataset.state = "ready";
+  status.textContent = result.estimated
+    ? "Route-based round-trip estimate for your airports and dates."
+    : "Best-priced complete round trip found for your route and dates.";
+}
+
+export async function initFlightRecommendation() {
+  const panel = document.getElementById("flight_recommendation");
+  if (!panel) return;
+  const status = document.getElementById("flight_status");
+  const cached = sessionStorage.getItem(FLIGHT_RESULT_KEY);
+  if (cached) {
+    try {
+      const prepared = JSON.parse(cached);
+      renderRecommendation(prepared.result, prepared.request);
+      panel.setAttribute("aria-busy", "false");
+      return;
+    } catch (error) {
+      sessionStorage.removeItem(FLIGHT_RESULT_KEY);
+    }
+  }
+  let trip = null;
+  const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionValue("voyagoTripId");
+  if (tripId && localStorage.getItem("token")) {
+    try {
+      trip = await fetchDatabaseTrip(tripId);
+    } catch (error) {
+      // Session storage still provides the just-created trip context.
+    }
+  }
+  const context = tripContext(trip);
+  const missing = Object.entries(context).filter(([key, value]) => key !== "adults" && !value).map(([key]) => key);
+  if (missing.length) {
+    status.dataset.state = "error";
+    status.textContent = "Enter a current location, destination, departure date, and return date to receive a live flight recommendation.";
+    panel.setAttribute("aria-busy", "false");
+    setBudgetRow("Flight", "Unavailable");
+    setBudgetRow("Estimated Total", "Unavailable");
+    return;
+  }
+
+  try {
+    const result = await fetchRoundTripFlight(context);
+    renderRecommendation(result, context);
+  } catch (error) {
+    status.dataset.state = "error";
+    status.textContent = error.message;
+    setText("flight_carrier", "No live recommendation");
+    setText("flight_price", "Unavailable");
+    setBudgetRow("Flight", "Unavailable");
+    setBudgetRow("Estimated Total", "Unavailable");
+  } finally {
+    panel.setAttribute("aria-busy", "false");
+  }
+}

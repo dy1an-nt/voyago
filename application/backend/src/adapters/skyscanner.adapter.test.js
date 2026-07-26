@@ -23,6 +23,7 @@ test("normalizeAirport pulls skyId/entityId out of navigation.relevantFlightPara
     entityId: "27537542",
     name: "New York",
     subtitle: "United States",
+    entityType: "CITY",
   });
 });
 
@@ -177,13 +178,32 @@ test("throws AppError(500) when no API key is configured", async () => {
 
 test("throws AppError(502) on a non-OK response", async () => {
   const fetchImpl = async () => ({ ok: false, status: 429 });
-  const adapter = createSkyscannerAdapter({ fetchImpl, apiKey: "test-key" });
+  const adapter = createSkyscannerAdapter({ fetchImpl, apiKey: "test-key", maxRateLimitRetries: 0 });
 
   await assert.rejects(() => adapter.searchAirport("Paris"), (err) => {
     assert.equal(err.statusCode, 502);
-    assert.match(err.message, /responded with 429/);
+    assert.match(err.message, /temporarily busy/);
     return true;
   });
+});
+
+test("retries a rate-limited provider response before succeeding", async () => {
+  let calls = 0;
+  const sleeps = [];
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls < 3) return { ok: false, status: 429, headers: { get: () => null } };
+    return { ok: true, status: 200, json: async () => ({ status: true, data: [] }) };
+  };
+  const adapter = createSkyscannerAdapter({
+    fetchImpl,
+    apiKey: "test-key",
+    sleep: async (ms) => sleeps.push(ms),
+  });
+
+  assert.deepEqual(await adapter.searchAirport("Rome"), []);
+  assert.equal(calls, 3);
+  assert.deepEqual(sleeps, [1000, 2000]);
 });
 
 test("throws AppError(502) when the provider reports status:false", async () => {

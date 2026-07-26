@@ -831,3 +831,25 @@
   font-weight: 400;
   line-height: 1.45;
 }
+.flight-status,
+.flight-disclaimer {
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body);
+}
+
+.flight-status[data-state="error"] {
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 170, 170, 0.75);
+  border-radius: 10px;
+  background: rgba(105, 15, 24, 0.55);
+}
+
+.flight-status[data-state="ready"] {
+  color: #b6ff68;
+}
+
+.flight-disclaimer {
+  margin: 18px 0 0;
+  font-size: 0.85rem;
+}
