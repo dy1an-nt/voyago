@@ -42,7 +42,10 @@ test("generateText posts the prompt and the API key as a query param", async () 
 
   assert.match(capturedUrl, /models\/gemini-2\.5-flash:generateContent\?key=test-key$/);
   assert.equal(capturedOptions.method, "POST");
-  assert.deepEqual(JSON.parse(capturedOptions.body), { contents: [{ parts: [{ text: "Say hello" }] }] });
+  assert.deepEqual(JSON.parse(capturedOptions.body), {
+    contents: [{ parts: [{ text: "Say hello" }] }],
+    generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192, temperature: 0.45 },
+  });
   assert.equal(result.text, "Hello traveler");
 });
 

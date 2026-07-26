@@ -1,73 +1,77 @@
 import { fetchDatabaseTrip } from "../api/client.js";
 
-function formatDateTime(value) {
-  if (!value) return "Time not specified";
-  const date = new Date(String(value).replace(" ", "T"));
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(date);
+const PERIODS = ["Morning", "Afternoon", "Evening"];
+
+function periodFor(item) {
+  const hour = Number(String(item.startDatetime || "").slice(11, 13));
+  return hour < 13 ? "Morning" : hour < 18 ? "Afternoon" : "Evening";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+}
+
+function itineraryCard(item) {
+  const kind = item.itemType === "Food Stop" ? "Meal" : item.itemType;
+  const rawDescription = String(item.description || "Personalized recommendation");
+  const priceMatch = rawDescription.match(/ Estimated cost: (.+?)\.?$/);
+  const description = rawDescription.replace(/ Estimated cost:.*$/, "");
+  const priceMarkup = item.itemType === "Accommodation"
+    ? ""
+    : `<b class="schedule-price">${escapeHtml(priceMatch?.[1] || "Price unavailable")}</b>`;
+  return `<div class="schedule-item generated-schedule-item">
+    <span><span class="schedule-kind">${escapeHtml(kind)}</span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(description)}</small></span>
+    ${priceMarkup}
+  </div>`;
 }
 
 function renderItems(container, itinerary) {
-  container.replaceChildren();
-  const groups = new Map();
+  const days = new Map();
   itinerary.forEach((item) => {
     const day = item.dayNumber || 1;
-    if (!groups.has(day)) groups.set(day, []);
-    groups.get(day).push(item);
+    if (!days.has(day)) days.set(day, []);
+    days.get(day).push(item);
   });
 
-  [...groups.entries()].sort(([a], [b]) => a - b).forEach(([dayNumber, items]) => {
-    const day = document.createElement("div");
-    day.className = "day";
-    const title = document.createElement("h3");
-    title.className = "day-title";
-    title.textContent = `Day ${dayNumber}`;
-    day.append(title);
-
-    items.forEach((item) => {
-      const block = document.createElement("div");
-      block.className = "time-block";
-      const time = document.createElement("p");
-      time.className = "time-label";
-      time.textContent = `${formatDateTime(item.startDatetime)} – ${formatDateTime(item.endDatetime)}`;
-      const grid = document.createElement("div");
-      grid.className = "schedule-grid";
-      const activity = document.createElement("div");
-      activity.className = "schedule-item generated-schedule-item";
-      const copy = document.createElement("span");
-      const name = document.createElement("strong");
-      name.textContent = item.name;
-      const description = document.createElement("small");
-      description.textContent = item.description || "Personalized recommendation";
-      copy.append(name, description);
-      activity.append(copy);
-      grid.append(activity);
-      block.append(time, grid);
-      day.append(block);
-    });
-    container.append(day);
-  });
+  const markup = [...days.entries()].sort(([a], [b]) => a - b).map(([dayNumber, items]) => {
+    const periods = PERIODS.map((periodName) => {
+      const periodItems = items.filter((item) => periodFor(item) === periodName);
+      if (!periodItems.length) return "";
+      const cards = periodItems
+        .sort((a, b) => (a.itemType === "Food Stop") - (b.itemType === "Food Stop"))
+        .map(itineraryCard).join("");
+      return `<div class="time-block"><p class="time-label">${periodName}</p><div class="schedule-grid">${cards}</div></div>`;
+    }).join("");
+    return `<div class="day"><h3 class="day-title">Day ${escapeHtml(dayNumber)}</h3>${periods}</div>`;
+  }).join("");
+  container.innerHTML = markup;
 }
 
 export async function initDatabaseItinerary() {
-  const container = document.getElementById("itinerary_days");
+  const container = document.getElementById("itinerary_list") || document.getElementById("itinerary_days");
   if (!container) return;
-  const params = new URLSearchParams(window.location.search);
-  const tripId = params.get("tripId") || sessionStorage.getItem("voyagoTripId");
+  const loading = document.getElementById("itinerary_loading");
+  const empty = document.getElementById("itinerary_empty");
+  const errorDisplay = document.getElementById("itinerary_error");
+  const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionStorage.getItem("voyagoTripId");
   if (!tripId) {
-    container.textContent = "No saved itinerary was selected. Create a trip to generate personalized recommendations.";
+    empty?.removeAttribute("hidden");
+    empty && (empty.textContent = "No saved itinerary was selected.");
     return;
   }
-
-  container.textContent = "Loading your personalized itinerary...";
+  loading?.removeAttribute("hidden");
+  empty?.setAttribute("hidden", "");
+  errorDisplay?.setAttribute("hidden", "");
   try {
     const trip = await fetchDatabaseTrip(tripId);
-    document.querySelectorAll("[data-destination]").forEach((node) => {
-      node.textContent = trip.destinations?.[0]?.city || trip.name;
-    });
-    renderItems(container, Array.isArray(trip.itinerary) ? trip.itinerary : []);
-    if (!trip.itinerary?.length) container.textContent = "No itinerary items were returned for this trip.";
+    document.querySelectorAll("[data-destination]").forEach((node) => { node.textContent = trip.destinations?.[0]?.city || trip.name; });
+    const itinerary = Array.isArray(trip.itinerary) ? trip.itinerary : [];
+    renderItems(container, itinerary);
+    empty?.toggleAttribute("hidden", itinerary.length > 0);
   } catch (error) {
-    container.textContent = error.message;
+    errorDisplay?.removeAttribute("hidden");
+    if (errorDisplay) errorDisplay.textContent = error.message;
+  } finally {
+    loading?.setAttribute("hidden", "");
   }
 }

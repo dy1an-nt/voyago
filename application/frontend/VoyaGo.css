@@ -817,15 +817,15 @@
       body.itinerary-page .feature { margin-top: 30px; }
     }
 
-.generated-schedule-item {
-  grid-column: 1 / -1;
-  align-items: flex-start;
-}
+.generated-schedule-item { align-items: flex-start; gap: 16px; }
 
 .generated-schedule-item span,
 .generated-schedule-item small {
   display: block;
 }
+.schedule-kind { color: #567184; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.generated-schedule-item strong { margin-top: 3px; color: #102c40; }
+.schedule-price { flex: 0 0 auto; align-self: flex-end; color: #102c40; white-space: nowrap; }
 
 .generated-schedule-item small {
   margin-top: 6px;

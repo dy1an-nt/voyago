@@ -206,12 +206,28 @@ export async function createItineraryItem(tripId, item) {
     return authenticatedRequest(`/trips/${tripId}/itinerary`, { method: "POST", body: item });
 }
 
+export async function fetchTripInterests(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/interests`);
+}
+
+export async function deleteTripInterest(tripId, interestId) {
+    return authenticatedRequest(`/trips/${tripId}/interests/${interestId}`, { method: "DELETE" });
+}
+
+export async function createItineraryItems(tripId, items) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary/bulk`, { method: "POST", body: { items } });
+}
+
 export async function deleteItineraryItem(tripId, itemId) {
     return authenticatedRequest(`/trips/${tripId}/itinerary/${itemId}`, { method: "DELETE" });
 }
 
 export async function fetchDatabaseTrip(tripId) {
     return authenticatedRequest(`/trips/${tripId}`);
+}
+
+export async function fetchTripAdvisories(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/advisories`);
 }
 
 export async function fetchDatabaseTrips() {

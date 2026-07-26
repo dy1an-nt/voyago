@@ -91,20 +91,20 @@
         </div>
       </section>
 
-      <section class="feature" aria-labelledby="vaccine-title">
+      <section id="vaccination_section" class="feature" aria-labelledby="vaccine-title" hidden>
         <h2 id="vaccine-title" class="feature-title">Vaccination Requirement</h2>
         <div class="glass-panel notice-panel">
           <img class="vaccine-image" src="public/assets/Vaccine.png" alt="Vaccination syringe">
-          <p class="notice-copy">If you plan to go to <span data-destination>Tokyo</span>, check the latest health guidance and routine vaccination requirements before your trip. A <strong>travel health consultation</strong> is recommended.</p>
+          <div id="vaccination_requirements" class="notice-copy"></div>
         </div>
       </section>
 
-      <section class="feature" aria-labelledby="warning-title">
+      <section id="activity_warning_section" class="feature" aria-labelledby="warning-title" hidden>
         <h2 id="warning-title" class="feature-title">Activity Warning</h2>
         <div class="glass-panel notice-panel">
           <div class="warning-icon" aria-hidden="true">!</div>
           <div class="warning-tag">Hiking</div>
-          <p class="warning-text">Outdoor activities in <span data-destination>Tokyo</span> may be affected by summer heat. Stay hydrated, avoid the hottest hours, and check local weather alerts.</p>
+          <p class="warning-text" id="activity_warning_text"></p>
           <button id="rebuild_button" class="rebuild-btn" type="button">Rebuild itinerary without this interest</button>
           <p id="rebuild_message" class="rebuild-message" aria-live="polite"></p>
         </div>
@@ -202,30 +202,6 @@
 
     // Itinerary items are loaded from the authenticated trip API by databaseItinerary.js.
 
-    // The activity warning highlights the first entered interest; hide it when
-    // the Traveler skipped the interests step (see FR 24.1).
-    const warningSection = document.querySelector('[aria-labelledby="warning-title"]');
-    const flaggedInterest = interestList[0] || '';
-    if (flaggedInterest) {
-      const label = flaggedInterest.charAt(0).toUpperCase() + flaggedInterest.slice(1);
-      warningSection.querySelector('.warning-tag').textContent = label;
-      warningSection.querySelector('.warning-text').innerHTML =
-        `Activities related to <strong>${label.replace(/[<>&]/g, '')}</strong> in <span data-destination>${destination}</span> may carry seasonal risks. Stay informed, follow local guidance, and check weather alerts.`;
-    } else {
-      warningSection.style.display = 'none';
-    }
-
-    document.getElementById('rebuild_button').addEventListener('click', event => {
-      event.currentTarget.disabled = true;
-      event.currentTarget.textContent = 'Itinerary updated';
-      const remaining = interestList.slice(1);
-      sessionStorage.setItem('voyagoInterests', JSON.stringify(remaining));
-      document.getElementById('rebuild_message').textContent =
-        `${flaggedInterest ? flaggedInterest.charAt(0).toUpperCase() + flaggedInterest.slice(1) : 'The interest'} was removed. Rebuilding your itinerary...`;
-      const url = new URL(window.location.href);
-      url.searchParams.delete('interests');
-      setTimeout(() => { window.location.href = url.toString(); }, 900);
-    });
   </script>
   <script type="module" src="src/main.js"></script>
 </body>

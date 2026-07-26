@@ -27,7 +27,14 @@ function createGeminiAdapter({
       response = await fetchImpl(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            maxOutputTokens: 8192,
+            temperature: 0.45,
+          },
+        }),
       });
     } catch (err) {
       throw new AppError(502, `Gemini request failed: ${err.message}`);

@@ -1,7 +1,7 @@
 import {
   addTripInterest,
   createDatabaseTrip,
-  createItineraryItem,
+  createItineraryItems,
   createTripBudget,
   deleteDatabaseTrip,
   deleteItineraryItem,
@@ -32,34 +32,33 @@ function parseDate(value) {
   return new Date(year, month - 1, day);
 }
 
-function dateForRecommendation(startDate, endDate, index, count) {
+function dateForDay(startDate, dayNumber) {
   const start = parseDate(startDate);
-  const end = parseDate(endDate);
-  const duration = Math.max(1, Math.round((end - start) / 86400000) + 1);
-  const dayOffset = count <= 1 ? 0 : Math.round((index * (duration - 1)) / (count - 1));
-  const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + dayOffset);
-  return {
-    dayNumber: dayOffset + 1,
-    date: [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"),
-  };
+  const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + dayNumber - 1);
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 }
 
-function recommendationToItem(recommendation, context, index, count) {
-  const scheduled = dateForRecommendation(context.startDate, context.endDate, index, count);
-  const startHour = 9 + (index % 3) * 3;
-  const endHour = startHour + 2;
+const SLOT_TIMES = {
+  Morning: { meal: [8, 9], activity: [9, 12] },
+  Afternoon: { meal: [13, 14], activity: [14, 17] },
+  Evening: { activity: [18, 20], accommodation: [18, 19], meal: [20, 21] },
+};
+
+export function recommendationToItem(recommendation, context) {
+  const date = dateForDay(context.startDate, recommendation.dayNumber);
+  const [startHour, endHour] = SLOT_TIMES[recommendation.period][recommendation.type];
   const cost = Number(recommendation.estimatedCost);
-  const costText = Number.isFinite(cost)
+  const costText = recommendation.type !== "accommodation" && Number.isFinite(cost)
     ? ` Estimated cost: ${cost.toLocaleString("en-US", { style: "currency", currency: recommendation.currency || "USD" })}.`
     : "";
 
   return {
     name: recommendation.title,
-    itemType: "Activity",
+    itemType: recommendation.type === "meal" ? "Food Stop" : recommendation.type === "accommodation" ? "Accommodation" : "Activity",
     description: `${recommendation.description}${costText}`,
-    startDatetime: `${scheduled.date} ${String(startHour).padStart(2, "0")}:00:00`,
-    endDatetime: `${scheduled.date} ${String(endHour).padStart(2, "0")}:00:00`,
-    dayNumber: scheduled.dayNumber,
+    startDatetime: `${date} ${String(startHour).padStart(2, "0")}:00:00`,
+    endDatetime: `${date} ${String(endHour).padStart(2, "0")}:00:00`,
+    dayNumber: recommendation.dayNumber,
     locationName: context.destination,
     destinationId: context.destinationId,
   };
@@ -124,12 +123,8 @@ export async function buildAuthenticatedItinerary(input, { onProgress = () => {}
     }
 
     onProgress(76, "Building your daily itinerary...");
-    const items = recommendations.map((recommendation, index) =>
-      recommendationToItem(recommendation, context, index, recommendations.length)
-    );
-    for (const item of items) {
-      await createItineraryItem(tripId, item);
-    }
+    const items = recommendations.map((recommendation) => recommendationToItem(recommendation, context));
+    await createItineraryItems(tripId, items);
     if (placeholderId) await deleteItineraryItem(tripId, placeholderId);
 
     onProgress(94, "Finalizing your journey...");

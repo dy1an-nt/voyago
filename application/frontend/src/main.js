@@ -8,6 +8,7 @@ import { initCurrencyConverter } from "./features/currency.js";
 import { initTripLists } from "./features/tripList.js";
 import { initDatabaseItinerary } from "./features/databaseItinerary.js";
 import { initFlightRecommendation } from "./features/flightRecommendation.js";
+import { initItineraryAdvisories } from "./features/itineraryAdvisories.js";
 
 document.addEventListener("DOMContentLoaded", () => {
     initTripLists();
@@ -20,4 +21,5 @@ document.addEventListener("DOMContentLoaded", () => {
     initProfileMenu();
     initCurrencyConverter();
     initFlightRecommendation();
+    initItineraryAdvisories();
 });
