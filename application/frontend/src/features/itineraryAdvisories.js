@@ -1,31 +1,17 @@
 import {
-  addTripInterest,
-  createItineraryItems,
-  deleteItineraryItem,
   deleteTripInterest,
-  fetchDatabaseTrip,
   fetchTripAdvisories,
   fetchTripInterests,
-  requestTripRecommendations,
 } from "../api/client.js";
-import { recommendationToItem } from "./itineraryBuilder.js";
 
 function normalized(value) {
   return String(value || "").trim().toLocaleLowerCase();
 }
 
-function replacementFor(removedKeyword) {
-  return /hik|trek|mountain|walking/i.test(removedKeyword)
-    ? "Museums and indoor cultural experiences"
-    : "Local culture and indoor attractions";
-}
-
-function updateStoredInterests(removedKeyword, replacement) {
+function updateStoredInterests(removedKeyword) {
   try {
     const saved = JSON.parse(sessionStorage.getItem("voyagoInterests") || "[]");
-    const remaining = saved.filter((item) => normalized(item) !== normalized(removedKeyword));
-    if (!remaining.some((item) => normalized(item) === normalized(replacement))) remaining.push(replacement);
-    sessionStorage.setItem("voyagoInterests", JSON.stringify(remaining));
+    sessionStorage.setItem("voyagoInterests", JSON.stringify(saved.filter((item) => normalized(item) !== normalized(removedKeyword))));
   } catch {
     // The database remains authoritative if session storage is malformed.
   }
@@ -38,36 +24,16 @@ async function rebuildWithoutInterest({ tripId, warning, warningSection }) {
   button.dataset.rebuildBound = "true";
   button.addEventListener("click", async () => {
     button.disabled = true;
-    button.textContent = "Rebuilding itinerary...";
-    if (message) message.textContent = "Removing the flagged interest and preparing new recommendations...";
+    button.textContent = "Opening loading page...";
+    if (message) message.textContent = "Removing the flagged interest...";
     try {
       const interests = await fetchTripInterests(tripId);
       const matched = interests.find((item) => normalized(item.keyword) === normalized(warning.interest));
       if (!matched) throw new Error("The flagged interest is no longer attached to this trip.");
       await deleteTripInterest(tripId, matched.tripInterestId);
-      const replacement = replacementFor(matched.keyword);
-      if (!interests.some((item) => normalized(item.keyword) === normalized(replacement))) {
-        await addTripInterest(tripId, replacement);
-      }
-      updateStoredInterests(matched.keyword, replacement);
-      warningSection.setAttribute("hidden", "");
-
-      const [trip, result] = await Promise.all([
-        fetchDatabaseTrip(tripId),
-        requestTripRecommendations(tripId),
-      ]);
-      const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
-      if (!recommendations.length) throw new Error(result.message || "No replacement itinerary was available.");
-      const destination = trip.destinations?.[0];
-      const context = {
-        startDate: String(trip.startDate).slice(0, 10),
-        destination: destination?.city || trip.name,
-        destinationId: destination?.destinationId,
-      };
-      const replacementItems = recommendations.map((item) => recommendationToItem(item, context));
-      await createItineraryItems(tripId, replacementItems);
-      await Promise.all((trip.itinerary || []).map((item) => deleteItineraryItem(tripId, item.itineraryItemId)));
-      window.location.reload();
+      updateStoredInterests(matched.keyword);
+      sessionStorage.setItem("voyagoRebuildJob", JSON.stringify({ tripId, removedInterest: matched.keyword }));
+      window.location.href = "./Loading.html?mode=rebuild";
     } catch (error) {
       button.disabled = false;
       button.textContent = "Rebuild itinerary without this interest";

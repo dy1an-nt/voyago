@@ -226,6 +226,10 @@ export async function fetchDatabaseTrip(tripId) {
     return authenticatedRequest(`/trips/${tripId}`);
 }
 
+export async function updateItineraryItem(tripId, itemId, patch) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary/${itemId}`, { method: "PATCH", body: patch });
+}
+
 export async function fetchTripAdvisories(tripId) {
     return authenticatedRequest(`/trips/${tripId}/advisories`);
 }

@@ -1,5 +1,6 @@
 import { buildAuthenticatedItinerary } from "./itineraryBuilder.js";
 import { fetchRoundTripFlight } from "../api/client.js";
+import { rebuildItineraryWithoutInterest } from "./itineraryRebuilder.js";
 
 const fill = document.getElementById("loading_progress_fill");
 const progress = document.querySelector(".loading-progress");
@@ -54,6 +55,28 @@ cancel.addEventListener("click", () => {
 });
 
 async function startBuild() {
+  let rebuildJob;
+  try {
+    rebuildJob = JSON.parse(sessionStorage.getItem("voyagoRebuildJob") || "null");
+  } catch {
+    rebuildJob = null;
+  }
+
+  if (rebuildJob) {
+    try {
+      const tripId = await rebuildItineraryWithoutInterest(rebuildJob, { onProgress: updateProgress });
+      sessionStorage.removeItem("voyagoRebuildJob");
+      window.location.href = `./Itinerary.html?tripId=${encodeURIComponent(tripId)}`;
+    } catch (error) {
+      updateProgress(0, "We could not update your itinerary.");
+      errorDisplay.textContent = error.message;
+      errorDisplay.hidden = false;
+      cancel.textContent = "Back to itinerary";
+      cancel.href = `./Itinerary.html?tripId=${encodeURIComponent(rebuildJob.tripId)}`;
+    }
+    return;
+  }
+
   let pendingTrip;
   try {
     pendingTrip = JSON.parse(sessionStorage.getItem("voyagoPendingTrip") || "null");
