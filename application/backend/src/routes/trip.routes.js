@@ -12,8 +12,8 @@ const {
 
 const router = express.Router();
 
-// FR 19.1-19.2: a Trip is only created together with at least one
-// Destination and one ItineraryItem (inserted transactionally in the service).
+// FR 19.1: a Trip is created together with a Destination. ItineraryItems are
+// optional at creation time and can be added afterward.
 router.post("/", requireAuth, async (req, res, next) => {
   try {
     const { name, description, startDate, endDate, destinationId, itineraryItems } = req.body ?? {};
@@ -28,10 +28,10 @@ router.post("/", requireAuth, async (req, res, next) => {
       throw new AppError(400, "endDate must be in YYYY-MM-DD format");
     }
     const parsedDestinationId = parsePositiveInt(destinationId, "destinationId");
-    if (!Array.isArray(itineraryItems) || itineraryItems.length === 0) {
-      throw new AppError(400, "itineraryItems must be a non-empty array");
+    if (itineraryItems !== undefined && !Array.isArray(itineraryItems)) {
+      throw new AppError(400, "itineraryItems must be an array");
     }
-    const parsedItems = itineraryItems.map((item) => parseItineraryItemFields(item));
+    const parsedItems = (itineraryItems ?? []).map((item) => parseItineraryItemFields(item));
 
     const trip = await tripService.create(req.traveler.travelerId, {
       name: name.trim(),

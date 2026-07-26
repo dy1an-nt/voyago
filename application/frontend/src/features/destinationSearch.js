@@ -33,6 +33,7 @@ export function initDestinationSearch() {
         nextBtn.classList.remove("disabled");
         nextBtn.setAttribute("aria-disabled", "false");
         setValidationMessage("");
+        sessionStorage.setItem("voyagoDestinationId", String(destination.destinationId));
     }
 
     function disableNext(message) {

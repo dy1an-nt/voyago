@@ -88,9 +88,6 @@
     endDate.value=sessionStorage.getItem('voyagoEndDate') || '';
     currentLocation.value=sessionStorage.getItem('voyagoCurrentLocation') || '';
     travelerCount.value=sessionStorage.getItem('voyagoTravelers') || '1';
-    const backParams=new URLSearchParams();
-    if(destination) backParams.set('destination',destination);
-    if(budget) backParams.set('budget',budget);
     function validate(showMessage=false){
       const travelers=Number(travelerCount.value);
       let message='';
@@ -108,6 +105,9 @@
       event.preventDefault();
       if(!validate(true)) return;
 
+    buildButton.addEventListener('click', async event=>{
+      event.preventDefault();
+      if(!validate(true)) return;
       const locationValue=currentLocation.value.trim();
       const travelers=Number(travelerCount.value);
       const interests=JSON.parse(sessionStorage.getItem('voyagoInterests') || '[]');
