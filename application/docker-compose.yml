@@ -18,6 +18,22 @@ services:
       timeout: 5s
       retries: 10
 
+  migrate:
+    image: mysql:8.0
+    restart: "no"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./backend/database/migrate_destination_advisory.sql:/migrations/migrate_destination_advisory.sql:ro
+      - ./backend/database/destination_seeds.sql:/migrations/destination_seeds.sql:ro
+    command:
+      - sh
+      - -c
+      - mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/migrate_destination_advisory.sql
+
   backend:
     image: ghcr.io/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05-backend:latest
     restart: unless-stopped
@@ -26,6 +42,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:3000:3000"
 

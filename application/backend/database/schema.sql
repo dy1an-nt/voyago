@@ -107,6 +107,7 @@ CREATE TABLE IF NOT EXISTS `VoyaGoDB`.`Destination` (
   `location_name` VARCHAR(100) NULL DEFAULT NULL,
   `latitude` DECIMAL(9,6) NULL DEFAULT NULL,
   `longitude` DECIMAL(9,6) NULL DEFAULT NULL,
+  `advisory_level` TINYINT UNSIGNED NULL DEFAULT NULL COMMENT 'U.S. Department of State travel advisory level (1-4)',
   PRIMARY KEY (`destination_id`, `country_id`),
   INDEX `DESTINATION_NAME_idx` (`city` ASC) VISIBLE,
   INDEX `FK_DESTINATION_COUNTRYID_idx` (`country_id` ASC) VISIBLE,

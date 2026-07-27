@@ -49,6 +49,21 @@ test("generateText posts the prompt and the API key as a query param", async () 
   assert.equal(result.text, "Hello traveler");
 });
 
+test("generateGroundedText enables Google Search with low temperature", async () => {
+  let capturedBody;
+  const adapter = createGeminiAdapter({
+    apiKey: "test-key",
+    fetchImpl: async (_url, options) => {
+      capturedBody = JSON.parse(options.body);
+      return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: "{\"prices\":[]}" }] } }] }) };
+    },
+  });
+  await adapter.generateGroundedText("research hotels");
+  assert.deepEqual(capturedBody.tools, [{ google_search: {} }]);
+  assert.equal(capturedBody.generationConfig.responseMimeType, undefined);
+  assert.equal(capturedBody.generationConfig.temperature, 0.1);
+});
+
 test("generateText throws AppError(500) when no API key is configured", async () => {
   const adapter = createGeminiAdapter({ fetchImpl: async () => ({ ok: true, json: async () => ({}) }), apiKey: undefined });
 

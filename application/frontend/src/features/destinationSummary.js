@@ -1,9 +1,16 @@
-import { fetchDestinationSummary, fetchDestinationReadiness } from "../api/client.js";
+import { fetchDestinationSummary } from "../api/client.js";
 
-function describeAdvisory(readiness) {
-    const advisory = readiness?.safetyAdvisories?.[0];
-    if (!advisory) return "No active safety advisories reported.";
-    return `${advisory.advisoryTitle}: ${advisory.description}`;
+const ADVISORY_LABELS = {
+    1: "Exercise Normal Precautions",
+    2: "Exercise Increased Caution",
+    3: "Reconsider Travel",
+    4: "Do Not Travel",
+};
+
+function describeAdvisory(level) {
+    return ADVISORY_LABELS[level]
+        ? `U.S. Department of State — Level ${level}: ${ADVISORY_LABELS[level]}`
+        : "U.S. Department of State advisory not applicable.";
 }
 
 function positionSummaryConnector(globe, card, connector, latitude, longitude) {
@@ -61,11 +68,6 @@ export function initDestinationSummary() {
 
         validationMessage.textContent = match.stale ? "Showing saved data — may be out of date." : "";
 
-        // Best-effort: readiness comes from a separate live lookup (nominatim +
-        // exchange rate + advisories), so it shouldn't block the summary card
-        // if it's slow or unavailable.
-        const readinessPromise = fetchDestinationReadiness(query).catch(() => null);
-
         const globe = document.getElementById("globe");
         const texture = document.getElementById("globe_texture");
         const card = document.getElementById("summary_card");
@@ -84,7 +86,7 @@ export function initDestinationSummary() {
                 `${match.name} is a destination in ${match.countryName || "this region"}${match.locationName ? `, known for ${match.locationName}` : ""}.`;
             document.getElementById("summary_notes").textContent = match.readinessNotes ||
                 "Review current entry requirements, local conditions, and transportation options before traveling.";
-            document.getElementById("summary_advisory").textContent = describeAdvisory(await readinessPromise);
+            document.getElementById("summary_advisory").textContent = describeAdvisory(match.advisoryLevel);
             card.classList.add("visible");
             positionSummaryConnector(globe, card, connector, match.latitude, match.longitude);
             connector.classList.add("visible");

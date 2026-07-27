@@ -234,6 +234,10 @@ export async function fetchTripAdvisories(tripId) {
     return authenticatedRequest(`/trips/${tripId}/advisories`);
 }
 
+export async function fetchAccommodationRecommendations(tripId, travelers = 1) {
+    return authenticatedRequest(`/trips/${tripId}/accommodations?travelers=${encodeURIComponent(travelers)}`);
+}
+
 export async function fetchDatabaseTrips() {
     return authenticatedRequest("/trips");
 }
