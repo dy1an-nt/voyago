@@ -273,11 +273,9 @@ select {
   border-radius: 12px;
 
   background:
-    linear-gradient(
-      135deg,
+    linear-gradient(135deg,
       rgba(94, 118, 150, 0.38),
-      rgba(22, 52, 82, 0.58)
-    );
+      rgba(22, 52, 82, 0.58));
 
   box-shadow:
     inset 0 0 18px rgba(255, 255, 255, 0.04),
@@ -411,13 +409,13 @@ select {
   background: rgba(24, 49, 78, 0.82);
 }
 
-.exchange-notice > div {
+.exchange-notice>div {
   display: flex;
   align-items: center;
   gap: 15px;
 }
 
-.exchange-notice > div > i {
+.exchange-notice>div>i {
   color: #45c9ff;
   font-size: 1.3rem;
 }
@@ -477,11 +475,9 @@ select {
   border-radius: 12px;
 
   background:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(18, 58, 141, 0.96),
-      rgba(75, 121, 229, 0.96)
-    );
+      rgba(75, 121, 229, 0.96));
 
   color: var(--white);
   text-decoration: none;

@@ -16,9 +16,7 @@
     rel="stylesheet">
 
   <!-- Font Awesome -->
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./EnterExpenses.css">
@@ -31,18 +29,13 @@
   <nav class="main-navbar">
 
     <a href="./Home.html" class="nav-logo">
-      <img
-        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
-        alt="VoyaGo Logo">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
     </a>
 
     <div class="navbar-search">
       <i class="fa-solid fa-magnifying-glass"></i>
 
-      <input
-        type="search"
-        placeholder="Search destinations, activities, documents..."
-        aria-label="Search VoyaGo">
+      <input type="search" placeholder="Search destinations, activities, documents..." aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
@@ -122,114 +115,91 @@
       </header>
 
       <!-- expenses form -->
-      <div id="expenses_loading" class="state-block state-loading" aria-live="polite" hidden>
-        Loading expenses…
-      </div>
-      
-      <div id="expenses_error" class="error-banner" aria-live="assertive" hidden></div>
-      
-      <div id="expenses_empty" class="state-block state-empty" aria-live="polite" hidden>
-        No expenses yet — add your first one below.
-      </div>
-
-      <div id="expenses_list">
-        <!-- expenses form -->
-        <form class="expenses-form">
-          <div class="form-heading">
-            <h2>Currency</h2>
-            <h2>Estimated Cost (JMD)</h2>
+      <section class="expense-panel" aria-labelledby="expenses-panel-title">
+        <div class="expense-summary" aria-label="Budget summary">
+          <div class="summary-card">
+            <span class="summary-label">Budget ceiling</span>
+            <strong id="budget_ceiling">—</strong>
           </div>
 
-          <!-- meals -->
-          <div class="expense-row">
-            <div class="expense-information">
-              <div class="expense-icon meals-icon">
-                <i class="fa-solid fa-bowl-food"></i>
-              </div>
+          <div class="summary-card">
+            <span class="summary-label">Amount spent</span>
+            <strong id="budget_spent">—</strong>
+          </div>
+
+          <div class="summary-card">
+            <span class="summary-label">Amount remaining</span>
+            <strong id="budget_remaining">—</strong>
+          </div>
+        </div>
+
+        <div class="state-card" id="expenses_loading" hidden>
+          Loading expenses…
+        </div>
+
+        <div class="state-card" id="expenses_error" hidden>
+          Unable to load expenses right now.
+        </div>
+
+        <div class="state-card" id="expenses_empty" hidden>
+          No expenses yet — add your first one below.
+        </div>
+
+        <div id="expenses_list" class="expense-list" aria-live="polite">
+          <!-- expense rows will be added here -->
+        </div>
+
+        <template id="expense_row_template">
+          <article class="expense-card" data-expense-id>
+            <div class="expense-card-main">
               <div>
-                <h3>Meals</h3>
-                <p>Estimate for food and dining</p>
+                <p class="expense-label">Expense</p>
+                <strong class="expense-description" data-expense-description></strong>
+              </div>
+
+              <div class="expense-meta">
+                <span class="expense-amount" data-expense-amount></span>
+                <span class="expense-currency" data-expense-currency></span>
+                <span class="expense-status-pill" data-expense-status></span>
               </div>
             </div>
-            <div class="expense-input">
-              <span>$</span>
-              <input type="number" name="meals" value="50000" min="0" aria-label="Meals estimated cost">
-            </div>
+
+            <button type="button" class="delete-button" data-expense-delete>Delete</button>
+          </article>
+        </template>
+
+        <form id="expense_form" class="expense-form">
+          <div class="field-group">
+            <label for="expense_description">What was this expense for?</label>
+            <input id="expense_description" name="description" required
+              placeholder="Hotel breakfast, local transport, etc.">
           </div>
 
-          <!-- transportation -->
-          <div class="expense-row">
-            <div class="expense-information">
-              <div class="expense-icon transportation-icon">
-                <i class="fa-solid fa-plane-departure"></i>
-              </div>
-              <div>
-                <h3>Transportation</h3>
-                <p>Flights, local transport, etc.</p>
-              </div>
-            </div>
-            <div class="expense-input">
-              <span>$</span>
-              <input type="number" name="transportation" value="50000" min="0" aria-label="Transportation estimated cost">
-            </div>
+          <div class="field-group">
+            <label for="expense_amount">Amount</label>
+            <input id="expense_amount" type="number" name="amount" min="0" step="0.01" required placeholder="0.00">
           </div>
 
-          <!-- lodging -->
-          <div class="expense-row">
-            <div class="expense-information">
-              <div class="expense-icon lodging-icon">
-                <i class="fa-solid fa-hotel"></i>
-              </div>
-              <div>
-                <h3>Lodging</h3>
-                <p>Hotels, accommodations, etc.</p>
-              </div>
-            </div>
-            <div class="expense-input">
-              <span>$</span>
-              <input type="number" name="lodging" value="50000" min="0" aria-label="Lodging estimated cost">
-            </div>
+          <div class="field-group">
+            <label for="expense_currency">Currency</label>
+            <input id="expense_currency" name="currencyCode" maxlength="3" placeholder="USD" required>
           </div>
 
-          <!-- shopping -->
-          <div class="expense-row">
-            <div class="expense-information">
-              <div class="expense-icon shopping-icon">
-                <i class="fa-solid fa-cart-shopping"></i>
-              </div>
-              <div>
-                <h3>Shopping</h3>
-                <p>Souvenirs, personal items, gifts, etc.</p>
-              </div>
-            </div>
-            <div class="expense-input">
-              <span>$</span>
-              <input type="number" name="shopping" value="50000" min="0" aria-label="Shopping estimated cost">
-            </div>
+          <div class="field-group">
+            <label for="expense_itinerary">Itinerary item</label>
+            <select id="expense_itinerary" name="itineraryItemId" required>
+              <!-- hardcoded itinerary items for local testing - remove when dynamic data is available -->
+              <option value="1">Day 1 — Welcome &amp; Highlights</option>
+              <option value="2">Day 2 — Culture &amp; Discovery</option>
+              <option value="3">Day 3 — Nature &amp; Neighborhoods</option>
+              <option value="4">Day 4 — Local Favorites</option>
+            </select>
           </div>
+
+          <p id="expense_form_error" class="validation" aria-live="polite"></p>
+
+          <button type="submit" id="expense_submit">Add expense</button>
         </form>
-      </div> 
-
-
-      <!-- bottom actions -->
-      <section class="expense-actions">
-
-        <div class="estimated-total">
-          <h2>Estimated Total (JMD)</h2>
-          <strong>$350,000.00</strong>
-        </div>
-
-        <div class="action-buttons">
-          <button class="reset-button" type="reset">
-            Reset
-          </button>
-
-          <a href="./CurrencySelection.html" class="continue-button">
-            Continue to Currency Selection
-            <i class="fa-solid fa-arrow-right"></i>
-          </a>
-        </div>
-
       </section>
 
     </section>

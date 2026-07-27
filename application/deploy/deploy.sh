@@ -68,7 +68,7 @@ SEEDS_CHANGED=false
 if ! git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/schema.sql; then
   SCHEMA_CHANGED=true
 fi
-if ! git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/lookup_seeds.sql application/backend/database/destination_seeds.sql application/backend/database/itinerary_seeds.sql; then
+if ! git -C "$REPO_DIR" diff --quiet "$PRE_PULL_COMMIT" HEAD -- application/backend/database/lookup_seeds.sql application/backend/database/destination_seeds.sql application/backend/database/itinerary_seeds.sql application/backend/database/health_safety_seeds.sql; then
   SEEDS_CHANGED=true
 fi
 
@@ -108,7 +108,7 @@ elif [ "$SEEDS_CHANGED" = true ]; then
     sleep 3
   done
 
-  for f in lookup_seeds destination_seeds itinerary_seeds; do
+  for f in lookup_seeds destination_seeds itinerary_seeds health_safety_seeds; do
     echo "==> Re-applying $f.sql"
     docker compose -f "$APP_DIR/docker-compose.yml" exec -T mysql \
       mysql -u root -p"$DB_PW" "$DB_NAME" < "$APP_DIR/backend/database/$f.sql"

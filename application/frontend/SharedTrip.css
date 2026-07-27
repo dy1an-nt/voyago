@@ -473,7 +473,7 @@ input {
   background: var(--card-bg);
 }
 
-.day-itinerary > h2 {
+.day-itinerary>h2 {
   margin-bottom: 23px;
 
   font-family: var(--font-heading);
@@ -624,7 +624,7 @@ input {
   margin-bottom: 24px;
 }
 
-.transportation-item > i {
+.transportation-item>i {
   margin-top: 4px;
 
   color: var(--white);
@@ -645,6 +645,171 @@ input {
   font-family: var(--font-body);
   font-size: 0.62rem;
   font-weight: 700;
+}
+
+/*group panel UI*/
+
+[hidden] {
+  display: none !important;
+}
+
+.group-panel {
+  margin-top: 30px;
+  padding: 24px 28px;
+
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 14px;
+
+  background: rgba(130, 166, 203, 0.16);
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.05);
+}
+
+.group-panel-header {
+  margin-bottom: 18px;
+}
+
+.group-panel-header h2 {
+  margin-bottom: 8px;
+
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 400;
+}
+
+.group-panel-header p {
+  color: rgba(255, 255, 255, 0.8);
+
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.group-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.group-card {
+  padding: 20px 22px;
+
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+
+  background: rgba(24, 48, 77, 0.86);
+}
+
+.group-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+
+  margin-bottom: 16px;
+}
+
+.group-card-header h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.group-card-subtitle {
+  color: rgba(255, 255, 255, 0.74);
+
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.member-list,
+.share-list {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.member-card,
+.share-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 14px;
+
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.member-main,
+.share-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.member-name,
+.share-member {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.member-role-badge,
+.share-paid {
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  background: rgba(111, 227, 229, 0.2);
+
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.share-amount {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.group-form {
+  display: grid;
+  gap: 12px;
+}
+
+.group-form .field-group input,
+.group-form .field-group select {
+  min-height: 42px;
+}
+
+#add_member_submit,
+#share_submit {
+  width: fit-content;
+  min-height: 44px;
+
+  padding: 0 16px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: linear-gradient(135deg, rgba(16, 67, 120, 0.95), rgba(111, 227, 229, 0.95));
+  color: var(--white);
+
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+
+  cursor: pointer;
 }
 
 /*responsive*/
@@ -679,6 +844,10 @@ input {
     grid-column: 1 / -1;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto;
+  }
+
+  .group-panel-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -788,6 +957,15 @@ input {
 
   .shared-summary {
     grid-template-columns: 1fr;
+  }
+
+  .group-panel {
+    padding: 20px 18px;
+  }
+
+  #add_member_submit,
+  #share_submit {
+    width: 100%;
   }
 }
 
