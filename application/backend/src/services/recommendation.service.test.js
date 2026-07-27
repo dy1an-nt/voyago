@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { expectedSlots, tripDays, buildPrompt, normalizeRecommendation, validateSchedule, getRecommendations } = require("./recommendation.service");
+const { expectedSlots, tripDays, buildPrompt, buildReplacementPrompt, normalizeRecommendation, validateSchedule, getRecommendations, getReplacementCandidates } = require("./recommendation.service");
 
 const trip = { name: "Lisbon", startDate: "2026-09-01", endDate: "2026-09-04" };
 const deps = (items) => ({
@@ -32,6 +32,7 @@ test("prompt lists the exact schedule contract and destination", () => {
   assert.match(prompt, /exactly 18 objects/);
   assert.match(prompt, /Lisbon, Portugal/);
   assert.match(prompt, /Day 1, Evening, accommodation/);
+  assert.match(prompt, /Do not suggest free activities/);
 });
 test("normalizes structured recommendation and price", () => {
   assert.deepEqual(normalizeRecommendation({ dayNumber: 2, period: "morning", type: "meal", title: " Cafe ", description: " Breakfast ", estimatedCost: 12.345 }, "EUR"), {
@@ -56,4 +57,34 @@ test("getRecommendations provides a complete schedule when the provider fails", 
   const result = await getRecommendations(1, trip, failing);
   assert.equal(result.available, true);
   assert.equal(result.recommendations.length, 18);
+});
+
+test("replacement prompt requests eight distinct alternatives for the original slot", () => {
+  const prompt = buildReplacementPrompt({
+    trip,
+    destinations: [{ city: "Lisbon", countryName: "Portugal" }],
+    interests: [{ keyword: "food" }],
+    budget: { remaining: 800, currencyCode: "EUR" },
+    slot: { dayNumber: 2, period: "Afternoon", type: "meal" },
+    exclude: ["Old Cafe"],
+  });
+  assert.match(prompt, /exactly 8/);
+  assert.match(prompt, /Day 2 during the Afternoon/);
+  assert.match(prompt, /Old Cafe/);
+  assert.match(prompt, /Do not suggest a free activity/);
+});
+
+test("getReplacementCandidates normalizes eight model choices to the requested slot", async () => {
+  const choices = Array.from({ length: 8 }, (_, index) => ({ title: `Choice ${index + 1}`, description: `Option ${index + 1}.`, estimatedCost: 10 * (index + 1) }));
+  const result = await getReplacementCandidates(1, trip, { dayNumber: 3, period: "Evening", type: "activity" }, ["Old tour"], deps(choices));
+  assert.equal(result.candidates.length, 8);
+  assert.ok(result.candidates.every((item) => item.dayNumber === 3 && item.period === "Evening" && item.type === "activity" && item.currency === "EUR"));
+});
+
+test("getReplacementCandidates never exposes an implausibly expensive model candidate", async () => {
+  const choices = Array.from({ length: 8 }, (_, index) => ({ title: `Choice ${index + 1}`, description: `Option ${index + 1}.`, estimatedCost: index === 0 ? 4000 : 20 }));
+  const result = await getReplacementCandidates(1, trip, { dayNumber: 2, period: "Morning", type: "activity" }, [], deps(choices));
+  assert.equal(result.candidates.length, 8);
+  assert.ok(result.candidates.every((item) => item.estimatedCost <= 500));
+  assert.equal(result.model, "VoyaGo fallback");
 });

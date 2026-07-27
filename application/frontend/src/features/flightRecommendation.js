@@ -76,6 +76,8 @@ function renderRecommendation(result, context) {
   setText("flight_duration", `Outbound ${duration(outbound.durationMinutes)} · Return ${duration(inbound.durationMinutes)}`);
   setText("flight_stops", `Outbound ${stops(outbound.stopCount)} · Return ${stops(inbound.stopCount)}`);
   setBudgetRow("Flight", formatMoney(result.totalPrice, result.currency));
+  const flightBudget = document.getElementById("budget_flight");
+  if (flightBudget) flightBudget.dataset.amount = String(Number(result.totalPrice) || 0);
 
   const budget = Number(sessionValue("voyagoBudget"));
   const estimatedTotal = OTHER_TRIP_COSTS + Number(result.totalPrice);
@@ -83,6 +85,7 @@ function renderRecommendation(result, context) {
   if (Number.isFinite(budget)) {
     setText("remaining_budget", formatMoney(Math.max(0, budget - estimatedTotal), result.currency));
   }
+  document.dispatchEvent(new CustomEvent("voyago:budget-recalculate"));
   const status = document.getElementById("flight_status");
   status.dataset.state = "ready";
   status.textContent = result.estimated

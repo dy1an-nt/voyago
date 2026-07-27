@@ -13,7 +13,7 @@ function fakeAdapter(responses) {
     generateText: async () => {
       const text = responses[call];
       call += 1;
-      return { text, model: "gemini-2.0-flash" };
+      return { text, model: "gemini-2.5-flash" };
     },
   };
 }

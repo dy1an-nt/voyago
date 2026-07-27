@@ -91,6 +91,23 @@
         </div>
       </section>
 
+      <section id="accommodation_section" class="feature accommodation-feature" aria-labelledby="accommodation-title" hidden>
+        <h2 id="accommodation-title" class="feature-title">Accommodation Recommendation</h2>
+        <div id="accommodation_recommendation" class="glass-panel accommodation-carousel" aria-live="polite">
+          <button id="accommodation_previous" class="carousel-arrow carousel-arrow-left" type="button" aria-label="Show previous accommodation">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          </button>
+          <div class="accommodation-viewport">
+            <div id="accommodation_track" class="accommodation-track"></div>
+          </div>
+          <button id="accommodation_next" class="carousel-arrow carousel-arrow-right" type="button" aria-label="Show next accommodation">
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
+          <div id="accommodation_dots" class="carousel-dots" aria-label="Accommodation slides"></div>
+          <p id="accommodation_disclaimer" class="accommodation-disclaimer"></p>
+        </div>
+      </section>
+
       <section id="vaccination_section" class="feature" aria-labelledby="vaccine-title" hidden>
         <h2 id="vaccine-title" class="feature-title">Vaccination Requirement</h2>
         <div class="glass-panel notice-panel">
@@ -133,12 +150,12 @@
         <div class="glass-panel">
           <table class="budget-table">
             <tbody>
-              <tr><th scope="row">Flight</th><td>$1,100</td></tr>
-              <tr><th scope="row">Accommodation</th><td>$1,400</td></tr>
-              <tr><th scope="row">Activities</th><td>$750</td></tr>
-              <tr><th scope="row">Food &amp; Dining</th><td>$900</td></tr>
-              <tr><th scope="row">Transportation</th><td>$350</td></tr>
-              <tr class="total"><th scope="row">Estimated Total</th><td>$4,500</td></tr>
+              <tr><th scope="row">Flight</th><td id="budget_flight" data-amount="1100">$1,100</td></tr>
+              <tr><th scope="row">Accommodation</th><td id="budget_accommodation" data-amount="0">Not selected</td></tr>
+              <tr><th scope="row">Activities</th><td id="budget_activities" data-amount="750">$750</td></tr>
+              <tr><th scope="row">Food &amp; Dining</th><td id="budget_food" data-amount="900">$900</td></tr>
+              <tr><th scope="row">Transportation</th><td id="budget_transportation" data-amount="350">$350</td></tr>
+              <tr class="total"><th scope="row">Estimated Total</th><td id="estimated_total">$3,100</td></tr>
               <tr class="remaining"><th scope="row">Remaining</th><td id="remaining_budget">$500</td></tr>
             </tbody>
           </table>
@@ -147,6 +164,16 @@
       </section>
     </article>
   </main>
+
+  <dialog id="replacement_modal" class="replacement-modal" aria-labelledby="replacement_modal_title">
+    <div class="replacement-modal-panel">
+      <button id="replacement_modal_close" class="replacement-modal-close" type="button" aria-label="Close replacement choices">&times;</button>
+      <h2 id="replacement_modal_title">Choose a new plan</h2>
+      <p id="replacement_modal_status" class="replacement-modal-status" aria-live="polite"></p>
+      <div id="replacement_candidates" class="replacement-candidates"></div>
+      <button id="confirm_replacement" class="confirm-replacement" type="button" disabled>Customize Itinerary</button>
+    </div>
+  </dialog>
 
   <script>
     const params = new URLSearchParams(location.search);

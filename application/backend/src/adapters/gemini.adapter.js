@@ -48,7 +48,28 @@ function createGeminiAdapter({
     return normalizeResponse(raw, model);
   }
 
-  return { generateText };
+  async function generateGroundedText(prompt) {
+    if (!apiKey) throw new AppError(500, "GEMINI_API_KEY is not configured");
+    const url = `${baseUrl}/models/${model}:generateContent?key=${apiKey}`;
+    let response;
+    try {
+      response = await fetchImpl(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { maxOutputTokens: 8192, temperature: 0.1 },
+        }),
+      });
+    } catch (err) {
+      throw new AppError(502, `Gemini grounded request failed: ${err.message}`);
+    }
+    if (!response.ok) throw new AppError(502, `Gemini grounded search responded with ${response.status}`);
+    return normalizeResponse(await response.json(), model);
+  }
+
+  return { generateText, generateGroundedText };
 }
 
 module.exports = { createGeminiAdapter, normalizeResponse };

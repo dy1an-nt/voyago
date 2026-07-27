@@ -202,6 +202,10 @@ export async function requestTripRecommendations(tripId) {
     return authenticatedRequest(`/trips/${tripId}/recommendations`, { method: "POST" });
 }
 
+export async function requestReplacementCandidates(tripId, payload) {
+    return authenticatedRequest(`/trips/${tripId}/recommendations/replacements`, { method: "POST", body: payload });
+}
+
 export async function createItineraryItem(tripId, item) {
     return authenticatedRequest(`/trips/${tripId}/itinerary`, { method: "POST", body: item });
 }
@@ -232,6 +236,10 @@ export async function updateItineraryItem(tripId, itemId, patch) {
 
 export async function fetchTripAdvisories(tripId) {
     return authenticatedRequest(`/trips/${tripId}/advisories`);
+}
+
+export async function fetchAccommodationRecommendations(tripId, travelers = 1) {
+    return authenticatedRequest(`/trips/${tripId}/accommodations?travelers=${encodeURIComponent(travelers)}`);
 }
 
 export async function fetchDatabaseTrips() {

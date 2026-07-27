@@ -1,5 +1,5 @@
 import { buildAuthenticatedItinerary } from "./itineraryBuilder.js";
-import { fetchRoundTripFlight } from "../api/client.js";
+import { fetchAccommodationRecommendations, fetchRoundTripFlight } from "../api/client.js";
 import { rebuildItineraryWithoutInterest } from "./itineraryRebuilder.js";
 
 const fill = document.getElementById("loading_progress_fill");
@@ -12,6 +12,18 @@ const cancel = document.getElementById("cancel_build");
 let cancelled = false;
 
 const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
+
+function accommodationResultKey(tripId) {
+  return `voyagoAccommodationRecommendations:${tripId}`;
+}
+
+async function prepareAccommodations(tripId, travelers = 1) {
+  const result = await fetchAccommodationRecommendations(tripId, Math.max(1, Number(travelers) || 1));
+  if (!Array.isArray(result?.recommendations) || result.recommendations.length === 0) {
+    throw new Error("Accommodation recommendations are unavailable right now.");
+  }
+  sessionStorage.setItem(accommodationResultKey(tripId), JSON.stringify(result));
+}
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -65,7 +77,10 @@ async function startBuild() {
   if (rebuildJob) {
     try {
       const tripId = await rebuildItineraryWithoutInterest(rebuildJob, { onProgress: updateProgress });
+      updateProgress(92, "Preparing accommodations...");
+      await prepareAccommodations(tripId, sessionStorage.getItem("voyagoTravelers"));
       sessionStorage.removeItem("voyagoRebuildJob");
+      updateProgress(100, "Your itinerary is ready!");
       window.location.href = `./Itinerary.html?tripId=${encodeURIComponent(tripId)}`;
     } catch (error) {
       updateProgress(0, "We could not update your itinerary.");
@@ -114,9 +129,14 @@ async function startBuild() {
       onProgress: (value, message) => updateProgress(Math.min(90, value), message),
     });
     if (cancelled) return;
-    updateProgress(96, "Finishing your travel recommendations...");
-    const flightOutcome = await flightPromise;
+    updateProgress(92, "Preparing flights and accommodations...");
+    const accommodationPromise = prepareAccommodations(tripId, pendingTrip.travelers).then(
+      () => ({ error: null }),
+      (error) => ({ error })
+    );
+    const [flightOutcome, accommodationOutcome] = await Promise.all([flightPromise, accommodationPromise]);
     if (flightOutcome.error) throw flightOutcome.error;
+    if (accommodationOutcome.error) throw accommodationOutcome.error;
     if (cancelled) return;
     updateProgress(100, "Your itinerary is ready!");
     sessionStorage.removeItem("voyagoPendingTrip");
