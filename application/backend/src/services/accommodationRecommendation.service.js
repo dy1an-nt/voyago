@@ -14,12 +14,15 @@ function nightsBetween(startDate, endDate) {
   return Math.max(1, Math.round((end - start) / 86400000));
 }
 
-function withStayCost(item, nights, destination) {
+function withStayCost(item, nights, destination, travelers = 1) {
+  const travelerCount = Math.max(1, Number(travelers) || 1);
   return {
     ...item,
     address: `${destination.city}, ${destination.countryName || ""}`.replace(/, $/, ""),
     nights,
-    totalCost: Math.round(item.nightlyRate * nights * 100) / 100,
+    travelers: travelerCount,
+    partyNightlyRate: Math.round(item.nightlyRate * travelerCount * 100) / 100,
+    totalCost: Math.round(item.nightlyRate * nights * travelerCount * 100) / 100,
     currency: "USD",
     priceDateMatched: true,
     priceNote: item.priceNote || "Average nightly provider price for the selected dates; taxes and fees may vary.",
@@ -44,25 +47,27 @@ async function getForTrip(tripId, trip, deps = {}) {
   const checkOut = dateOnly(trip.endDate);
   const nights = nightsBetween(checkIn, checkOut);
   const adults = Math.max(1, Number(deps.travelers) || 1);
-  const rooms = Math.max(1, Number(deps.rooms) || 1);
+  const rooms = Math.max(1, Number(deps.rooms) || Math.ceil(adults / 2));
   const location = await adapter.resolveDestination(`${destination.city}, ${destination.countryName}`);
   if (!location) return { destination: destination.city, nights, candidates: [], recommendations: [] };
   const hotels = await adapter.searchHotels({ geoId: location.geoId, checkIn, checkOut, currency: "USD", adults, rooms });
-  const candidates = hotels.slice(0, 8).map((hotel) => withStayCost(hotel, nights, destination));
+  const candidates = hotels.slice(0, 8).map((hotel) => withStayCost(hotel, nights, destination, adults));
   const recommendations = selectRecommendations(candidates, budget);
   const enriched = await Promise.all(recommendations.map(async (hotel) => {
     try {
       const offer = await adapter.getBestOffer({ contentId: hotel.accommodationId, checkIn, checkOut, currency: "USD", adults, rooms });
-      return offer ? withStayCost({ ...hotel, ...offer }, nights, destination) : hotel;
+      return offer ? withStayCost({ ...hotel, ...offer }, nights, destination, adults) : hotel;
     } catch { return hotel; }
   }));
   return {
     destination: destination.city,
     nights,
+    travelers: adults,
+    rooms,
     budgetCurrency: "USD",
     candidates,
     recommendations: enriched.sort((a, b) => a.totalCost - b.totalCost),
-    disclaimer: "Live average nightly prices are supplied by Tripadvisor partners for the selected dates and occupancy. Taxes, fees, and availability can change before booking.",
+    disclaimer: "Live average nightly prices are supplied by Tripadvisor partners. VoyaGo multiplies the displayed rate by the traveler count and number of nights for the party estimate. Taxes, fees, room occupancy rules, and availability can change before booking.",
   };
 }
 

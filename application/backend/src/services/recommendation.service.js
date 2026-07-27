@@ -50,6 +50,7 @@ ${slots.map((s) => `- Day ${s.dayNumber}, ${s.period}, ${s.type}`).join("\n")}
 
 Each object must contain: "dayNumber" (integer), "period" (Morning/Afternoon/Evening), "type" (activity/meal/accommodation), "title", "description" (one brief useful sentence), "estimatedCost" (plain number).
 Use real destination-specific attractions, neighborhoods, dishes, and restaurants when confident. Keep travel geographically practical within each day. Do not repeat places.
+All estimated costs must be realistic per-traveler amounts in ${currency}. Do not suggest free activities or use an estimatedCost of 0 unless the remaining budget is genuinely too small to support a paid activity after reasonable meal costs.
 Day 1 represents a long arrival flight: include only an Evening accommodation check-in and an Evening meal. The check-in must be generic; do not name or price an accommodation.
 The final day represents the return flight: no Evening entries.`;
 }
@@ -124,4 +125,63 @@ async function getRecommendations(tripId, trip, deps = {}) {
   }
 }
 
-module.exports = { getRecommendations, buildPrompt, extractJsonArray, normalizeRecommendation, validateSchedule, fallbackRecommendations, expectedSlots, tripDays, dateOnly, getBudgetDetail, UNAVAILABLE_RESPONSE };
+function buildReplacementPrompt({ trip, destinations, interests, budget, slot, exclude = [] }) {
+  const destination = destinations.map((item) => `${item.city}, ${item.countryName}`).join("; ") || trip.name;
+  const interestList = interests.map((item) => item.keyword).join(", ") || "general sightseeing";
+  const kind = slot.type === "meal" ? "restaurant or meal" : "activity";
+  const maximumCost = slot.type === "meal" ? 250 : 500;
+  return `Suggest exactly 8 realistic alternatives for a ${kind} in ${destination} on Day ${slot.dayNumber} during the ${slot.period}.
+Trip dates: ${trip.startDate} through ${trip.endDate}. Interests: ${interestList}. Remaining budget: ${budget?.remaining ?? "not specified"} ${budget?.currencyCode ?? DEFAULT_CURRENCY}.
+Do not suggest any of these existing or removed plans: ${exclude.join("; ") || "none"}.
+Return ONLY a JSON array. Each object must contain "title", "description" (one brief useful sentence), and "estimatedCost" (the realistic cost for one traveler as a plain non-negative number in ${budget?.currencyCode ?? DEFAULT_CURRENCY}, never above ${maximumCost}). Do not suggest a free activity or use estimatedCost 0 unless the remaining budget is genuinely insufficient for paid choices after reasonable meal costs. Use real destination-specific places and make all eight choices distinct.`;
+}
+
+function fallbackReplacementCandidates({ destinations, budget, slot, exclude = [] }) {
+  const destination = destinations[0]?.city || "the destination";
+  const currency = budget?.currencyCode ?? DEFAULT_CURRENCY;
+  const base = slot.type === "meal"
+    ? [
+      ["Popular local restaurant", `Try a well-rated local specialty in ${destination}.`, 28],
+      ["Neighborhood food market", `Sample several regional dishes at a busy ${destination} market.`, 22],
+      ["Traditional dining experience", `Enjoy a classic meal in a locally loved ${destination} neighborhood.`, 38],
+      ["Casual local cafe", `Relax over a seasonal dish at a popular ${destination} cafe.`, 18],
+      ["Regional tasting menu", `Taste a curated selection of regional flavors in ${destination}.`, 55],
+      ["Family-run neighborhood eatery", `Enjoy homestyle cooking at an independent local restaurant.`, 26],
+      ["Street-food experience", `Try several well-known quick bites from local vendors.`, 16],
+      ["Scenic dinner venue", `Dine at a well-reviewed venue with an atmospheric setting.`, 45],
+    ]
+    : [
+      [`${destination} landmark visit`, `Explore a signature landmark and its surrounding neighborhood.`, 25],
+      [`Guided ${destination} walking tour`, `Discover local history and architecture with a compact guided route.`, 32],
+      [`${destination} museum experience`, `Visit a well-known museum focused on the destination's culture.`, 24],
+      [`${destination} garden visit`, `Take a relaxed walk through a notable garden or green space.`, 14],
+      [`Local arts district`, `Explore galleries, public art, and independent shops in a creative neighborhood.`, 12],
+      [`Panoramic viewpoint`, `See the destination from a popular scenic overlook.`, 10],
+      [`Cultural workshop`, `Join a hands-on introduction to a local craft or tradition.`, 40],
+      [`Historic neighborhood tour`, `Explore preserved streets and learn about the area's history.`, 20],
+    ];
+  return base.filter(([title]) => !exclude.some((value) => value.toLowerCase() === title.toLowerCase())).slice(0, 8).map(([title, description, estimatedCost]) => ({ ...slot, title, description, estimatedCost, currency, aiGenerated: false }));
+}
+
+async function getReplacementCandidates(tripId, trip, slot, exclude = [], deps = {}) {
+  const strategy = deps.strategy ?? createGeminiStrategy();
+  const [destinations, interests, budget] = await Promise.all([
+    (deps.listDestinations ?? tripDestinationService.listForTrip)(tripId),
+    (deps.listInterests ?? tripInterestService.listForTrip)(tripId),
+    (deps.getBudget ?? getBudgetDetail)(tripId),
+  ]);
+  const context = { trip, destinations, interests, budget, slot, exclude };
+  try {
+    const result = await strategy.generate(buildReplacementPrompt(context));
+    const raw = extractJsonArray(result.text) || [];
+    const currency = budget?.currencyCode ?? DEFAULT_CURRENCY;
+    const maximumCost = slot.type === "meal" ? 250 : 500;
+    const candidates = raw.slice(0, 8)
+      .map((item) => normalizeRecommendation({ ...item, ...slot }, currency))
+      .filter((item) => item && item.estimatedCost <= maximumCost);
+    if (candidates.length === 8) return { candidates, model: result.model, disclaimer: "AI-generated; prices are estimates" };
+  } catch {}
+  return { candidates: fallbackReplacementCandidates(context), model: "VoyaGo fallback", disclaimer: "Estimated suggestions" };
+}
+
+module.exports = { getRecommendations, getReplacementCandidates, buildReplacementPrompt, fallbackReplacementCandidates, buildPrompt, extractJsonArray, normalizeRecommendation, validateSchedule, fallbackRecommendations, expectedSlots, tripDays, dateOnly, getBudgetDetail, UNAVAILABLE_RESPONSE };

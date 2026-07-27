@@ -202,6 +202,10 @@ export async function requestTripRecommendations(tripId) {
     return authenticatedRequest(`/trips/${tripId}/recommendations`, { method: "POST" });
 }
 
+export async function requestReplacementCandidates(tripId, payload) {
+    return authenticatedRequest(`/trips/${tripId}/recommendations/replacements`, { method: "POST", body: payload });
+}
+
 export async function createItineraryItem(tripId, item) {
     return authenticatedRequest(`/trips/${tripId}/itinerary`, { method: "POST", body: item });
 }

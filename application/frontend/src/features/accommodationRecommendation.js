@@ -53,7 +53,8 @@ function accommodationCard(item, index, onSelect) {
   const pricing = document.createElement("div");
   pricing.className = "accommodation-pricing";
   const nightly = document.createElement("span");
-  nightly.textContent = hasPrice ? `${currency(item.nightlyRate, item.currency)} per night × ${item.nights} night${item.nights === 1 ? "" : "s"}` : "Grounded nightly price unavailable";
+  const travelers = Math.max(1, Number(item.travelers) || 1);
+  nightly.textContent = hasPrice ? `${currency(item.nightlyRate, item.currency)} per traveler/night × ${travelers} traveler${travelers === 1 ? "" : "s"} × ${item.nights} night${item.nights === 1 ? "" : "s"}` : "Grounded nightly price unavailable";
   const total = document.createElement("strong");
   total.textContent = hasPrice ? `Total ${currency(item.totalCost, item.currency)}` : "—";
   pricing.append(nightly, total);
@@ -84,11 +85,17 @@ export async function initAccommodationRecommendation() {
   if (!localStorage.getItem("token")) return;
   const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionStorage.getItem("voyagoTripId");
   if (!tripId) return;
+  const travelers = Math.max(1, Number(sessionStorage.getItem("voyagoTravelers")) || 1);
 
   const resultKey = `voyagoAccommodationRecommendations:${tripId}`;
   let preparedResult = null;
   try {
     preparedResult = JSON.parse(sessionStorage.getItem(resultKey) || "null");
+    const cachedTravelers = Number(preparedResult?.travelers || preparedResult?.recommendations?.[0]?.travelers);
+    if (preparedResult && cachedTravelers !== travelers) {
+      preparedResult = null;
+      sessionStorage.removeItem(resultKey);
+    }
   } catch {
     sessionStorage.removeItem(resultKey);
   }
@@ -99,7 +106,6 @@ export async function initAccommodationRecommendation() {
   if (!preparedResult) track.replaceChildren(placeholder);
 
   try {
-    const travelers = Math.max(1, Number(sessionStorage.getItem("voyagoTravelers")) || 1);
     const result = preparedResult || await fetchAccommodationRecommendations(tripId, travelers);
     const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
     if (!recommendations.length) return;

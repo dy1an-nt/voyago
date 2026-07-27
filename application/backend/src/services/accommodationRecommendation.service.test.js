@@ -13,6 +13,13 @@ test("stay cost is nightly provider rate times nights", () => {
   assert.equal(result.priceDateMatched, true);
 });
 
+test("stay cost multiplies the nightly rate by traveler count", () => {
+  const result = withStayCost(hotels[0], 7, destination, 3);
+  assert.equal(result.partyNightlyRate, 300);
+  assert.equal(result.totalCost, 2100);
+  assert.equal(result.travelers, 3);
+});
+
 test("budget selection returns three priced candidates", () => {
   const candidates = hotels.map((hotel) => withStayCost(hotel, 5, destination));
   assert.equal(selectRecommendations(candidates, { remaining: 3000 }).length, 3);
@@ -30,4 +37,16 @@ test("trip response enriches only three shortlisted hotels with live offers", as
   assert.equal(result.recommendations.length, 3);
   assert.equal(offerCalls, 3);
   assert.ok(result.recommendations.every((item) => item.totalCost === 665));
+});
+
+test("trip response prices accommodations for the whole traveler party", async () => {
+  const adapter = {
+    resolveDestination: async () => ({ geoId: 298184 }),
+    searchHotels: async () => hotels,
+    getBestOffer: async () => ({ nightlyRate: 95, provider: "Provider", priceSourceUrl: "https://tripadvisor.com/offer" }),
+  };
+  const result = await getForTrip(12, { startDate: "2026-08-05", endDate: "2026-08-12" }, { adapter, listDestinations: async () => [destination], getBudget: async () => ({ remaining: 6000 }), travelers: 2 });
+  assert.equal(result.travelers, 2);
+  assert.equal(result.rooms, 1);
+  assert.ok(result.recommendations.every((item) => item.totalCost === 1330));
 });
