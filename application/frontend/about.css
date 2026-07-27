@@ -5,43 +5,17 @@
     font-family: "Lustria", "Bodoni Moda", "Bacasime Antique", Georgia, serif !important;
 }
 
+/* Font Awesome icons render with their own icon font, not the brand serif above */
+[class*="fa-"]::before, [class*="fa-"]::after {
+    font-family: "Font Awesome 6 Free" !important;
+}
+[class*="fa-brands"]::before, [class*="fa-brands"]::after {
+    font-family: "Font Awesome 6 Brands" !important;
+}
+
 /* ==========================================================================
-   1. DASHBOARD NAVBAR (TOPBAR) LAYOUT - CENTERED LOGO
+   1. NAVBAR - now uses the shared .landing-navbar from index.css
    ========================================================================== */
-.topbar {
-    height: 88px;
-    padding: 8px 19px;
-    background: var(--navy);
-    display: flex;
-    align-items: center;
-    position: relative;
-    z-index: 30;
-}
-
-/* Perfect absolute center alignment for the VoyaGo logo box */
-.brand {
-    width: 140px; /* Adjusted slightly to preserve tracking aspect boundaries of the hero variant */
-    height: 78px;
-    padding: 7px;
-    border-radius: 42px;
-    background: #292929;
-    object-fit: contain;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-}
-
-.home-link {
-    margin-left: auto;
-    color: #fff;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 20px;
-    letter-spacing: 3px;
-}
 
 /* ==========================================================================
    2. SCROLL INTEGRATION & SCREEN VIEWPORT UNLOCKS
@@ -57,7 +31,7 @@ html, body, body.DataEntryBackground {
 main.about-page-container {
     display: block !important;
     width: 100% !important;
-    min-height: calc(100vh - 88px) !important;
+    min-height: calc(100vh - 90px) !important;
     padding: 44px 24px 100px 24px !important;
     box-sizing: border-box !important;
 }

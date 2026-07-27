@@ -8,16 +8,53 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Lustria&display=swap" rel="stylesheet">
     
-    <!-- Incorporate both sheets so global tokens parse correctly --> 
-    <link rel="stylesheet" href="VoyaGo.css"> 
-    <link rel="stylesheet" href="about.css"> 
-</head> 
-<body class="DataEntryBackground"> 
-    <!-- Dashboard Navbar Template Anchor --> 
-    <nav class="topbar" aria-label="Main navigation"> 
-        <img class="brand" src="/assets/Voyago-logo-hero.png" alt="VoyaGo"> 
-        <a class="home-link" href="/index.html" aria-label="Go to VoyaGo home"><i class="home-icon" aria-hidden="true"></i><span>Home</span></a> 
-    </nav> 
+    <!-- Font Awesome for icon uses -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Incorporate both sheets so global tokens parse correctly -->
+    <link rel="stylesheet" href="VoyaGo.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="about.css">
+</head>
+<body class="DataEntryBackground">
+    <nav class="landing-navbar">
+      <a href="./index.html" class="landing-logo">
+        <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+      </a>
+
+      <div class="landing-nav-links">
+        <a href="./Info_html/Features.html">
+          <i class="fa-solid fa-bars-staggered"></i>
+          Features
+        </a>
+
+        <a href="./Info_html/HowItWorks.html">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          How It Works
+        </a>
+
+        <a href="./Destination.html">
+          <i class="fa-solid fa-umbrella-beach"></i>
+          Destinations
+        </a>
+
+        <a href="./about.html" class="active" aria-current="page">
+          <i class="fa-solid fa-phone"></i>
+          About Us
+        </a>
+      </div>
+
+      <div class="landing-actions">
+        <a href="#" class="language-link">
+          <i class="fa-solid fa-globe"></i>
+          English
+          <i class="fa-solid fa-chevron-down language-arrow"></i>
+        </a>
+
+        <a href="./LogIn.html" class="login-btn">Log In</a>
+        <a href="./SignUp.html" class="signup-btn">Sign Up</a>
+      </div>
+    </nav>
     
     <!-- Explicitly using a customized class to override the destination grid constraint --> 
     <main class="about-page-container"> 
