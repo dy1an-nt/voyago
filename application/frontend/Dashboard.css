@@ -501,6 +501,9 @@ body {
   align-items: center;
 
   margin-bottom: 28px;
+
+  color: inherit;
+  text-decoration: none;
 }
 
 /* css image */
@@ -522,6 +525,15 @@ body {
 
 .japan-img {
   background-image: url("public/assets/japan-heritage.jpg");
+}
+
+.trip-img.placeholder {
+  background: var(--card-bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--teal);
+  font-size: 1.75rem;
 }
 
 /* fallback if img tags are used */

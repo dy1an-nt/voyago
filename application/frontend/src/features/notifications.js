@@ -28,7 +28,7 @@ function parseIssuedAt(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function formatIssuedAt(value) {
+export function formatIssuedAt(value) {
   const date = parseIssuedAt(value);
   if (!date) return "";
 

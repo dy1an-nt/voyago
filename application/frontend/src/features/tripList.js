@@ -36,7 +36,7 @@ function parseLocalDate(dateString) {
   return new Date(year, month - 1, day);
 }
 
-function formatDate(dateString) {
+export function formatDate(dateString) {
   const date = parseLocalDate(dateString);
   if (Number.isNaN(date.getTime())) return dateString;
   return new Intl.DateTimeFormat("en-US", {
@@ -68,7 +68,7 @@ function normalizeDatabaseTrip(trip) {
   };
 }
 
-async function loadTrips() {
+export async function loadTrips() {
   if (localStorage.getItem("token")) {
     try {
       const databaseTrips = await fetchDatabaseTrips();
@@ -95,14 +95,14 @@ function createTripCard(trip) {
   return card;
 }
 
-function tripDuration(trip) {
+export function tripDuration(trip) {
   const start = parseLocalDate(trip.startDate);
   const end = parseLocalDate(trip.endDate);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
   return Math.max(1, Math.round((end - start) / DAY_MS) + 1);
 }
 
-function tripStatus(trip) {
+export function tripStatus(trip) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const start = parseLocalDate(trip.startDate);
