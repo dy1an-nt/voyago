@@ -48,3 +48,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 });
+
+// Trips.html shows an #app-loader while the page's images and styles finish
+// loading; wait for the "load" event (not DOMContentLoaded) so it doesn't
+// disappear before the page behind it is actually ready.
+window.addEventListener("load", () => {
+    const appLoader = document.getElementById("app-loader");
+    if (!appLoader) return;
+    appLoader.style.transition = "opacity 0.3s ease, visibility 0.3s ease";
+    appLoader.style.opacity = "0";
+    appLoader.style.visibility = "hidden";
+    setTimeout(() => appLoader.remove(), 300);
+});

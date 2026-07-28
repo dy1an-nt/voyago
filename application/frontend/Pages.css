@@ -1,6 +1,34 @@
-/* Shared styles for the secondary pages (Trips, Currency, Compare Trips, Notifications, Documents, Safety & Health, Profile). Builds on top of the navbar/home-card/quick-card rules already defined in Home.css. */ 
+/* Shared styles for the secondary pages (Trips, Currency, Compare Trips, Notifications, Documents, Safety & Health, Profile). Builds on top of the navbar/home-card/quick-card rules already defined in Home.css. */
 
-.page-title { 
+.loader-container {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: var(--nav-bg);
+}
+
+.loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+}
+
+.loader-content i {
+  color: var(--teal);
+  font-size: 2rem;
+}
+
+.page-title {
   font-family: var(--font-heading); 
   font-size: 2.4rem; 
   font-weight: 400; 

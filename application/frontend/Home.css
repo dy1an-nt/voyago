@@ -155,123 +155,6 @@ input {
   color: var(--white);
 }
 
-/* profile dropdown */
-
-.profile-dropdown {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.profile-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  padding: 0;
-
-  border: none;
-
-  background: transparent;
-  color: var(--white);
-
-  font-family: Arial, sans-serif;
-  font-size: 0.9rem;
-
-  cursor: pointer;
-}
-
-.profile-icon {
-  width: 34px;
-  height: 34px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  border-radius: 50%;
-
-  background: #a8adb1;
-}
-
-.profile-icon i {
-  color: var(--white);
-  font-size: 1rem;
-}
-
-.profile-arrow {
-  color: var(--white);
-  font-size: 0.7rem;
-
-  transition: transform 0.2s ease;
-}
-
-.profile-button[aria-expanded="true"] .profile-arrow {
-  transform: rotate(180deg);
-}
-
-.profile-menu {
-  position: absolute;
-  top: calc(100% + 14px);
-  right: 0;
-  z-index: 1200;
-
-  width: 130px;
-
-  overflow: hidden;
-
-  padding: 7px 0;
-
-  visibility: hidden;
-  opacity: 0;
-
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 6px;
-
-  background: rgba(25, 48, 77, 0.98);
-
-  box-shadow: 0 15px 32px rgba(0, 0, 0, 0.4);
-
-  transform: translateY(-8px);
-
-  pointer-events: none;
-
-  transition:
-    visibility 0.2s ease,
-    opacity 0.2s ease,
-    transform 0.2s ease;
-}
-
-.profile-menu.show {
-  visibility: visible;
-  opacity: 1;
-
-  transform: translateY(0);
-
-  pointer-events: auto;
-}
-
-.profile-menu a {
-  display: block;
-
-  padding: 11px 10px;
-
-  color: var(--white);
-  text-decoration: none;
-
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 700;
-
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.profile-menu a:hover {
-  background: rgba(111, 227, 229, 0.14);
-  color: var(--teal);
-}
-
 /* home page */
 
 .home-page {
@@ -792,7 +675,7 @@ input {
     order: 1;
   }
 
-  .profile-dropdown {
+  .user-menu {
     order: 2;
 
     margin-left: auto;
@@ -817,10 +700,6 @@ input {
     margin-left: 0;
   }
 
-  .profile-menu {
-    top: calc(100% + 10px);
-  }
-
   .home-page {
     padding: 40px 15px;
   }
@@ -843,10 +722,6 @@ input {
 
   .nav-links {
     gap: 20px;
-  }
-
-  .profile-menu {
-    width: 135px;
   }
 
   .welcome-text h1 {
@@ -881,10 +756,6 @@ input {
 }
 
 @media (max-width: 420px) {
-  .profile-button>span:not(.profile-icon) {
-    display: none;
-  }
-
   .welcome-text h1 {
     font-size: 2.35rem;
   }
