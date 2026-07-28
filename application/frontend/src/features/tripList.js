@@ -135,6 +135,12 @@ function createManageTripCard(trip, template, onDeleted) {
     button.disabled = true;
     try {
       if (trip.tripId) await deleteDatabaseTrip(trip.tripId);
+      if (trip.tripId) {
+        localStorage.removeItem(`voyagoTripContext:${trip.tripId}`);
+        localStorage.removeItem(`voyagoAccommodation:${trip.tripId}`);
+        localStorage.removeItem(`voyagoFlightRecommendation:${trip.tripId}`);
+        sessionStorage.removeItem(`voyagoAccommodationRecommendations:${trip.tripId}`);
+      }
       writeTrips(readTrips().filter((savedTrip) => savedTrip.id !== trip.id && savedTrip.tripId !== trip.tripId));
       card.remove();
       onDeleted();

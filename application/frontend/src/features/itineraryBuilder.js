@@ -130,6 +130,18 @@ export async function buildAuthenticatedItinerary(input, { onProgress = () => {}
     onProgress(94, "Finalizing your journey...");
     sessionStorage.setItem("voyagoTripId", String(tripId));
     sessionStorage.setItem("voyagoRecommendationModel", result.model || "Gemini");
+    // Keep wizard-only values with the trip they belong to. A single set of
+    // sessionStorage keys always describes the newest trip and causes older
+    // cards to display that trip's flight and budget information.
+    localStorage.setItem(`voyagoTripContext:${tripId}`, JSON.stringify({
+      destination: context.destination,
+      startDate: context.startDate,
+      endDate: context.endDate,
+      budget: Number(context.budget),
+      travelers: Math.max(1, Number(context.travelers) || 1),
+      currentLocation: context.currentLocation,
+      interests: Array.isArray(context.interests) ? context.interests : [],
+    }));
     saveWizardTrip({
       destination: context.destination,
       startDate: context.startDate,
