@@ -106,6 +106,17 @@ export async function convertCurrency(amount, from, to) {
     return data.result;
 }
 
+export async function fetchCurrencies() {
+    const response = await fetch(`${API_BASE_URL}/currency`);
+
+    if (!response.ok) {
+        throw new Error("Currency list request failed.");
+    }
+
+    const data = await response.json();
+    return Array.isArray(data.results) ? data.results : [];
+}
+
 export async function registerAccount({ name, email, username, password }) {
     const response = await fetch(API_BASE_URL + "/auth/register", {
         method: "POST",

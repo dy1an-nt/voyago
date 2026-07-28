@@ -246,6 +246,15 @@ input {
 
   font-size: 0.7rem;
   font-weight: 700;
+
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.currency-label:hover {
+  border-color: var(--teal);
+  color: var(--teal);
 }
 
 .currency-label .flag {
