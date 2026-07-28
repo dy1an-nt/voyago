@@ -140,34 +140,7 @@ input {
   transform: translateY(-1px);
 }
 
-.profile-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  border: none;
-
-  background: transparent;
-  color: var(--white);
-
-  font-size: 0.9rem;
-
-  cursor: pointer;
-}
-
-.profile-icon {
-  width: 30px;
-  height: 30px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  border-radius: 50%;
-
-  background: rgba(255, 255, 255, 0.82);
-  color: #7a8792;
-}
+/* the navbar profile dropdown lives in the shared ProfileMenu.css */
 
 /* page container*/
 
@@ -236,13 +209,68 @@ input {
 
 .notifications-header {
   margin-bottom: 9px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 
 .notifications-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 400;
   line-height: 1;
+}
+
+.unread-badge {
+  min-width: 30px;
+
+  padding: 4px 10px;
+  border-radius: 999px;
+
+  background: var(--teal);
+  color: #14273e;
+
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mark-all-read-button {
+  padding: 9px 16px;
+
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--white);
+
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.mark-all-read-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--teal);
+}
+
+.mark-all-read-button:disabled {
+  cursor: progress;
+  opacity: 0.6;
 }
 
 /*notification container*/
@@ -308,6 +336,30 @@ input {
   background: var(--teal);
 }
 
+/*list states*/
+
+.notification-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 28px 44px;
+
+  color: rgba(255, 255, 255, 0.82);
+
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+}
+
+/* an explicit display always beats the UA's [hidden] { display: none } */
+.notification-state[hidden] {
+  display: none;
+}
+
+.notification-error {
+  color: #ffc9c9;
+}
+
 /*notification item*/
 
 .notification-item {
@@ -322,6 +374,43 @@ input {
 
 .notification-item:last-child {
   border-bottom: none;
+}
+
+/* unread notifications get a teal rail so they stand out from read ones */
+.notification-item[data-read="false"] {
+  border-left: 3px solid var(--teal);
+
+  padding-left: 41px;
+
+  background: rgba(111, 227, 229, 0.07);
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+
+  margin-top: 14px;
+}
+
+.mark-read-button {
+  border: none;
+
+  background: transparent;
+  color: var(--teal);
+
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+
+  cursor: pointer;
+}
+
+.mark-read-button:disabled {
+  cursor: progress;
+  opacity: 0.6;
 }
 
 .sender-avatar {
@@ -375,63 +464,15 @@ input {
   white-space: nowrap;
 }
 
-/*shared trip*/
-
-.shared-trip-content {
-  display: grid;
-  grid-template-columns: 1fr 350px;
-  align-items: center;
-  gap: 45px;
-
-  margin-top: 22px;
-}
-
-.shared-trip-details h3 {
-  margin-bottom: 8px;
-
-  font-family: var(--font-heading);
-  font-size: 1.75rem;
-  font-weight: 400;
-}
-
-.trip-date {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-
-  margin-bottom: 17px;
-
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.trip-date span {
-  width: 1px;
-  height: 13px;
-
-  background: rgba(255, 255, 255, 0.68);
-}
+/*notification body*/
 
 .shared-message {
-  margin-bottom: 23px;
+  margin-top: 10px;
 
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.5;
-}
-
-.shared-trip-content img {
-  width: 100%;
-  height: 180px;
-
-  display: block;
-
-  border-radius: 15px;
-
-  object-fit: cover;
 }
 
 .view-trip-button {
@@ -471,30 +512,6 @@ input {
   transform: translateY(-2px);
 }
 
-/*document notification*/
-
-.document-notification {
-  min-height: 160px;
-}
-
-.document-name {
-  display: inline-block;
-
-  margin-top: 10px;
-
-  color: var(--white);
-  text-decoration: none;
-
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.document-name:hover {
-  color: var(--teal);
-  text-decoration: underline;
-}
-
 /*responsive*/
 
 @media (max-width: 1200px) {
@@ -517,11 +534,6 @@ input {
 
   .nav-links a {
     font-size: 1.1rem;
-  }
-
-  .shared-trip-content {
-    grid-template-columns: 1fr 290px;
-    gap: 30px;
   }
 }
 
@@ -550,23 +562,11 @@ input {
   .notifications-glass {
     padding: 25px 28px 40px;
   }
-
-  .shared-trip-content {
-    grid-template-columns: 1fr;
-  }
-
-  .shared-trip-content img {
-    max-width: 500px;
-  }
 }
 
 @media (max-width: 650px) {
   .nav-logo img {
     width: 85px;
-  }
-
-  .profile-button span:not(.profile-icon) {
-    display: none;
   }
 
   .notifications-header h1 {
@@ -598,10 +598,6 @@ input {
   .notification-time {
     order: -1;
   }
-
-  .shared-trip-content img {
-    height: 200px;
-  }
 }
 
 @media (max-width: 460px) {
@@ -632,10 +628,6 @@ input {
 
   .notification-item {
     padding: 18px 15px;
-  }
-
-  .shared-trip-content img {
-    height: 165px;
   }
 
   .view-trip-button {
