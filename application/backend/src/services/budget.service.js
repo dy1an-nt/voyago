@@ -21,13 +21,27 @@ async function assertExists(tripId) {
   return budget;
 }
 
-// Sum of active (non-Cancelled) expense amounts against this budget. Expenses
-// are assumed to share the budget's currency (no exchange-rate conversion).
-async function getSpent(budgetId) {
+// Sum of active (non-Cancelled) expense amounts against this budget, in the
+// budget's own currency. An expense recorded in a different currency carries
+// an exchange_rate_id set at write time (see expense.service.js), and gets
+// converted here via that stored rate; expense_rate_id is NULL exactly when
+// the expense already shares the budget's currency, so it's summed as-is.
+async function getSpent(budgetId, { excludeExpenseId } = {}) {
+  const params = [budgetId];
+  let excludeClause = "";
+  if (excludeExpenseId !== undefined) {
+    excludeClause = " AND e.expense_id <> ?";
+    params.push(excludeExpenseId);
+  }
+
   const [rows] = await pool.execute(
-    `SELECT COALESCE(SUM(amount), 0) AS spent FROM Expense
-     WHERE budget_id = ? AND expense_status <> 'Cancelled'`,
-    [budgetId]
+    `SELECT COALESCE(SUM(
+       CASE WHEN e.exchange_rate_id IS NULL THEN e.amount ELSE e.amount * er.rate_value END
+     ), 0) AS spent
+     FROM Expense e
+     LEFT JOIN ExchangeRate er ON er.exchange_rate_id = e.exchange_rate_id
+     WHERE e.budget_id = ? AND e.expense_status <> 'Cancelled'${excludeClause}`,
+    params
   );
   return Number(rows[0].spent);
 }

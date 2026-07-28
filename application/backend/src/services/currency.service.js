@@ -18,7 +18,8 @@ async function listCurrencies() {
 
 async function getCachedRate(fromCurrency, toCurrency) {
   const [rows] = await pool.execute(
-    `SELECT rate_value AS rate, source_name AS sourceName, retrieved_at AS retrievedAt
+    `SELECT exchange_rate_id AS exchangeRateId, rate_value AS rate,
+            source_name AS sourceName, retrieved_at AS retrievedAt
      FROM ExchangeRate
      WHERE base_currency_code = ? AND target_currency_code = ?
      ORDER BY retrieved_at DESC
@@ -29,12 +30,13 @@ async function getCachedRate(fromCurrency, toCurrency) {
 }
 
 async function persistRate(fromCurrency, toCurrency, rate, sourceName) {
-  await pool.execute(
+  const [result] = await pool.execute(
     `INSERT INTO ExchangeRate
        (base_currency_code, target_currency_code, rate_value, source_name, retrieved_at)
      VALUES (?, ?, ?, ?, NOW())`,
     [fromCurrency, toCurrency, rate, sourceName]
   );
+  return result.insertId;
 }
 
 // Converts `amount` from `fromCurrency` to `toCurrency`. Tries the live
@@ -104,4 +106,39 @@ async function convert(amount, fromCurrency, toCurrency) {
   }
 }
 
-module.exports = { listCurrencies, convert };
+// Like convert(), but returns the ExchangeRate row actually used (its ID,
+// not just the numeric rate) so callers that need to persist a reference to
+// the rate - e.g. an Expense recorded in a currency other than its budget's -
+// can store a real exchange_rate_id instead of just a computed number.
+// Unlike convert()'s fire-and-forget cache write, the live-fetch path here
+// awaits the insert so the returned ID is guaranteed to exist.
+async function getRateId(fromCurrency, toCurrency) {
+  if (fromCurrency === toCurrency) {
+    return { rate: 1, exchangeRateId: null, source: "live", retrievedAt: new Date().toISOString() };
+  }
+
+  try {
+    const { rates, fetchedAt } = await exchangeRateAdapter.getRates(fromCurrency);
+    const rate = rates[toCurrency];
+    if (rate == null) {
+      throw new AppError(502, `No exchange rate available for ${fromCurrency} -> ${toCurrency}`);
+    }
+
+    const exchangeRateId = await persistRate(fromCurrency, toCurrency, rate, "ExchangeRate-API");
+    return { rate, exchangeRateId, source: "live", retrievedAt: fetchedAt };
+  } catch (err) {
+    const cached = await getCachedRate(fromCurrency, toCurrency);
+    if (cached) {
+      return {
+        rate: Number(cached.rate),
+        exchangeRateId: cached.exchangeRateId,
+        source: "cached",
+        retrievedAt: cached.retrievedAt,
+      };
+    }
+
+    return { rate: null, exchangeRateId: null, source: "unavailable", retrievedAt: null };
+  }
+}
+
+module.exports = { listCurrencies, convert, getRateId };
