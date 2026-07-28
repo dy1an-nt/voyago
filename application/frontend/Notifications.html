@@ -113,20 +113,23 @@
 
       <!-- breadcrumb -->
       <div class="breadcrumb">
-        <a href="./Trips.html">Trips</a>
+        <a href="./Home.html">Home</a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./Trips.html">Group</a>
-
-        <i class="fa-solid fa-chevron-right"></i>
-
-        <span>Japan Trip</span>
+        <span>Notifications</span>
       </div>
 
       <!-- page header -->
       <header class="notifications-header">
-        <h1>Notifications</h1>
+        <h1>
+          Notifications
+          <span class="unread-badge" data-unread-count hidden>0</span>
+        </h1>
+
+        <button class="mark-all-read-button" type="button" data-mark-all-read hidden>
+          Mark all as read
+        </button>
       </header>
 
       <!-- notification container -->
@@ -134,9 +137,9 @@
 
         <!-- notification tabs -->
         <nav class="notification-tabs">
-          <button class="active" type="button">All</button>
-          <button type="button">Trips</button>
-          <button type="button">Updates</button>
+          <button class="active" type="button" data-notification-tab="all">All</button>
+          <button type="button" data-notification-tab="trips">Trips</button>
+          <button type="button" data-notification-tab="updates">Updates</button>
         </nav>
 
         <!-- shared trip notification -->
