@@ -22,6 +22,10 @@
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./TripTypes.css">
+  <link rel="stylesheet" href="./ProfileMenu.css">
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
 </head>
 
 <body>
@@ -72,15 +76,24 @@
       </a>
     </div>
 
-    <button class="profile-button" type="button">
-      <span class="profile-icon">
-        <i class="fa-solid fa-user"></i>
-      </span>
+    <div class="user-menu">
+      <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+        <span class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </span>
 
-      <span>DZ</span>
+        Guest
 
-      <i class="fa-solid fa-chevron-down"></i>
-    </button>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+
+      <div class="user-dropdown" hidden>
+        <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+        <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+        <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+      </div>
+    </div>
 
   </nav>
 
@@ -176,7 +189,7 @@
 
           </div>
 
-          <a href="./CreateTrip.html" class="trip-button">
+          <a href="./Destination.html" class="trip-button">
             Plan Solo Trip
           </a>
 
@@ -224,7 +237,7 @@
 
           </div>
 
-          <a href="./CreateTrip.html" class="trip-button">
+          <a href="./Destination.html" class="trip-button">
             Plan Group Trip
           </a>
 
@@ -272,7 +285,7 @@
 
           </div>
 
-          <a href="./SharedTrips.html" class="trip-button">
+          <a href="./SharedTrip.html" class="trip-button">
             View Shared Trips
           </a>
 
