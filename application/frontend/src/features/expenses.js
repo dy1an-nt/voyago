@@ -14,9 +14,11 @@ function renderSummary(budget) {
   const ceiling = document.getElementById("budget_ceiling");
   const spent = document.getElementById("budget_spent");
   const remaining = document.getElementById("budget_remaining");
+  const currencyCode = document.getElementById("expense_currency_code");
   if (ceiling) ceiling.textContent = money(budget.budgetCeiling, budget.currencyCode);
   if (spent) spent.textContent = money(budget.spent, budget.currencyCode);
   if (remaining) remaining.textContent = money(budget.remaining, budget.currencyCode);
+  if (currencyCode) currencyCode.textContent = budget.currencyCode;
 }
 
 function expenseCard(template, expense, budgetCurrencyCode) {
@@ -69,6 +71,9 @@ export async function initExpenses() {
     if (empty) empty.textContent = "No trip selected — start from your Trips page.";
     return;
   }
+
+  const convertLink = document.getElementById("convert_currency_link");
+  if (convertLink) convertLink.href = `./CurrencySelection.html?tripId=${encodeURIComponent(tripId)}`;
 
   async function refresh() {
     loading?.removeAttribute("hidden");

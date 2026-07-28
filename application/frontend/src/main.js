@@ -14,6 +14,8 @@ import { initNotifications } from "./features/notifications.js";
 import { initExpenses } from "./features/expenses.js";
 import { initProfile } from "./features/profile.js";
 import { initDashboard } from "./features/dashboard.js";
+import { initCurrencySelection } from "./features/currencySelection.js";
+import { initConversionResults } from "./features/conversionResults.js";
 
 // Every page loads this same bundle, so most of these features find none of
 // their markup on any given page. Isolating each one keeps a failure in a
@@ -36,6 +38,8 @@ const FEATURES = [
     initExpenses,
     initProfile,
     initDashboard,
+    initCurrencySelection,
+    initConversionResults,
 ];
 
 document.addEventListener("DOMContentLoaded", async () => {
