@@ -250,6 +250,18 @@ export async function fetchDatabaseTrips() {
     return authenticatedRequest("/trips");
 }
 
+export async function fetchExpenses(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/expenses`);
+}
+
+export async function createExpense(tripId, expense) {
+    return authenticatedRequest(`/trips/${tripId}/expenses`, { method: "POST", body: expense });
+}
+
+export async function deleteExpense(tripId, expenseId) {
+    return authenticatedRequest(`/trips/${tripId}/expenses/${expenseId}`, { method: "DELETE" });
+}
+
 export async function fetchNotifications() {
     return authenticatedRequest("/notifications");
 }
