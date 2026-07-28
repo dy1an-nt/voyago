@@ -3,20 +3,37 @@ import { fetchDatabaseTrip, fetchRoundTripFlight } from "../api/client.js";
 const OTHER_TRIP_COSTS = 1400 + 750 + 900 + 350;
 const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
 
+function tripContextKey(tripId) {
+  return `voyagoTripContext:${tripId}`;
+}
+
+function flightResultKey(tripId) {
+  return `${FLIGHT_RESULT_KEY}:${tripId}`;
+}
+
+function savedTripContext(tripId) {
+  if (!tripId) return {};
+  try {
+    return JSON.parse(localStorage.getItem(tripContextKey(tripId)) || "{}") || {};
+  } catch {
+    return {};
+  }
+}
+
 function sessionValue(key) {
   return sessionStorage.getItem(key) || "";
 }
 
-function tripContext(trip) {
+function tripContext(trip, saved = {}) {
   const description = String(trip?.description || "");
   const originMatch = description.match(/\sfrom\s(.+?)\.?$/i);
   const travelerMatch = description.match(/for\s(\d+)\straveler/i);
   return {
-    origin: (sessionValue("voyagoCurrentLocation") || originMatch?.[1] || "").replace(/\.$/, ""),
-    destination: trip?.destinations?.[0]?.city || sessionValue("voyagoDestination"),
-    departDate: String(trip?.startDate || sessionValue("voyagoStartDate")).slice(0, 10),
-    returnDate: String(trip?.endDate || sessionValue("voyagoEndDate")).slice(0, 10),
-    adults: Math.max(1, Number(sessionValue("voyagoTravelers") || travelerMatch?.[1]) || 1),
+    origin: (saved.currentLocation || originMatch?.[1] || "").replace(/\.$/, ""),
+    destination: trip?.destinations?.[0]?.city || saved.destination || "",
+    departDate: String(trip?.startDate || saved.startDate || "").slice(0, 10),
+    returnDate: String(trip?.endDate || saved.endDate || "").slice(0, 10),
+    adults: Math.max(1, Number(saved.travelers || travelerMatch?.[1]) || 1),
   };
 }
 
@@ -60,7 +77,7 @@ function setBudgetRow(label, text) {
   });
 }
 
-function renderRecommendation(result, context) {
+function renderRecommendation(result, context, tripBudget) {
   const outbound = result.outbound;
   const inbound = result.return;
   const carrier = outbound.carrier === inbound.carrier
@@ -79,7 +96,7 @@ function renderRecommendation(result, context) {
   const flightBudget = document.getElementById("budget_flight");
   if (flightBudget) flightBudget.dataset.amount = String(Number(result.totalPrice) || 0);
 
-  const budget = Number(sessionValue("voyagoBudget"));
+  const budget = Number(tripBudget);
   const estimatedTotal = OTHER_TRIP_COSTS + Number(result.totalPrice);
   setBudgetRow("Estimated Total", formatMoney(estimatedTotal, result.currency));
   if (Number.isFinite(budget)) {
@@ -97,19 +114,20 @@ export async function initFlightRecommendation() {
   const panel = document.getElementById("flight_recommendation");
   if (!panel) return;
   const status = document.getElementById("flight_status");
-  const cached = sessionStorage.getItem(FLIGHT_RESULT_KEY);
+  const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionValue("voyagoTripId");
+  const saved = savedTripContext(tripId);
+  const cached = tripId ? localStorage.getItem(flightResultKey(tripId)) : null;
   if (cached) {
     try {
       const prepared = JSON.parse(cached);
-      renderRecommendation(prepared.result, prepared.request);
+      renderRecommendation(prepared.result, prepared.request, saved.budget || sessionValue("voyagoBudget"));
       panel.setAttribute("aria-busy", "false");
       return;
     } catch (error) {
-      sessionStorage.removeItem(FLIGHT_RESULT_KEY);
+      localStorage.removeItem(flightResultKey(tripId));
     }
   }
   let trip = null;
-  const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionValue("voyagoTripId");
   if (tripId && localStorage.getItem("token")) {
     try {
       trip = await fetchDatabaseTrip(tripId);
@@ -117,7 +135,7 @@ export async function initFlightRecommendation() {
       // Session storage still provides the just-created trip context.
     }
   }
-  const context = tripContext(trip);
+  const context = tripContext(trip, saved);
   const missing = Object.entries(context).filter(([key, value]) => key !== "adults" && !value).map(([key]) => key);
   if (missing.length) {
     status.dataset.state = "error";
@@ -130,7 +148,7 @@ export async function initFlightRecommendation() {
 
   try {
     const result = await fetchRoundTripFlight(context);
-    renderRecommendation(result, context);
+    renderRecommendation(result, context, saved.budget || sessionValue("voyagoBudget"));
   } catch (error) {
     status.dataset.state = "error";
     status.textContent = error.message;
