@@ -171,4 +171,11 @@ async function getReadinessByName(name, deps = {}) {
   };
 }
 
-module.exports = { search, getPopular, getSummaryByName, getReadinessByName };
+module.exports = {
+  search,
+  getPopular,
+  getSummaryByName,
+  getReadinessByName,
+  getSafetyAdvisories,
+  getHealthRequirements,
+};
