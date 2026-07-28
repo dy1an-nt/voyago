@@ -13,6 +13,10 @@ let cancelled = false;
 
 const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
 
+function flightResultKey(tripId) {
+  return `${FLIGHT_RESULT_KEY}:${tripId}`;
+}
+
 function accommodationResultKey(tripId) {
   return `voyagoAccommodationRecommendations:${tripId}`;
 }
@@ -41,8 +45,7 @@ async function prepareFlight(pendingTrip) {
   while (!cancelled) {
     try {
       const result = await fetchRoundTripFlight(request);
-      sessionStorage.setItem(FLIGHT_RESULT_KEY, JSON.stringify({ request, result }));
-      return;
+      return { request, result };
     } catch (error) {
       attempt += 1;
       const retryable = error.status === 429 || error.status >= 500 || !error.status;
@@ -122,7 +125,7 @@ async function startBuild() {
     // Flight lookup and itinerary generation are independent. Start them
     // together so provider latency does not get added after itinerary latency.
     const flightPromise = prepareFlight(pendingTrip).then(
-      () => ({ error: null }),
+      (prepared) => ({ error: null, prepared }),
       (error) => ({ error })
     );
     const tripId = await buildAuthenticatedItinerary(pendingTrip, {
@@ -137,6 +140,7 @@ async function startBuild() {
     const [flightOutcome, accommodationOutcome] = await Promise.all([flightPromise, accommodationPromise]);
     if (flightOutcome.error) throw flightOutcome.error;
     if (accommodationOutcome.error) throw accommodationOutcome.error;
+    localStorage.setItem(flightResultKey(tripId), JSON.stringify(flightOutcome.prepared));
     if (cancelled) return;
     updateProgress(100, "Your itinerary is ready!");
     sessionStorage.removeItem("voyagoPendingTrip");

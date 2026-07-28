@@ -11,9 +11,11 @@ import { initFlightRecommendation } from "./features/flightRecommendation.js";
 import { initItineraryAdvisories } from "./features/itineraryAdvisories.js";
 import { initAccommodationRecommendation } from "./features/accommodationRecommendation.js";
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     initTripLists();
-    initItineraryHeader();
+    // Hydrate the selected trip before flight, accommodation, and budget
+    // components read context from storage.
+    await initItineraryHeader();
     initDatabaseItinerary();
     initDestinationSearch();
     initDestinationSummary();

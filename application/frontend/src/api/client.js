@@ -191,6 +191,10 @@ export async function createTripBudget(tripId, payload) {
     return authenticatedRequest(`/trips/${tripId}/budget`, { method: "POST", body: payload });
 }
 
+export async function fetchTripBudget(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/budget`);
+}
+
 export async function addTripInterest(tripId, keyword) {
     return authenticatedRequest(`/trips/${tripId}/interests`, {
         method: "POST",
