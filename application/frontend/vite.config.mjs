@@ -1,17 +1,33 @@
 import { defineConfig } from "vite";
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import path from "node:path";
 
-// TODO: update entries as pages get added/restructured.
+const root = fileURLToPath(new URL(".", import.meta.url));
+
+// Directories (relative to this file) that hold buildable pages.
+const PAGE_DIRS = [".", "Info_html"];
+
+// Every .html page is a build entry. These are discovered rather than
+// hand-listed: the previous hand-maintained list silently fell behind as pages
+// were added, so most of the site was missing from `npm run build` output.
+function htmlEntries() {
+  const entries = {};
+  for (const dir of PAGE_DIRS) {
+    for (const file of readdirSync(path.join(root, dir))) {
+      if (!file.endsWith(".html")) continue;
+      // "./Home.html" -> "Home", "Info_html/FAQ.html" -> "Info_html/FAQ"
+      const name = path.posix.join(dir === "." ? "" : dir, path.basename(file, ".html"));
+      entries[name] = path.join(root, dir, file);
+    }
+  }
+  return entries;
+}
+
 export default defineConfig({
   build: {
     rollupOptions: {
-      input: {
-        main: fileURLToPath(new URL("./index.html", import.meta.url)),
-        destination: fileURLToPath(new URL("./Destination.html", import.meta.url)),
-        itinerary: fileURLToPath(new URL("./Itinerary.html", import.meta.url)),
-        loading: fileURLToPath(new URL("./Loading.html", import.meta.url)),
-        currency: fileURLToPath(new URL("./Currency.html", import.meta.url)),
-      },
+      input: htmlEntries(),
     },
   },
 });

@@ -1,0 +1,95 @@
+/* Shared navbar profile dropdown.
+   Pair with `initProfileMenu` (src/features/profileMenu.js, loaded via
+   src/main.js), which fills in the signed-in traveler's initials and wires the
+   open/close behaviour. Relies on --white / --teal / --nav-bg from the host
+   page's :root. */
+
+.user-menu {
+  position: relative;
+}
+
+.user-menu .user-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  border: none;
+
+  background: transparent;
+  color: var(--white);
+
+  font-family: inherit;
+  font-size: 0.9rem;
+
+  cursor: pointer;
+}
+
+.user-menu .profile-circle {
+  width: 30px;
+  height: 30px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.82);
+  color: #7a8792;
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+
+  min-width: 190px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+
+  background: var(--nav-bg);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+
+  padding: 8px;
+  z-index: 1001;
+}
+
+/* an explicit display always beats the UA's [hidden] { display: none } */
+.user-dropdown[hidden] {
+  display: none;
+}
+
+.user-dropdown a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px 12px;
+  border-radius: 6px;
+
+  color: var(--white);
+  text-decoration: none;
+
+  font-family: var(--font-body, inherit);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.user-dropdown a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--teal);
+}
+
+/* collapse to the avatar + chevron on narrow screens */
+@media (max-width: 650px) {
+  .user-menu .user-link {
+    font-size: 0;
+    gap: 6px;
+  }
+
+  .user-menu .user-link i,
+  .user-menu .user-link .profile-circle {
+    font-size: 0.9rem;
+  }
+}

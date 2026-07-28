@@ -10,20 +10,37 @@ import { initDatabaseItinerary } from "./features/databaseItinerary.js";
 import { initFlightRecommendation } from "./features/flightRecommendation.js";
 import { initItineraryAdvisories } from "./features/itineraryAdvisories.js";
 import { initAccommodationRecommendation } from "./features/accommodationRecommendation.js";
+import { initNotifications } from "./features/notifications.js";
+
+// Every page loads this same bundle, so most of these features find none of
+// their markup on any given page. Isolating each one keeps a failure in a
+// feature that doesn't belong to this page from taking down the ones that do
+// — the navbar profile menu in particular, which every page needs.
+const FEATURES = [
+    initTripLists,
+    initItineraryHeader,
+    initDatabaseItinerary,
+    initDestinationSearch,
+    initDestinationSummary,
+    initAuthModals,
+    initSiteSearch,
+    initProfileMenu,
+    initCurrencyConverter,
+    initFlightRecommendation,
+    initItineraryAdvisories,
+    initAccommodationRecommendation,
+    initNotifications,
+];
 
 document.addEventListener("DOMContentLoaded", async () => {
-    initTripLists();
-    // Hydrate the selected trip before flight, accommodation, and budget
-    // components read context from storage.
-    await initItineraryHeader();
-    initDatabaseItinerary();
-    initDestinationSearch();
-    initDestinationSummary();
-    initAuthModals();
-    initSiteSearch();
-    initProfileMenu();
-    initCurrencyConverter();
-    initFlightRecommendation();
-    initItineraryAdvisories();
-    initAccommodationRecommendation();
+    for (const init of FEATURES) {
+        try {
+            // initItineraryHeader hydrates the selected trip; awaiting it
+            // (a no-op await for the sync features) lets flight,
+            // accommodation, and budget components read that context.
+            await init();
+        } catch (error) {
+            console.error(`${init.name} failed to initialize:`, error);
+        }
+    }
 });

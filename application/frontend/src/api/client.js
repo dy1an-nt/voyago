@@ -157,7 +157,7 @@ function extractApiError(data, fallback) {
 async function authenticatedRequest(path, { method = "GET", body } = {}) {
     const token = localStorage.getItem("token");
     if (!token) {
-        throw new Error("Please log in before building an itinerary.");
+        throw new Error("Please log in to continue.");
     }
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -248,6 +248,21 @@ export async function fetchAccommodationRecommendations(tripId, travelers = 1) {
 
 export async function fetchDatabaseTrips() {
     return authenticatedRequest("/trips");
+}
+
+export async function fetchNotifications() {
+    return authenticatedRequest("/notifications");
+}
+
+export async function markNotificationRead(notificationId, isRead = true) {
+    return authenticatedRequest(`/notifications/${notificationId}/read`, {
+        method: "PATCH",
+        body: { isRead },
+    });
+}
+
+export async function markAllNotificationsRead() {
+    return authenticatedRequest("/notifications/read-all", { method: "PATCH" });
 }
 
 export async function fetchRoundTripFlight({ origin, destination, departDate, returnDate, adults = 1 }) {
