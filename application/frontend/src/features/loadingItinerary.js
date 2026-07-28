@@ -21,12 +21,18 @@ function accommodationResultKey(tripId) {
   return `voyagoAccommodationRecommendations:${tripId}`;
 }
 
+// Accommodation is a nice-to-have on top of an itinerary, not a requirement
+// of one - unlike flights (which the itinerary is built around), a missing
+// or unavailable hotel provider should never block finishing the trip.
+// initAccommodationRecommendation() already renders nothing when
+// recommendations is empty, so storing that empty result is safe.
 async function prepareAccommodations(tripId, travelers = 1) {
-  const result = await fetchAccommodationRecommendations(tripId, Math.max(1, Number(travelers) || 1));
-  if (!Array.isArray(result?.recommendations) || result.recommendations.length === 0) {
-    throw new Error("Accommodation recommendations are unavailable right now.");
+  try {
+    const result = await fetchAccommodationRecommendations(tripId, Math.max(1, Number(travelers) || 1));
+    sessionStorage.setItem(accommodationResultKey(tripId), JSON.stringify(result));
+  } catch (error) {
+    console.error("Accommodation recommendations unavailable:", error.message);
   }
-  sessionStorage.setItem(accommodationResultKey(tripId), JSON.stringify(result));
 }
 
 function wait(ms) {
@@ -133,13 +139,13 @@ async function startBuild() {
     });
     if (cancelled) return;
     updateProgress(92, "Preparing flights and accommodations...");
-    const accommodationPromise = prepareAccommodations(tripId, pendingTrip.travelers).then(
-      () => ({ error: null }),
-      (error) => ({ error })
-    );
-    const [flightOutcome, accommodationOutcome] = await Promise.all([flightPromise, accommodationPromise]);
+    // prepareAccommodations never rejects (accommodation is optional), so it
+    // only needs to run alongside the flight lookup, not be raced for errors.
+    const [flightOutcome] = await Promise.all([
+      flightPromise,
+      prepareAccommodations(tripId, pendingTrip.travelers),
+    ]);
     if (flightOutcome.error) throw flightOutcome.error;
-    if (accommodationOutcome.error) throw accommodationOutcome.error;
     localStorage.setItem(flightResultKey(tripId), JSON.stringify(flightOutcome.prepared));
     if (cancelled) return;
     updateProgress(100, "Your itinerary is ready!");
