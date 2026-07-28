@@ -3,6 +3,7 @@ const AppError = require("../utils/AppError");
 const mapDbError = require("../utils/dbErrors");
 const itineraryService = require("./itinerary.service");
 const tripDestinationService = require("./tripDestination.service");
+const notificationService = require("./notification.service");
 
 const PLANNING_STATUS_ID = 1;
 
@@ -94,6 +95,15 @@ async function create(travelerId, { name, description, startDate, endDate, desti
   } finally {
     conn.release();
   }
+
+  await notificationService.notifyQuietly({
+    travelerId,
+    tripId,
+    notificationType: "Trip Status",
+    title: `${name} is being planned`,
+    message: "Your trip was created. Add itinerary items and a budget to finish planning it.",
+  });
+
   return getDetail(travelerId, tripId);
 }
 
@@ -145,7 +155,17 @@ async function updateStatus(travelerId, tripId, statusId) {
   if (result.affectedRows === 0) {
     throw new AppError(404, "Trip not found");
   }
-  return getById(travelerId, tripId);
+
+  const trip = await getById(travelerId, tripId);
+  await notificationService.notifyQuietly({
+    travelerId,
+    tripId,
+    notificationType: "Trip Status",
+    title: `${trip.name} is now ${trip.status}`,
+    message: `The status of your trip changed to ${trip.status}.`,
+  });
+
+  return trip;
 }
 
 // FK cascades clean up TripDestination, ItineraryItem, Budget, etc.
