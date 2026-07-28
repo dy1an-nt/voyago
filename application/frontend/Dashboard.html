@@ -89,6 +89,11 @@
 
       <h1>Dashboard Overview</h1>
 
+      <p id="dashboard_loading" role="status" aria-live="polite" hidden>Loading your dashboard…</p>
+      <p id="dashboard_error" role="alert" aria-live="polite" hidden></p>
+
+      <div id="dashboard_content" hidden>
+
       <div class="dashboard-layout">
 
         <!-- left side -->
@@ -100,7 +105,7 @@
             <article class="stat-card">
               <div>
                 <h2>Trips</h2>
-                <p class="stat-number">2</p>
+                <p class="stat-number" id="stat_total_trips">0</p>
                 <p class="stat-label">Total Trips</p>
               </div>
 
@@ -112,7 +117,7 @@
             <article class="stat-card">
               <div>
                 <h2>In Progress</h2>
-                <p class="stat-number">1</p>
+                <p class="stat-number" id="stat_in_progress">0</p>
                 <p class="stat-label">Active Trips</p>
               </div>
 
@@ -124,7 +129,7 @@
             <article class="stat-card">
               <div>
                 <h2>Upcoming</h2>
-                <p class="stat-number">1</p>
+                <p class="stat-number" id="stat_upcoming">0</p>
                 <p class="stat-label">Trips</p>
               </div>
 
@@ -136,7 +141,7 @@
             <article class="stat-card">
               <div>
                 <h2>Budget Overview</h2>
-                <p class="stat-money">$999.00</p>
+                <p class="stat-money" id="stat_total_spent">$0.00</p>
                 <p class="stat-label">Total Spent</p>
               </div>
             </article>
@@ -153,7 +158,7 @@
               <div class="progress-content">
 
                 <div class="progress-left">
-                  <p class="progress-percent">33%</p>
+                  <p class="progress-percent" id="progress_percent">0%</p>
 
                   <ul class="legend">
                     <li>
@@ -170,15 +175,10 @@
                       <span class="dot in-progress"></span>
                       In Progress
                     </li>
-
-                    <li>
-                      <span class="dot total"></span>
-                      Trips Total
-                    </li>
                   </ul>
                 </div>
 
-                <div class="pie-chart"></div>
+                <div class="pie-chart" id="trips_pie"></div>
 
               </div>
             </article>
@@ -187,24 +187,15 @@
             <article class="next-card">
               <h2>Next Steps</h2>
 
-              <ul class="task-list">
-                <li>
-                  <span class="check checked">
-                    <i class="fa-solid fa-check"></i>
-                  </span>
-                  Add itinerary items to Solo Canada Trip
-                </li>
+              <ul class="task-list" id="next_steps_list"></ul>
+              <p id="next_steps_empty" hidden>You're all caught up — nothing needs attention.</p>
 
+              <template id="next_step_template">
                 <li>
                   <span class="check"></span>
-                  Review Budget for Solo Canada Trip
+                  <span data-step-text></span>
                 </li>
-
-                <li>
-                  <span class="check"></span>
-                  Check safety updates for Japan Trip w/ the boys
-                </li>
-              </ul>
+              </template>
 
               <a href="./Notifications.html" class="card-link">
                 View All Tasks
@@ -228,25 +219,22 @@
             </a>
           </div>
 
-          <div class="trip-row">
-            <div class="trip-img canada-img"></div>
+          <div id="upcoming_trips_list"></div>
+          <p id="upcoming_trips_empty" hidden>No upcoming trips. Time to plan one.</p>
 
-            <div>
-              <h3>Solo Canada Trip</h3>
-              <p>May 1- May 24, 2026</p>
-              <span>13 days</span>
-            </div>
-          </div>
+          <template id="upcoming_trip_template">
+            <a class="trip-row" data-trip-link>
+              <div class="trip-img placeholder">
+                <i class="fa-solid fa-plane" aria-hidden="true"></i>
+              </div>
 
-          <div class="trip-row">
-            <div class="trip-img japan-img"></div>
-
-            <div>
-              <h3>Japan Trip w/ the boys</h3>
-              <p>December 18 - December 30, 2026</p>
-              <span>12 days</span>
-            </div>
-          </div>
+              <div>
+                <h3 data-trip-title></h3>
+                <p data-trip-dates></p>
+                <span data-trip-duration></span>
+              </div>
+            </a>
+          </template>
 
         </aside>
 
@@ -259,20 +247,15 @@
         <article class="activity-card">
           <h2>Recent Activity</h2>
 
-          <div class="activity-row">
-            <p>• You created a new trip: Solo Canada Trip</p>
-            <span>Just now</span>
-          </div>
+          <div id="recent_activity_list"></div>
+          <p id="recent_activity_empty" hidden>No recent activity yet.</p>
 
-          <div class="activity-row">
-            <p>• Safety advisory updated for Japan</p>
-            <span>2 days ago</span>
-          </div>
-
-          <div class="activity-row">
-            <p>• You updated budget for Japan Trip w/ the boys</p>
-            <span>3 days ago</span>
-          </div>
+          <template id="activity_row_template">
+            <div class="activity-row">
+              <p data-activity-text></p>
+              <span data-activity-time></span>
+            </div>
+          </template>
 
           <a href="./Notifications.html" class="card-link activity-link">
             View All Activity
@@ -294,6 +277,8 @@
         </article>
 
       </section>
+
+      </div>
 
     </section>
 
