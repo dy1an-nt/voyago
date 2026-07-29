@@ -41,6 +41,11 @@ REPO_DIR="/var/www/voyago"
 APP_DIR="$REPO_DIR/application"
 SITE_URL="http://3.141.244.65"
 HEALTH_URL="$SITE_URL/api/health"
+# A backend image pull needs the new layers unpacked while the old image is
+# still resident - on this instance's small root volume that's come within a
+# few MB of failing mid-pull, which leaves a half-written containerd ingest
+# behind. Fail clearly before that happens instead.
+MIN_FREE_KB=512000
 
 if [ -z "${DEPLOY_REEXECED:-}" ]; then
   PRE_PULL_COMMIT="$(git -C "$REPO_DIR" rev-parse HEAD)"
@@ -59,6 +64,14 @@ fi
 
 echo "==> Logging in to GHCR"
 echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+echo "==> Checking free disk space"
+FREE_KB=$(df --output=avail -k / | tail -1 | tr -d ' ')
+if [ "$FREE_KB" -lt "$MIN_FREE_KB" ]; then
+  echo "ERROR: only ${FREE_KB}KB free on / (need at least ${MIN_FREE_KB}KB) - aborting before the image pull." >&2
+  echo "Clean up on the server: docker image prune -af, apt-get clean, journalctl --vacuum-size=20M, or resize the EBS volume." >&2
+  exit 1
+fi
 
 echo "==> Pulling latest images"
 docker compose -f "$APP_DIR/docker-compose.yml" pull
