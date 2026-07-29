@@ -36,6 +36,8 @@ services:
       - mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/migrate_destination_advisory.sql
 
   backend:
+    build:
+      context: ./backend
     image: ghcr.io/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05-backend:latest
     restart: unless-stopped
     env_file:

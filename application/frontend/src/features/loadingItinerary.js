@@ -12,7 +12,7 @@ const cancel = document.getElementById("cancel_build");
 let cancelled = false;
 const PRESENTATION_DEADLINE_MS = 24500;
 
-const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v4";
+const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v5";
 
 function flightResultKey(tripId) {
   return `${FLIGHT_RESULT_KEY}:${tripId}`;
@@ -20,15 +20,6 @@ function flightResultKey(tripId) {
 
 function accommodationResultKey(tripId) {
   return `voyagoAccommodationRecommendations:${tripId}`;
-}
-
-function airportQueryFor(location) {
-  const city = String(location || "").split(",")[0].trim().toLocaleLowerCase();
-  const southBay = new Set(["campbell", "santa clara", "san jose", "cupertino", "sunnyvale", "milpitas", "los gatos", "saratoga", "mountain view", "morgan hill"]);
-  const sanFranciscoSide = new Set(["san francisco", "daly city", "south san francisco", "san bruno", "millbrae", "burlingame", "san mateo", "pacifica", "half moon bay", "hillsborough", "hercules"]);
-  if (southBay.has(city)) return "SJC";
-  if (sanFranciscoSide.has(city)) return "SFO";
-  return location;
 }
 
 async function prepareAccommodations(tripId, travelers = 1) {
@@ -59,7 +50,7 @@ async function settleBefore(promise, deadline) {
 
 async function prepareFlight(pendingTrip) {
   const request = {
-    origin: airportQueryFor(pendingTrip.currentLocation),
+    origin: pendingTrip.currentLocation,
     displayOrigin: pendingTrip.currentLocation,
     destination: pendingTrip.destination,
     departDate: pendingTrip.startDate,

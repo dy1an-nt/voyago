@@ -142,6 +142,7 @@ function createManageTripCard(trip, template, onDeleted) {
         localStorage.removeItem(`voyagoFlightRecommendation:v2:${trip.tripId}`);
         localStorage.removeItem(`voyagoFlightRecommendation:v3:${trip.tripId}`);
         localStorage.removeItem(`voyagoFlightRecommendation:v4:${trip.tripId}`);
+        localStorage.removeItem(`voyagoFlightRecommendation:v5:${trip.tripId}`);
         sessionStorage.removeItem(`voyagoAccommodationRecommendations:${trip.tripId}`);
       }
       writeTrips(readTrips().filter((savedTrip) => savedTrip.id !== trip.id && savedTrip.tripId !== trip.tripId));

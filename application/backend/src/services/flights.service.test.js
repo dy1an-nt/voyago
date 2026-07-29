@@ -238,6 +238,17 @@ test("resolveFallbackAirport finds SFO when the live provider is unavailable", a
   assert.equal(airport.code, "SFO");
 });
 
+test("resolveFallbackAirport geocodes Campbell, CA instead of matching Campbell River", async () => {
+  let geocodeQuery = null;
+  const geocoder = { geocode: async (query) => {
+    geocodeQuery = query;
+    return { latitude: 37.2872, longitude: -121.95 };
+  } };
+  const airport = await resolveFallbackAirport("Campbell, CA, 95008", { geocoder });
+  assert.equal(geocodeQuery, "Campbell, CA, 95008");
+  assert.equal(airport.code, "SJC");
+});
+
 test("recommendRoundTrip estimates from SFO after a live provider failure", async () => {
   const adapter = fakeAdapter({
     searchAirport: async () => { throw new Error("provider unavailable"); },

@@ -69,11 +69,11 @@
           <legend>Current Location</legend>
           <div class="location-input-group">
             <label class="visually-hidden" for="current_location_city">City</label>
-            <input id="current_location_city" class="detail-input" type="text" maxlength="80" autocomplete="address-level2" placeholder="city" required>
+            <input id="current_location_city" class="detail-input" type="text" maxlength="80" autocomplete="off" placeholder="city" required>
             <label class="visually-hidden" for="current_location_region">State</label>
-            <input id="current_location_region" class="detail-input" type="text" maxlength="30" autocomplete="address-level1" placeholder="state" required>
+            <input id="current_location_region" class="detail-input" type="text" maxlength="30" autocomplete="off" placeholder="state" required>
             <label class="visually-hidden" for="current_location_zip">Zip code</label>
-            <input id="current_location_zip" class="detail-input" type="text" maxlength="20" autocomplete="postal-code" inputmode="text" placeholder="zip code" required>
+            <input id="current_location_zip" class="detail-input" type="text" maxlength="10" autocomplete="off" inputmode="numeric" placeholder="zip code" required>
           </div>
         </fieldset>
       </div>
@@ -98,11 +98,9 @@
     const validation=document.getElementById('form_validation');
     startDate.value=sessionStorage.getItem('voyagoStartDate') || '';
     endDate.value=sessionStorage.getItem('voyagoEndDate') || '';
-    const savedLocation=sessionStorage.getItem('voyagoCurrentLocation') || '';
-    const savedLocationParts=savedLocation.split(',').map(part=>part.trim()).filter(Boolean);
-    locationCity.value=sessionStorage.getItem('voyagoCurrentLocationCity') || savedLocationParts[0] || '';
-    locationRegion.value=sessionStorage.getItem('voyagoCurrentLocationRegion') || savedLocationParts[1] || '';
-    locationZip.value=sessionStorage.getItem('voyagoCurrentLocationZip') || savedLocationParts.slice(2).join(', ') || '';
+    locationCity.value='';
+    locationRegion.value='';
+    locationZip.value='';
     travelerCount.value=sessionStorage.getItem('voyagoTravelers') || '1';
     function validate(showMessage=false){
       const travelers=Number(travelerCount.value);

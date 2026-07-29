@@ -1,7 +1,7 @@
 import { fetchDatabaseTrip, fetchRoundTripFlight } from "../api/client.js";
 
 const OTHER_TRIP_COSTS = 1400 + 750 + 900 + 350;
-const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v4";
+const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v5";
 
 function isExplicitUSLocation(value) {
   return /\b\d{5}(?:-\d{4})?\b/.test(String(value || ""))
@@ -36,22 +36,13 @@ function sessionValue(key) {
   return sessionStorage.getItem(key) || "";
 }
 
-function airportQueryFor(location) {
-  const city = String(location || "").split(",")[0].trim().toLocaleLowerCase();
-  const southBay = new Set(["campbell", "santa clara", "san jose", "cupertino", "sunnyvale", "milpitas", "los gatos", "saratoga", "mountain view", "morgan hill"]);
-  const sanFranciscoSide = new Set(["san francisco", "daly city", "south san francisco", "san bruno", "millbrae", "burlingame", "san mateo", "pacifica", "half moon bay", "hillsborough", "hercules"]);
-  if (southBay.has(city)) return "SJC";
-  if (sanFranciscoSide.has(city)) return "SFO";
-  return location;
-}
-
 function tripContext(trip, saved = {}) {
   const description = String(trip?.description || "");
   const originMatch = description.match(/\sfrom\s(.+?)\.?$/i);
   const travelerMatch = description.match(/for\s(\d+)\straveler/i);
   const displayOrigin = (saved.currentLocation || originMatch?.[1] || "").replace(/\.$/, "");
   return {
-    origin: airportQueryFor(displayOrigin),
+    origin: displayOrigin,
     displayOrigin,
     destination: trip?.destinations?.[0]?.city || saved.destination || "",
     departDate: String(trip?.startDate || saved.startDate || "").slice(0, 10),
