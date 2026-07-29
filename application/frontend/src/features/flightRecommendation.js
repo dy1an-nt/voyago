@@ -1,4 +1,5 @@
 import { fetchDatabaseTrip, fetchRoundTripFlight } from "../api/client.js";
+import { withLocal } from "../utils/localCurrency.js";
 
 const OTHER_TRIP_COSTS = 1400 + 750 + 900 + 350;
 const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
@@ -71,9 +72,16 @@ function setText(id, text) {
   if (node) node.textContent = text;
 }
 
-function setBudgetRow(label, text) {
+// `usd` is optional: pass it (with the currency the amount is actually in) to
+// have the destination-currency equivalent rendered alongside, the same way
+// databaseItinerary writes the rows it owns. Without it the row is plain text,
+// which is what the "Unavailable" states want.
+function setBudgetRow(label, text, usd = null, sourceCurrency = "USD") {
   document.querySelectorAll(".budget-table tr").forEach((row) => {
-    if (row.querySelector("th")?.textContent.trim() === label) row.querySelector("td").textContent = text;
+    if (row.querySelector("th")?.textContent.trim() !== label) return;
+    const cell = row.querySelector("td");
+    if (usd == null) cell.textContent = text;
+    else cell.innerHTML = withLocal(text, usd, sourceCurrency);
   });
 }
 
@@ -92,13 +100,13 @@ function renderRecommendation(result, context, tripBudget) {
   setText("flight_return", `${formatDateTime(inbound.departureTime)} – ${formatDateTime(inbound.arrivalTime)}`);
   setText("flight_duration", `Outbound ${duration(outbound.durationMinutes)} · Return ${duration(inbound.durationMinutes)}`);
   setText("flight_stops", `Outbound ${stops(outbound.stopCount)} · Return ${stops(inbound.stopCount)}`);
-  setBudgetRow("Flight", formatMoney(result.totalPrice, result.currency));
+  setBudgetRow("Flight", formatMoney(result.totalPrice, result.currency), Number(result.totalPrice), result.currency);
   const flightBudget = document.getElementById("budget_flight");
   if (flightBudget) flightBudget.dataset.amount = String(Number(result.totalPrice) || 0);
 
   const budget = Number(tripBudget);
   const estimatedTotal = OTHER_TRIP_COSTS + Number(result.totalPrice);
-  setBudgetRow("Estimated Total", formatMoney(estimatedTotal, result.currency));
+  setBudgetRow("Estimated Total", formatMoney(estimatedTotal, result.currency), estimatedTotal, result.currency);
   if (Number.isFinite(budget)) {
     setText("remaining_budget", formatMoney(Math.max(0, budget - estimatedTotal), result.currency));
   }

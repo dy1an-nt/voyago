@@ -1,4 +1,5 @@
 import { fetchAccommodationRecommendations } from "../api/client.js";
+import { withLocal } from "../utils/localCurrency.js";
 
 function currency(value, code = "USD") {
   return Number(value).toLocaleString("en-US", { style: "currency", currency: code, maximumFractionDigits: 0 });
@@ -10,13 +11,13 @@ function updateBudget(item) {
   const remaining = document.getElementById("remaining_budget");
   if (!accommodation || !total || !remaining) return;
   accommodation.dataset.amount = String(item.totalCost);
-  accommodation.textContent = currency(item.totalCost, item.currency);
+  accommodation.innerHTML = withLocal(currency(item.totalCost, item.currency), item.totalCost, item.currency);
   const ids = ["budget_flight", "budget_accommodation", "budget_activities", "budget_food", "budget_transportation"];
   const estimated = ids.reduce((sum, id) => sum + Number(document.getElementById(id)?.dataset.amount || 0), 0);
   const tripBudget = Number(sessionStorage.getItem("voyagoBudget") || new URLSearchParams(location.search).get("budget") || 5000);
-  total.textContent = currency(estimated, item.currency);
+  total.innerHTML = withLocal(currency(estimated, item.currency), estimated, item.currency);
   const balance = tripBudget - estimated;
-  remaining.textContent = `${balance < 0 ? "−" : ""}${currency(Math.abs(balance), item.currency)}`;
+  remaining.innerHTML = `${balance < 0 ? "−" : ""}${withLocal(currency(Math.abs(balance), item.currency), Math.abs(balance), item.currency)}`;
   remaining.closest("tr")?.classList.toggle("over-budget", balance < 0);
 }
 
