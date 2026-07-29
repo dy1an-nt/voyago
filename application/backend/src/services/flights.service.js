@@ -83,7 +83,13 @@ function isExplicitUSLocation(query) {
   const upperQualifier = qualifier.toUpperCase();
   return tokens.some((token) => US_STATE_CODES.has(token))
     || [...US_STATE_NAMES].some((state) => new RegExp(`\\b${state}\\b`).test(upperQualifier))
-    || /\b\d{5}(?:-\d{4})?\b/.test(qualifier)
+    // Scan the whole query for the ZIP, not just the qualifier: a bare "94132"
+    // has no comma, so locationParts leaves the qualifier empty, every check
+    // here missed it, and it fell through to the unfiltered geocoder and
+    // resolved to Palanga, Lithuania. State codes deliberately stay on the
+    // qualifier - a two-letter token inside a city name ("La Paz" -> LA)
+    // would otherwise be read as Louisiana.
+    || /\b\d{5}(?:-\d{4})?\b/.test(query)
     || /\b(USA|US|UNITED STATES)\b/i.test(qualifier);
 }
 

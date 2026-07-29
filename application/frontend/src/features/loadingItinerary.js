@@ -144,7 +144,6 @@ async function startBuild() {
   }
 
   try {
-    sessionStorage.removeItem(FLIGHT_RESULT_KEY);
     // Flight lookup and itinerary generation are independent. Start them
     // together so provider latency does not get added after itinerary latency.
     const flightPromise = prepareFlight(pendingTrip).then(

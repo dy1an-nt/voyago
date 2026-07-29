@@ -159,6 +159,12 @@ export async function initFlightRecommendation() {
     }
   }
   const context = tripContext(trip, saved);
+  // renderRecommendation is the only other writer of flight_origin, so on the
+  // failure paths below the field kept whatever the page was serving - which
+  // used to be a hardcoded "San Jose, CA". Claim it as soon as the origin is
+  // known so the panel can never show a departure city the traveler did not
+  // enter, and shows "Not set" when it genuinely is not known.
+  setText("flight_origin", context.displayOrigin || context.origin || "Not set");
   const missing = Object.entries(context).filter(([key, value]) => key !== "adults" && !value).map(([key]) => key);
   if (missing.length) {
     status.dataset.state = "error";

@@ -64,12 +64,12 @@
       <section class="feature" aria-labelledby="summary-title">
         <h2 id="summary-title" class="feature-title">Summary of Input</h2>
         <div class="glass-panel summary-grid">
-          <div class="summary-item"><span class="label">Destination</span><span class="value" data-destination>Tokyo</span></div>
-          <div class="summary-item"><span class="label">Budget</span><span class="value" id="summary_budget">$5,000</span></div>
-          <div class="summary-item"><span class="label">Number of Travelers</span><span class="value" id="summary_travelers">2</span></div>
-          <div class="summary-item"><span class="label">Current Location</span><span class="value" id="summary_location">San Jose, CA</span></div>
-          <div class="summary-item"><span class="label">Interests</span><span class="value" id="summary_interests">Culture, Food, Nature</span></div>
-          <div class="summary-item"><span class="label">Travel Dates</span><span class="value" id="summary_dates">Aug 15 – Aug 22, 2026</span></div>
+          <div class="summary-item"><span class="label">Destination</span><span class="value" data-destination>Not set</span></div>
+          <div class="summary-item"><span class="label">Budget</span><span class="value" id="summary_budget">Not set</span></div>
+          <div class="summary-item"><span class="label">Number of Travelers</span><span class="value" id="summary_travelers">Not set</span></div>
+          <div class="summary-item"><span class="label">Current Location</span><span class="value" id="summary_location">Not set</span></div>
+          <div class="summary-item"><span class="label">Interests</span><span class="value" id="summary_interests">Not set</span></div>
+          <div class="summary-item"><span class="label">Travel Dates</span><span class="value" id="summary_dates">Not set</span></div>
         </div>
       </section>
 
@@ -78,7 +78,7 @@
         <div id="flight_recommendation" class="glass-panel" aria-live="polite" aria-busy="true">
           <p id="flight_status" class="flight-status"></p>
           <div class="flight-top"><span id="flight_carrier" class="flight-name"></span><span id="flight_price" class="flight-price">—</span></div>
-          <div class="flight-route"><span id="flight_origin">San Jose, CA</span> to <span data-destination>Tokyo</span></div>
+          <div class="flight-route"><span id="flight_origin">Not set</span> to <span data-destination>Not set</span></div>
           <div class="flight-grid">
             <div class="flight-detail"><span class="label">From</span><span id="flight_from_airport" class="value">—</span></div>
             <div class="flight-detail"><span class="label">To</span><span id="flight_to_airport" class="value">—</span></div>
@@ -179,10 +179,14 @@
   <script>
     const params = new URLSearchParams(location.search);
     const saved = key => params.get(key) || sessionStorage.getItem(key) || '';
-    const destination = saved('destination') || saved('voyagoDestination') || 'Tokyo';
-    const budgetRaw = saved('budget') || saved('voyagoBudget') || '5000';
-    const travelers = saved('travelers') || saved('voyagoTravelers') || '2';
-    const currentLocation = saved('currentLocation') || saved('voyagoCurrentLocation') || 'San Jose, CA';
+    // No invented defaults here. These used to fall back to Tokyo / $5,000 /
+    // 2 travelers / San Jose, CA, which meant a trip whose details could not
+    // be read showed a destination and departure city the traveler never
+    // entered. An unknown value must render as "Not set", never as data.
+    const destination = saved('destination') || saved('voyagoDestination');
+    const budgetRaw = saved('budget') || saved('voyagoBudget');
+    const travelers = saved('travelers') || saved('voyagoTravelers');
+    const currentLocation = saved('currentLocation') || saved('voyagoCurrentLocation');
     let interests = saved('interests') || saved('voyagoInterests') || '';
     // voyagoInterests is stored as a JSON array (e.g. ["hiking"]) by Interest.html
     let interestList = [];
@@ -196,7 +200,7 @@
     const startDateRaw = saved('startDate') || saved('voyagoStartDate');
     const endDateRaw = saved('endDate') || saved('voyagoEndDate');
     const requestedDuration = Number(saved('duration') || saved('voyagoDuration'));
-    const budget = Number(String(budgetRaw).replace(/[^0-9.]/g, '')) || 5000;
+    const budget = budgetRaw ? Number(String(budgetRaw).replace(/[^0-9.]/g, '')) || null : null;
 
     const parseLocalDate = value => {
       if (!value) return null;
@@ -212,19 +216,24 @@
       : 0;
     const tripDuration = Math.max(1, Math.min(30, dateDuration || requestedDuration || 2));
 
-    sessionStorage.setItem('voyagoDestination', destination);
-    sessionStorage.setItem('voyagoBudget', String(budget));
+    if (destination) sessionStorage.setItem('voyagoDestination', destination);
+    if (budget) sessionStorage.setItem('voyagoBudget', String(budget));
     if (startDateRaw) sessionStorage.setItem('voyagoStartDate', startDateRaw);
     if (endDateRaw) sessionStorage.setItem('voyagoEndDate', endDateRaw);
-    document.querySelectorAll('[data-destination]').forEach(node => { node.textContent = destination; });
-    document.getElementById('summary_budget').textContent = `$${budget.toLocaleString('en-US')}`;
-    document.getElementById('summary_travelers').textContent = travelers;
-    document.getElementById('summary_location').textContent = currentLocation;
+    // Each write is guarded so an unknown value keeps the markup's "Not set"
+    // rather than blanking the field or printing a made-up one. itinerary.js
+    // re-renders these from the trip API once it loads.
+    if (destination) document.querySelectorAll('[data-destination]').forEach(node => { node.textContent = destination; });
+    if (budget) document.getElementById('summary_budget').textContent = `$${budget.toLocaleString('en-US')}`;
+    if (travelers) document.getElementById('summary_travelers').textContent = travelers;
+    if (currentLocation) {
+      document.getElementById('summary_location').textContent = currentLocation;
+      document.getElementById('flight_origin').textContent = currentLocation;
+    }
     document.getElementById('summary_interests').textContent = interests;
-    document.getElementById('flight_origin').textContent = currentLocation;
     if (startDate && endDate) {
       document.getElementById('summary_dates').textContent = `${formatDate(startDate)} – ${formatDate(endDate)}`;
-    } else {
+    } else if (dateDuration || requestedDuration) {
       document.getElementById('summary_dates').textContent = `${tripDuration} day${tripDuration === 1 ? '' : 's'}`;
     }
 
