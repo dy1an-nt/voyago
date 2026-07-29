@@ -77,29 +77,23 @@
     <!-- profile dropdown -->
     <div class="user-menu">
 
-      <button id="profileMenuButton" class="profile-button" type="button" aria-expanded="false"
-        aria-controls="profileMenu">
-
-        <span class="profile-icon">
+      <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+        <span class="profile-circle">
           <i class="fa-solid fa-user"></i>
         </span>
         Guest
         <i class="fa-solid fa-chevron-down"></i>
       </button>
 
-      <div id="profileMenu" class="profile-menu" aria-hidden="true">
+      <div class="user-dropdown" hidden>
 
-        <a href="./Profile.html">
-          Profile
-        </a>
+        <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
 
-        <a href="./LogIn.html">
-          Log Out
-        </a>
+        <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
 
-        <a href="./Notifications.html">
-          Notifications
-        </a>
+        <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+
+        <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
 
       </div>
 
