@@ -1,7 +1,7 @@
 const previousPageButton = document.getElementById("previousPageButton");
 
 previousPageButton.addEventListener("click", () => {
-  const fallbackPage = "/application/frontend/index.html";
+  const fallbackPage = "/index.html";
   const previousPage = document.referrer;
 
   if (!previousPage) {
