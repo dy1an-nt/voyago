@@ -83,9 +83,16 @@ export async function initAccommodationRecommendation() {
   const section = document.getElementById("accommodation_section");
   const track = document.getElementById("accommodation_track");
   if (!section || !track) return;
-  if (!localStorage.getItem("token")) return;
+  section.removeAttribute("hidden");
+  if (!localStorage.getItem("token")) {
+    track.innerHTML = '<article class="accommodation-slide accommodation-placeholder"><p>Log in to view accommodation recommendations.</p></article>';
+    return;
+  }
   const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionStorage.getItem("voyagoTripId");
-  if (!tripId) return;
+  if (!tripId) {
+    track.innerHTML = '<article class="accommodation-slide accommodation-placeholder"><p>Trip information is unavailable.</p></article>';
+    return;
+  }
   const travelers = Math.max(1, Number(sessionStorage.getItem("voyagoTravelers")) || 1);
 
   const resultKey = `voyagoAccommodationRecommendations:${tripId}`;
@@ -103,13 +110,18 @@ export async function initAccommodationRecommendation() {
 
   const placeholder = document.createElement("article");
   placeholder.className = "accommodation-slide accommodation-placeholder";
-  placeholder.setAttribute("aria-hidden", "true");
+  placeholder.setAttribute("role", "status");
+  placeholder.innerHTML = "<p>Finding accommodation recommendations&hellip;</p>";
   if (!preparedResult) track.replaceChildren(placeholder);
 
   try {
     const result = preparedResult || await fetchAccommodationRecommendations(tripId, travelers);
     const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
-    if (!recommendations.length) return;
+    if (!recommendations.length) {
+      placeholder.innerHTML = "<p>No accommodation recommendations are available right now.</p>";
+      track.replaceChildren(placeholder);
+      return;
+    }
     const storageKey = `voyagoAccommodation:${tripId}`;
     const selectItem = (item, article, button) => {
       localStorage.setItem(storageKey, JSON.stringify(item));
@@ -145,8 +157,11 @@ export async function initAccommodationRecommendation() {
       const index = recommendations.findIndex((item) => item.accommodationId === saved?.accommodationId);
       if (index >= 0) selectItem(recommendations[index], cards[index], cards[index].querySelector(".accommodation-select"));
     } catch { localStorage.removeItem(storageKey); }
-    section.removeAttribute("hidden");
-  } catch {
+  } catch (error) {
     placeholder.classList.add("accommodation-load-failed");
+    const message = document.createElement("p");
+    message.textContent = error?.message || "Accommodation recommendations could not be loaded.";
+    placeholder.replaceChildren(message);
+    track.replaceChildren(placeholder);
   }
 }

@@ -15,6 +15,7 @@ function createGeminiAdapter({
   apiKey = process.env.GEMINI_API_KEY,
   baseUrl = BASE_URL,
   model = DEFAULT_MODEL,
+  timeoutMs = 12000,
 } = {}) {
   async function generateText(prompt) {
     if (!apiKey) {
@@ -26,6 +27,7 @@ function createGeminiAdapter({
     try {
       response = await fetchImpl(url, {
         method: "POST",
+        signal: AbortSignal.timeout(timeoutMs),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
@@ -55,6 +57,7 @@ function createGeminiAdapter({
     try {
       response = await fetchImpl(url, {
         method: "POST",
+        signal: AbortSignal.timeout(timeoutMs),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],

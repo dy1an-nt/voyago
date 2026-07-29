@@ -111,17 +111,15 @@ export async function buildAuthenticatedItinerary(input, { onProgress = () => {}
     tripId = trip.tripId;
     const placeholderId = trip.itinerary?.[0]?.itineraryItemId;
 
-    onProgress(32, "Saving your budget...");
-    await createTripBudget(tripId, {
-      budgetCeiling: Number(context.budget),
-      currencyCode: "USD",
-      notes: `Budget for ${context.travelers} traveler${Number(context.travelers) === 1 ? "" : "s"}.`,
-    });
-
-    onProgress(43, "Saving your interests...");
-    for (const interest of context.interests) {
-      await addTripInterest(tripId, interest);
-    }
+    onProgress(32, "Saving your trip preferences...");
+    await Promise.all([
+      createTripBudget(tripId, {
+        budgetCeiling: Number(context.budget),
+        currencyCode: "USD",
+        notes: `Budget for ${context.travelers} traveler${Number(context.travelers) === 1 ? "" : "s"}.`,
+      }),
+      ...context.interests.map((interest) => addTripInterest(tripId, interest)),
+    ]);
 
     onProgress(55, "Asking Gemini for personalized recommendations...");
     const result = await requestTripRecommendations(tripId);

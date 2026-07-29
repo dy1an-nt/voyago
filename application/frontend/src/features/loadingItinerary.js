@@ -10,8 +10,9 @@ const errorDisplay = document.getElementById("loading_error");
 const loginLink = document.getElementById("login_to_continue");
 const cancel = document.getElementById("cancel_build");
 let cancelled = false;
+const PRESENTATION_DEADLINE_MS = 24500;
 
-const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
+const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v5";
 
 function flightResultKey(tripId) {
   return `${FLIGHT_RESULT_KEY}:${tripId}`;
@@ -39,9 +40,24 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function settleBefore(promise, deadline) {
+  const remaining = Math.max(0, deadline - Date.now());
+  if (!remaining) return { timedOut: true };
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), remaining); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function prepareFlight(pendingTrip) {
   const request = {
     origin: pendingTrip.currentLocation,
+    displayOrigin: pendingTrip.currentLocation,
     destination: pendingTrip.destination,
     departDate: pendingTrip.startDate,
     returnDate: pendingTrip.endDate,
@@ -76,6 +92,7 @@ cancel.addEventListener("click", () => {
 });
 
 async function startBuild() {
+  const presentationDeadline = Date.now() + PRESENTATION_DEADLINE_MS;
   let rebuildJob;
   try {
     rebuildJob = JSON.parse(sessionStorage.getItem("voyagoRebuildJob") || "null");
@@ -141,12 +158,17 @@ async function startBuild() {
     updateProgress(92, "Preparing flights and accommodations...");
     // prepareAccommodations never rejects (accommodation is optional), so it
     // only needs to run alongside the flight lookup, not be raced for errors.
-    const [flightOutcome] = await Promise.all([
-      flightPromise,
-      prepareAccommodations(tripId, pendingTrip.travelers),
-    ]);
-    if (flightOutcome.error) throw flightOutcome.error;
-    localStorage.setItem(flightResultKey(tripId), JSON.stringify(flightOutcome.prepared));
+    // Flight and accommodation are useful but should not hold the loading
+    // screen past the presentation deadline. Their page components can load
+    // them independently after navigation when a provider is slow.
+    const optionalOutcome = await settleBefore(
+      Promise.all([flightPromise, prepareAccommodations(tripId, pendingTrip.travelers)]),
+      presentationDeadline
+    );
+    const flightOutcome = Array.isArray(optionalOutcome) ? optionalOutcome[0] : null;
+    if (flightOutcome?.prepared) {
+      localStorage.setItem(flightResultKey(tripId), JSON.stringify(flightOutcome.prepared));
+    }
     if (cancelled) return;
     updateProgress(100, "Your itinerary is ready!");
     sessionStorage.removeItem("voyagoPendingTrip");

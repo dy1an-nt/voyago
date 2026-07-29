@@ -61,11 +61,21 @@
         <div class="details-column">
           <div class="detail-row"><label for="start_date">Start Date</label><input id="start_date" class="detail-input" type="date" required></div>
           <div class="detail-row"><label for="end_date">End Date</label><input id="end_date" class="detail-input" type="date" required></div>
-          <div class="detail-row"><label for="current_location">Current Location</label><input id="current_location" class="detail-input" type="text" maxlength="100" autocomplete="address-level2" required></div>
         </div>
         <div class="details-column">
           <div class="detail-row travelers-row"><label for="traveler_count">Number of Travelers</label><input id="traveler_count" class="detail-input" type="number" min="1" max="99" step="1" value="1" required></div>
         </div>
+        <fieldset class="detail-row location-row">
+          <legend>Current Location</legend>
+          <div class="location-input-group">
+            <label class="visually-hidden" for="current_location_city">City</label>
+            <input id="current_location_city" class="detail-input" type="text" maxlength="80" autocomplete="off" placeholder="city" required>
+            <label class="visually-hidden" for="current_location_region">State</label>
+            <input id="current_location_region" class="detail-input" type="text" maxlength="30" autocomplete="off" placeholder="state" required>
+            <label class="visually-hidden" for="current_location_zip">Zip code</label>
+            <input id="current_location_zip" class="detail-input" type="text" maxlength="10" autocomplete="off" inputmode="numeric" placeholder="zip code" required>
+          </div>
+        </fieldset>
       </div>
       <p id="form_validation" class="form-validation" aria-live="polite"></p>
       <a id="build_itinerary" class="next_btn build-button disabled" href="Itinerary.html" aria-disabled="true">Build Itinerary</a>
@@ -80,18 +90,22 @@
     if(budget) sessionStorage.setItem('voyagoBudget',budget);
     const startDate=document.getElementById('start_date');
     const endDate=document.getElementById('end_date');
-    const currentLocation=document.getElementById('current_location');
+    const locationCity=document.getElementById('current_location_city');
+    const locationRegion=document.getElementById('current_location_region');
+    const locationZip=document.getElementById('current_location_zip');
     const travelerCount=document.getElementById('traveler_count');
     const buildButton=document.getElementById('build_itinerary');
     const validation=document.getElementById('form_validation');
     startDate.value=sessionStorage.getItem('voyagoStartDate') || '';
     endDate.value=sessionStorage.getItem('voyagoEndDate') || '';
-    currentLocation.value=sessionStorage.getItem('voyagoCurrentLocation') || '';
+    locationCity.value='';
+    locationRegion.value='';
+    locationZip.value='';
     travelerCount.value=sessionStorage.getItem('voyagoTravelers') || '1';
     function validate(showMessage=false){
       const travelers=Number(travelerCount.value);
       let message='';
-      if(!startDate.value || !endDate.value || !currentLocation.value.trim()) message='Please complete all trip details.';
+      if(!startDate.value || !endDate.value || !locationCity.value.trim() || !locationRegion.value.trim() || !locationZip.value.trim()) message='Please complete all trip details, including your city, state, and zip code.';
       else if(endDate.value<startDate.value) message='End date must be on or after the start date.';
       else if(!Number.isInteger(travelers) || travelers<1 || travelers>99) message='Number of travelers must be between 1 and 99.';
       const valid=!message;
@@ -100,7 +114,7 @@
       validation.textContent=showMessage?message:'';
       return valid;
     }
-    [startDate,endDate,currentLocation,travelerCount].forEach(field=>field.addEventListener('input',()=>validate(false)));
+    [startDate,endDate,locationCity,locationRegion,locationZip,travelerCount].forEach(field=>field.addEventListener('input',()=>validate(false)));
     buildButton.addEventListener('click',event=>{
       event.preventDefault();
       if(!validate(true)) return;
@@ -108,7 +122,10 @@
     buildButton.addEventListener('click', async event=>{
       event.preventDefault();
       if(!validate(true)) return;
-      const locationValue=currentLocation.value.trim();
+      const city=locationCity.value.trim();
+      const region=locationRegion.value.trim();
+      const zip=locationZip.value.trim();
+      const locationValue=[city,region,zip].join(', ');
       const travelers=Number(travelerCount.value);
       const interests=JSON.parse(sessionStorage.getItem('voyagoInterests') || '[]');
       const pendingTrip={
@@ -125,6 +142,9 @@
       sessionStorage.setItem('voyagoStartDate',startDate.value);
       sessionStorage.setItem('voyagoEndDate',endDate.value);
       sessionStorage.setItem('voyagoCurrentLocation',locationValue);
+      sessionStorage.setItem('voyagoCurrentLocationCity',city);
+      sessionStorage.setItem('voyagoCurrentLocationRegion',region);
+      sessionStorage.setItem('voyagoCurrentLocationZip',zip);
       sessionStorage.setItem('voyagoTravelers',String(travelers));
       sessionStorage.setItem('voyagoPendingTrip',JSON.stringify(pendingTrip));
       window.location.href='./Loading.html';
