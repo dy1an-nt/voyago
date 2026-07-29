@@ -516,7 +516,12 @@
     body.destination-page .entry-card { width:min(986px,calc(100vw - 40px)); min-height:708px; padding:38px 52px 28px; border:5px solid rgba(126,161,179,.42); border-radius:72px; background:rgba(4,18,31,.64); box-shadow:0 30px 70px rgba(0,0,0,.42),inset 0 0 60px rgba(105,186,227,.10); backdrop-filter:blur(7px); position:relative; overflow:hidden; isolation:isolate; }
     body.destination-page .entry-card::before { content:''; position:absolute; inset:-10px; z-index:-2; background:url('public/assets/Data-Entry-Background.png') center/cover; filter:blur(4px); transform:scale(1.035); }
     body.destination-page .entry-card::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(rgba(5,32,48,.48),rgba(5,12,24,.72)); }
-    body.destination-page .visual-row { min-height:365px; position:relative; display:grid; place-items:center; }
+    /* 410px, not 365px: the card is capped to this row's height, and a Level 1
+       advisory ("Exercise Normal Precautions") wraps to four lines, which left
+       the longest summaries ~35px short. Growing the row is preferable to
+       shrinking the advisory - it's a safety warning and NFR 11.2 requires it
+       stay clearly visible. */
+    body.destination-page .visual-row { min-height:410px; position:relative; display:grid; place-items:center; }
     body.destination-page .globe-stage { display:grid; place-items:center; perspective:900px; }
     body.destination-page .globe { width:285px; height:285px; border-radius:50%; position:relative; overflow:hidden; background:#041d3a; box-shadow:inset -38px -20px 52px rgba(0,0,18,.86),inset 13px 7px 22px rgba(154,229,255,.32),0 24px 42px rgba(0,0,0,.7),0 0 34px rgba(62,191,255,.32); transform:none; }
     body.destination-page .globe-texture { position:absolute; inset:0; border-radius:50%; background-image:url('public/assets/earth-equirectangular.png'); background-repeat:repeat-x; background-size:auto 100%; background-position:0 center; transition:background-position 1.35s cubic-bezier(.16,.82,.22,1); will-change:background-position; }
@@ -524,14 +529,23 @@
     body.destination-page .globe::after { content:'';position:absolute;z-index:4;inset:3px;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 27px,rgba(151,235,255,.09) 28px 29px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(151,235,255,.07) 32px 33px);mix-blend-mode:screen;pointer-events:none; }
     body.destination-page .globe.spinning .globe-texture { animation:spin 1s linear infinite; }
     @keyframes spin { from{background-position:0 center} to{background-position:-570px center} }
-    body.destination-page .summary-card { z-index:5; width:260px; min-height:330px; padding:18px 18px 22px; border:4px solid var(--blue); border-radius:70px; background:rgba(239,239,239,.94); color:#111; text-align:center; letter-spacing:2px; display:flex; flex-direction:column; justify-content:center; opacity:0; transform:translateX(20px); transition:.45s ease; position:absolute;right:0;top:15px; }
+    /* max-height keeps the card inside .visual-row. Without it a long summary
+       grew the card ~400px past the row and covered the View Summary button
+       below, which made the button unclickable rather than just hard to read.
+       "safe center" centres short summaries but falls back to top-alignment
+       when the content overflows, so the first line can never be scrolled off. */
+    body.destination-page .summary-card { z-index:5; width:260px; min-height:330px; max-height:calc(100% - 30px); overflow-y:auto; overscroll-behavior:contain; padding:18px 18px 22px; border:4px solid var(--blue); border-radius:70px; background:rgba(239,239,239,.94); color:#111; text-align:center; letter-spacing:2px; display:flex; flex-direction:column; justify-content:center; justify-content:safe center; opacity:0; transform:translateX(20px); transition:.45s ease; position:absolute;right:0;top:15px; }
     body.destination-page .summary-card.visible { opacity:1; transform:none; }
     body.destination-page .summary-connector { position:absolute; z-index:4; left:var(--connector-x,50%); top:var(--connector-y,50%); width:var(--connector-length,145px); height:4px; border-radius:4px; background:linear-gradient(90deg,#d8f7ff,#86d7ff); box-shadow:0 0 7px rgba(146,221,255,.8); transform:rotate(var(--connector-angle,0deg)) scaleX(0); transform-origin:left center; opacity:0; transition:transform .5s ease .18s,opacity .25s ease; pointer-events:none; }
     body.destination-page .summary-connector::before { content:''; position:absolute; left:-5px; top:-4px; width:12px; height:12px; border-radius:50%; background:#d9f8ff; box-shadow:0 0 9px #8bdcff; }
     body.destination-page .summary-connector.visible { opacity:1; transform:rotate(var(--connector-angle,0deg)) scaleX(1); }
     body.destination-page .summary-card h2 { margin:0 0 14px; font-size:16px; text-transform:uppercase; }
     body.destination-page .summary-card .summary-advisory { margin:0 0 14px; font-size:16px; font-weight:700; line-height:1.35; text-transform:uppercase; }
-    body.destination-page .summary-card p { margin:0; font-weight:700; font-size:13px; line-height:1.5; text-transform:uppercase; }
+    /* The summary body is prose, not a label: uppercase at letter-spacing 2px
+       in a 260px column was roughly doubling its rendered height and was the
+       main reason it overflowed. The title and advisory line above stay
+       uppercase - they're short and that styling is deliberate. */
+    body.destination-page .summary-card p { margin:0; font-weight:600; font-size:13px; line-height:1.45; letter-spacing:.2px; text-transform:none; }
     body.destination-page .summary-card .notes { margin-top:12px; font-size:11px; color:#35404a; }
     body.destination-page .entry-controls { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:16px; }
     body.destination-page .entry-primary { display:flex; justify-content:center; align-items:flex-start; gap:38px; width:100%; }
@@ -546,7 +560,7 @@
     body.destination-page .progress::before { content:'';position:absolute;left:7%;right:7%;top:31px;height:4px;background:#fff; }
     body.destination-page .step { height:64px;border-radius:36px;display:grid;place-items:center;position:relative;z-index:1;background:linear-gradient(110deg,#b8dfc5,#89a6df);color:#17202a;font-size:17px;letter-spacing:3px;box-shadow:0 6px 20px rgba(0,0,0,.2); }
     body.destination-page .step.active { background:linear-gradient(110deg,#c8ffe1,#83b1ff);font-weight:900;text-decoration:underline;font-size:18px; }
-    @media(max-width:760px){body.destination-page .topbar{height:82px;padding:8px 14px;gap:12px}body.destination-page .brand{width:92px;height:68px}body.destination-page .home-link span{display:none}body.destination-page .entry-card{padding:28px 20px;border-radius:42px}body.destination-page .visual-row{gap:18px}body.destination-page .globe{width:210px;height:210px}body.destination-page .summary-card{width:min(280px,80vw);min-height:220px;border-radius:45px;position:relative;right:auto;top:auto;margin-top:20px}body.destination-page .summary-connector{display:none}body.destination-page .entry-primary{flex-direction:column;align-items:center;gap:10px}body.destination-page .destination-search{width:100%}body.destination-page #dest_search{font-size:17px;letter-spacing:2px}body.destination-page .progress{gap:8px}body.destination-page .step{font-size:11px;letter-spacing:0}body.destination-page .step.active{font-size:12px}}
+    @media(max-width:760px){body.destination-page .topbar{height:82px;padding:8px 14px;gap:12px}body.destination-page .brand{width:92px;height:68px}body.destination-page .home-link span{display:none}body.destination-page .entry-card{padding:28px 20px;border-radius:42px}body.destination-page .visual-row{gap:18px}body.destination-page .globe{width:210px;height:210px}body.destination-page .summary-card{width:min(280px,80vw);min-height:220px;max-height:none;overflow-y:visible;border-radius:45px;position:relative;right:auto;top:auto;margin-top:20px}body.destination-page .summary-connector{display:none}body.destination-page .entry-primary{flex-direction:column;align-items:center;gap:10px}body.destination-page .destination-search{width:100%}body.destination-page #dest_search{font-size:17px;letter-spacing:2px}body.destination-page .progress{gap:8px}body.destination-page .step{font-size:11px;letter-spacing:0}body.destination-page .step.active{font-size:12px}}
 
 /* Budget page */
 :root { --navy:#032f43; --blue:#28a8ea; --orange:#ff7420; }

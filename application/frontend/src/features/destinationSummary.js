@@ -1,4 +1,16 @@
 import { fetchDestinationSummary } from "../api/client.js";
+import { truncateToSentences } from "../utils/text.js";
+
+// Budgets tuned to what the summary card can show alongside the title and the
+// advisory line. 170 rather than 150 so the longest opening sentence in the
+// database (Reykjavik, 158 chars) still lands on a sentence boundary instead
+// of an ellipsis. Measured across the longest summaries (Kathmandu 428, Cairo
+// 386, Reykjavik 310): none overflow, so the card does not scroll in practice
+// - and it scrolls rather than spilling if a future summary runs longer. The
+// full text stays in the database and on the API response; only this panel's
+// rendering is shortened.
+const SUMMARY_MAX_CHARS = 170;
+const NOTES_MAX_CHARS = 110;
 
 const ADVISORY_LABELS = {
     1: "Exercise Normal Precautions",
@@ -82,10 +94,14 @@ export function initDestinationSummary() {
             const longitudeOffset = 142.5 - ((match.longitude + 180) / 360) * 570;
             texture.style.backgroundPosition = `${Math.round(longitudeOffset)}px center`;
             document.getElementById("summary_title").textContent = match.name;
-            document.getElementById("summary_text").textContent = match.summary ||
+            const summary = match.summary ||
                 `${match.name} is a destination in ${match.countryName || "this region"}${match.locationName ? `, known for ${match.locationName}` : ""}.`;
-            document.getElementById("summary_notes").textContent = match.readinessNotes ||
+            const notes = match.readinessNotes ||
                 "Review current entry requirements, local conditions, and transportation options before traveling.";
+            document.getElementById("summary_text").textContent =
+                truncateToSentences(summary, SUMMARY_MAX_CHARS);
+            document.getElementById("summary_notes").textContent =
+                truncateToSentences(notes, NOTES_MAX_CHARS);
             document.getElementById("summary_advisory").textContent = describeAdvisory(match.advisoryLevel);
             card.classList.add("visible");
             positionSummaryConnector(globe, card, connector, match.latitude, match.longitude);
