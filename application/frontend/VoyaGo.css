@@ -850,6 +850,13 @@
 .generated-schedule-item strong { margin-top: 3px; color: #102c40; }
 .schedule-price { flex: 0 0 auto; align-self: flex-end; color: #102c40; white-space: nowrap; }
 
+/* The destination-currency figure is secondary to the USD one: lighter and a
+   step smaller, on its own line so a long code like XAF cannot widen the
+   price column and squeeze the card's description. */
+.local-amount { display: block; color: #4a6478; font-size: .78em; font-weight: 600; font-style: normal; }
+body.itinerary-page .budget-table .local-amount { font-size: .62em; }
+body.itinerary-page .exchange-rate-note { margin: 14px 4px 0; color: #21455c; font-size: clamp(12px, 1.1vw, 15px); font-weight: 600; font-style: italic; text-align: right; }
+
 .generated-schedule-item small {
   margin-top: 6px;
   font-weight: 400;
