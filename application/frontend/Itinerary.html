@@ -150,13 +150,17 @@
         <div class="glass-panel">
           <table class="budget-table">
             <tbody>
-              <tr><th scope="row">Flight</th><td id="budget_flight" data-amount="1100">$1,100</td></tr>
+              <!-- data-amount is summed to build Estimated Total, so these must
+                   start at zero. They previously shipped 1100/750/900/350 and a
+                   $3,100 total, which is what the page showed for a trip that
+                   could not be loaded at all - roughly $2,000 of invented spend. -->
+              <tr><th scope="row">Flight</th><td id="budget_flight" data-amount="0">Not set</td></tr>
               <tr><th scope="row">Accommodation</th><td id="budget_accommodation" data-amount="0">Not selected</td></tr>
-              <tr><th scope="row">Activities</th><td id="budget_activities" data-amount="750">$750</td></tr>
-              <tr><th scope="row">Food &amp; Dining</th><td id="budget_food" data-amount="900">$900</td></tr>
-              <tr><th scope="row">Transportation</th><td id="budget_transportation" data-amount="350">$350</td></tr>
-              <tr class="total"><th scope="row">Estimated Total</th><td id="estimated_total">$3,100</td></tr>
-              <tr class="remaining"><th scope="row">Remaining</th><td id="remaining_budget">$500</td></tr>
+              <tr><th scope="row">Activities</th><td id="budget_activities" data-amount="0">Not set</td></tr>
+              <tr><th scope="row">Food &amp; Dining</th><td id="budget_food" data-amount="0">Not set</td></tr>
+              <tr><th scope="row">Transportation</th><td id="budget_transportation" data-amount="0">Not set</td></tr>
+              <tr class="total"><th scope="row">Estimated Total</th><td id="estimated_total">Not set</td></tr>
+              <tr class="remaining"><th scope="row">Remaining</th><td id="remaining_budget">Not set</td></tr>
             </tbody>
           </table>
           <p id="exchange_rate_note" class="exchange-rate-note" hidden></p>

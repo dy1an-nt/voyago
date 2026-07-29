@@ -42,10 +42,32 @@ function dateOnly(value) {
   return String(value || "").match(/^\d{4}-\d{2}-\d{2}/)?.[0] || null;
 }
 
+// The traveler's dates are also kept in voyagoTripContext / sessionStorage by
+// the trip wizard. Falling back to them matters because tripDays(null) returns
+// 1, which quietly priced an 8-day trip's transportation as a single-day $25
+// transfer whenever the trip record could not be fetched.
+function storedTripDates() {
+  const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionStorage.getItem("voyagoTripId");
+  let context = {};
+  try {
+    context = JSON.parse(localStorage.getItem(`voyagoTripContext:${tripId}`) || "{}") || {};
+  } catch {
+    context = {};
+  }
+  return {
+    startDate: context.startDate || sessionStorage.getItem("voyagoStartDate") || null,
+    endDate: context.endDate || sessionStorage.getItem("voyagoEndDate") || null,
+  };
+}
+
+// null means "trip length unknown", which is different from a one-day trip.
+// Returning 1 here billed $25 of airport transfers against a trip that could
+// not be loaded at all.
 function tripDays(trip) {
-  const start = new Date(`${dateOnly(trip?.startDate)}T00:00:00Z`);
-  const end = new Date(`${dateOnly(trip?.endDate)}T00:00:00Z`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 1;
+  const dates = trip?.startDate && trip?.endDate ? trip : storedTripDates();
+  const start = new Date(`${dateOnly(dates?.startDate)}T00:00:00Z`);
+  const end = new Date(`${dateOnly(dates?.endDate)}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return null;
   return Math.floor((end - start) / 86400000) + 1;
 }
 
@@ -55,6 +77,7 @@ function travelerCount() {
 
 export function estimateTransportation(trip, travelers = travelerCount()) {
   const days = tripDays(trip);
+  if (!days) return 0;
   const airportTransfersPerTraveler = days > 1 ? 50 : 25;
   const localTransitDays = Math.max(0, days - 2);
   return travelers * (airportTransfersPerTraveler + localTransitDays * 12);
@@ -77,14 +100,22 @@ function recalculateBudget(itinerary, trip) {
   }
   const ids = ["budget_flight", "budget_accommodation", "budget_activities", "budget_food", "budget_transportation"];
   const total = ids.reduce((sum, id) => sum + Number(document.getElementById(id)?.dataset.amount || 0), 0);
-  const ceiling = Number(sessionStorage.getItem("voyagoBudget") || 5000);
-  const balance = ceiling - total;
+  // No invented ceiling. This defaulted to 5000, so a page with no budget set
+  // reported a confident "Remaining" against a limit the traveler never chose.
+  const storedCeiling = sessionStorage.getItem("voyagoBudget");
+  const ceiling = storedCeiling ? Number(storedCeiling) : null;
   const totalCell = document.getElementById("estimated_total");
   const remaining = document.getElementById("remaining_budget");
   if (totalCell) totalCell.innerHTML = moneyWithLocal(total);
   if (remaining) {
-    remaining.innerHTML = `${balance < 0 ? "−" : ""}${moneyWithLocal(Math.abs(balance))}`;
-    remaining.closest("tr")?.classList.toggle("over-budget", balance < 0);
+    if (!Number.isFinite(ceiling)) {
+      remaining.textContent = "Not set";
+      remaining.closest("tr")?.classList.remove("over-budget");
+    } else {
+      const balance = ceiling - total;
+      remaining.innerHTML = `${balance < 0 ? "−" : ""}${moneyWithLocal(Math.abs(balance))}`;
+      remaining.closest("tr")?.classList.toggle("over-budget", balance < 0);
+    }
   }
   renderRateNote();
 }
@@ -152,13 +183,17 @@ export async function initDatabaseItinerary() {
   const modalStatus = document.getElementById("replacement_modal_status");
   const confirmReplacement = document.getElementById("confirm_replacement");
   const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionStorage.getItem("voyagoTripId");
-  if (!tripId) { empty?.removeAttribute("hidden"); return; }
   let itinerary = [];
   let tripDetails = null;
   let removed = null;
   let selectedCandidate = null;
   const refreshBudget = () => recalculateBudget(itinerary, tripDetails);
   document.addEventListener("voyago:budget-recalculate", refreshBudget);
+  // Total the table even with no trip to load. Returning before this left the
+  // budget rows entirely unowned, so the markup's placeholder figures stayed on
+  // screen - the navbar's Itinerary link showed $750 activities, $900 food and
+  // $350 transportation for a trip that does not exist.
+  if (!tripId) { empty?.removeAttribute("hidden"); refreshBudget(); return; }
   loading?.removeAttribute("hidden");
   try {
     const trip = await fetchDatabaseTrip(tripId);
@@ -174,6 +209,9 @@ export async function initDatabaseItinerary() {
   } catch (error) {
     errorDisplay?.removeAttribute("hidden");
     if (errorDisplay) errorDisplay.textContent = error.message;
+    // Still total the rows we do know about. Skipping this left the placeholder
+    // figures on screen whenever the trip request failed.
+    refreshBudget();
   } finally { loading?.setAttribute("hidden", ""); }
 
   async function restoreOriginal() {
