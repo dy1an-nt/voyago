@@ -16,16 +16,14 @@
     rel="stylesheet">
 
   <!-- Font Awesome -->
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./Home.css">
+  <link rel="stylesheet" href="./ProfileMenu.css">
 
   <!-- JavaScript linking -->
   <script type="module" src="./src/main.js" defer></script>
-  <script src="./src/features/NavBar.js" defer></script>
 </head>
 
 <body>
@@ -35,7 +33,7 @@
 
     <a href="./Home.html" class="nav-logo">
       <img
-        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        src="/public/assets/Voyago-logo-hero.png"
         alt="VoyaGo Logo">
     </a>
 
@@ -44,13 +42,13 @@
 
       <input
         type="search"
-        placeholder="Search destinations, activities, documents..."
+        placeholder="Search destinations..."
         aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
 
-      <a href="./Home.html" class="active">
+      <a href="./Home.html" class="active" aria-current="page">
         <i class="fa-solid fa-house"></i>
         <span>Home</span>
       </a>
@@ -70,48 +68,32 @@
         <span>Currency</span>
       </a>
 
-      <a href="./TripItinerary.html">
-        <i class="fa-regular fa-folder-open"></i>
-        <span>Itinerary</span>
+      <a href="./about.html">
+        <i class="fa-regular fa-circle-question"></i> About Us
       </a>
 
     </div>
 
     <!-- profile dropdown -->
-    <div class="profile-dropdown">
+    <div class="user-menu">
 
-      <button
-        id="profileMenuButton"
-        class="profile-button"
-        type="button"
-        aria-expanded="false"
-        aria-controls="profileMenu">
-
-        <span class="profile-icon">
+      <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+        <span class="profile-circle">
           <i class="fa-solid fa-user"></i>
         </span>
-
-        <span>DZ</span>
-
-        <i class="fa-solid fa-chevron-down profile-arrow"></i>
+        Guest
+        <i class="fa-solid fa-chevron-down"></i>
       </button>
 
-      <div
-        id="profileMenu"
-        class="profile-menu"
-        aria-hidden="true">
+      <div class="user-dropdown" hidden>
 
-        <a href="./Profile.html">
-          Profile
-        </a>
+        <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
 
-        <a href="./LogIn.html">
-          Log Out
-        </a>
+        <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
 
-        <a href="./Notifications.html">
-          Notifications
-        </a>
+        <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+
+        <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
 
       </div>
 
@@ -136,7 +118,7 @@
         <div class="welcome-text">
           <h1>
             Welcome Back,<br>
-            <span>Daniel-Zen</span>
+            <span>Traveler</span>
           </h1>
 
           <p class="tagline">
@@ -159,7 +141,7 @@
 
         <div class="quick-grid">
 
-          <a href="./CreateTrip.html" class="quick-card">
+          <a href="./Destination.html" class="quick-card">
 
             <div class="quick-icon">
               <i class="fa-solid fa-plane"></i>
@@ -236,7 +218,7 @@
           Loading trips...
         </div>
 
-<div class="trip-grid" data-trip-list data-trip-limit="2">
+        <div class="trip-grid" data-trip-list data-trip-limit="2">
           <a id="trips_empty" class="trip-card trip-empty-state" href="./Destination.html" hidden>
             <span>No trips yet. Create your first trip.</span>
           </a>

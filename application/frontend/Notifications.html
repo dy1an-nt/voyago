@@ -16,35 +16,38 @@
     rel="stylesheet">
 
   <!-- Font Awesome -->
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./Notifications.css">
+  <link rel="stylesheet" href="./ProfileMenu.css">
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
 </head>
 
 <body>
 
   <!-- navigation -->
-  <nav class="main-navbar">
+  <nav class="navbar">
 
     <a href="./Home.html" class="nav-logo">
       <img
-        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        src="/public/assets/Voyago-logo-hero.png"
         alt="VoyaGo Logo">
     </a>
 
-    <div class="navbar-search">
+    <div class="search-box">
       <i class="fa-solid fa-magnifying-glass"></i>
 
       <input
         type="search"
-        placeholder="Search destinations, activities, documents..."
+        placeholder="Search destinations..."
         aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
+
       <a href="./Home.html">
         <i class="fa-solid fa-house"></i>
         <span>Home</span>
@@ -55,7 +58,7 @@
         <span>Dashboard</span>
       </a>
 
-      <a href="./Trips.html" class="active">
+      <a href="./Trips.html">
         <i class="fa-solid fa-umbrella-beach"></i>
         <span>Trips</span>
       </a>
@@ -65,21 +68,36 @@
         <span>Currency</span>
       </a>
 
-      <a href="./TripItinerary.html">
-        <i class="fa-regular fa-folder-open"></i>
-        <span>Itinerary</span>
+      <a href="./about.html">
+        <i class="fa-regular fa-circle-question"></i> About Us
       </a>
+
     </div>
 
-    <button class="profile-button" type="button">
-      <span class="profile-icon">
-        <i class="fa-solid fa-user"></i>
-      </span>
+    <!-- profile dropdown -->
+    <div class="user-menu">
 
-      <span>DZ</span>
+      <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+        <span class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </span>
+        Guest
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
 
-      <i class="fa-solid fa-chevron-down"></i>
-    </button>
+      <div class="user-dropdown" hidden>
+
+        <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+
+        <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+
+        <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+
+        <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+
+      </div>
+
+    </div>
 
   </nav>
 
@@ -90,20 +108,23 @@
 
       <!-- breadcrumb -->
       <div class="breadcrumb">
-        <a href="./Trips.html">Trips</a>
+        <a href="./Home.html">Home</a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./Trips.html">Group</a>
-
-        <i class="fa-solid fa-chevron-right"></i>
-
-        <span>Japan Trip</span>
+        <span>Notifications</span>
       </div>
 
       <!-- page header -->
       <header class="notifications-header">
-        <h1>Notifications</h1>
+        <h1>
+          Notifications
+          <span class="unread-badge" data-unread-count hidden>0</span>
+        </h1>
+
+        <button class="mark-all-read-button" type="button" data-mark-all-read hidden>
+          Mark all as read
+        </button>
       </header>
 
       <!-- notification container -->
@@ -111,9 +132,9 @@
 
         <!-- notification tabs -->
         <nav class="notification-tabs">
-          <button class="active" type="button">All</button>
-          <button type="button">Trips</button>
-          <button type="button">Updates</button>
+          <button class="active" type="button" data-notification-tab="all">All</button>
+          <button type="button" data-notification-tab="trips">Trips</button>
+          <button type="button" data-notification-tab="updates">Updates</button>
         </nav>
 
         <!-- shared trip notification -->
@@ -160,8 +181,7 @@
                 </a>
               </div>
 
-              <img
-                src="https://cdn.pixabay.com/photo/2020/07/23/01/16/heritage-5430081_1280.jpg"
+              <img src="https://cdn.pixabay.com/photo/2020/07/23/01/16/heritage-5430081_1280.jpg"
                 alt="Japan castle with cherry blossoms">
 
             </div>

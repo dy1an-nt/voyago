@@ -18,6 +18,7 @@ const groupRoutes = require("./src/routes/group.routes");
 const groupMemberRoutes = require("./src/routes/groupMember.routes");
 const sharedExpenseRoutes = require("./src/routes/sharedExpense.routes");
 const currencyRoutes = require("./src/routes/currency.routes");
+const notificationRoutes = require("./src/routes/notification.routes");
 const tripAdvisoryRoutes = require("./src/routes/tripAdvisory.routes");
 const accommodationRecommendationRoutes = require("./src/routes/accommodationRecommendation.routes");
 const { notFound, errorHandler } = require("./src/middleware/errorHandler");
@@ -46,6 +47,7 @@ app.use("/api/trips/:tripId/expenses/:expenseId/shares", sharedExpenseRoutes);
 app.use("/api/trips/:tripId/group", groupRoutes);
 app.use("/api/trips/:tripId/group/members", groupMemberRoutes);
 app.use("/api/currency", currencyRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

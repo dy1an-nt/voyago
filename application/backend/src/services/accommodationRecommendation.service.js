@@ -48,9 +48,21 @@ async function getForTrip(tripId, trip, deps = {}) {
   const nights = nightsBetween(checkIn, checkOut);
   const adults = Math.max(1, Number(deps.travelers) || 1);
   const rooms = Math.max(1, Number(deps.rooms) || Math.ceil(adults / 2));
-  const location = await adapter.resolveDestination(`${destination.city}, ${destination.countryName}`);
-  if (!location) return { destination: destination.city, nights, candidates: [], recommendations: [] };
-  const hotels = await adapter.searchHotels({ geoId: location.geoId, checkIn, checkOut, currency: "USD", adults, rooms });
+
+  // The hotel provider is a separate outage domain from flights/Gemini - a
+  // missing subscription, rate limit, or provider hiccup here must degrade to
+  // no recommendations, same as the null-location case below, not fail the
+  // itinerary that's otherwise ready.
+  let location, hotels;
+  try {
+    location = await adapter.resolveDestination(`${destination.city}, ${destination.countryName}`);
+    if (!location) return { destination: destination.city, nights, candidates: [], recommendations: [] };
+    hotels = await adapter.searchHotels({ geoId: location.geoId, checkIn, checkOut, currency: "USD", adults, rooms });
+  } catch (err) {
+    console.error("Accommodation provider unavailable:", err.message);
+    return { destination: destination.city, nights, candidates: [], recommendations: [] };
+  }
+
   const candidates = hotels.slice(0, 8).map((hotel) => withStayCost(hotel, nights, destination, adults));
   const recommendations = selectRecommendations(candidates, budget);
   const enriched = await Promise.all(recommendations.map(async (hotel) => {

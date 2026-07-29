@@ -22,12 +22,18 @@ function accommodationResultKey(tripId) {
   return `voyagoAccommodationRecommendations:${tripId}`;
 }
 
+// Accommodation is a nice-to-have on top of an itinerary, not a requirement
+// of one - unlike flights (which the itinerary is built around), a missing
+// or unavailable hotel provider should never block finishing the trip.
+// initAccommodationRecommendation() already renders nothing when
+// recommendations is empty, so storing that empty result is safe.
 async function prepareAccommodations(tripId, travelers = 1) {
-  const result = await fetchAccommodationRecommendations(tripId, Math.max(1, Number(travelers) || 1));
-  if (!Array.isArray(result?.recommendations) || result.recommendations.length === 0) {
-    throw new Error("Accommodation recommendations are unavailable right now.");
+  try {
+    const result = await fetchAccommodationRecommendations(tripId, Math.max(1, Number(travelers) || 1));
+    sessionStorage.setItem(accommodationResultKey(tripId), JSON.stringify(result));
+  } catch (error) {
+    console.error("Accommodation recommendations unavailable:", error.message);
   }
-  sessionStorage.setItem(accommodationResultKey(tripId), JSON.stringify(result));
 }
 
 function wait(ms) {
@@ -150,15 +156,13 @@ async function startBuild() {
     });
     if (cancelled) return;
     updateProgress(92, "Preparing flights and accommodations...");
-    const accommodationPromise = prepareAccommodations(tripId, pendingTrip.travelers).then(
-      () => ({ error: null }),
-      (error) => ({ error })
-    );
+    // prepareAccommodations never rejects (accommodation is optional), so it
+    // only needs to run alongside the flight lookup, not be raced for errors.
     // Flight and accommodation are useful but should not hold the loading
     // screen past the presentation deadline. Their page components can load
     // them independently after navigation when a provider is slow.
     const optionalOutcome = await settleBefore(
-      Promise.all([flightPromise, accommodationPromise]),
+      Promise.all([flightPromise, prepareAccommodations(tripId, pendingTrip.travelers)]),
       presentationDeadline
     );
     const flightOutcome = Array.isArray(optionalOutcome) ? optionalOutcome[0] : null;

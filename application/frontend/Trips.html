@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,9 +14,12 @@
   <!-- CSS linking -->
   <link rel="stylesheet" href="Home.css" />
   <link rel="stylesheet" href="Pages.css" />
+  <link rel="stylesheet" href="ProfileMenu.css" />
   <!-- JavaScript linking -->
   <script type="module" src="./src/main.js" defer></script>
+
 </head>
+
 <body>
   <!-- App Loader -->
   <div id="app-loader" class="loader-container">
@@ -28,30 +32,45 @@
   <!-- navigation -->
   <nav class="navbar">
     <a href="./index.html" class="nav-logo">
-      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+      <img src="/public/assets/Voyago-logo-hero.png" alt="VoyaGo Logo">
     </a>
+
     <div class="search-box">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" placeholder="Search destinations, activities, documents..." />
+      <input type="text" placeholder="Search destinations..." />
     </div>
+
     <div class="nav-links">
+
       <a href="./Home.html">
-        <i class="fa-solid fa-house"></i> Home
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
       </a>
+
       <a href="./Dashboard.html">
-        <i class="fa-solid fa-table-cells"></i> Dashboard
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
       </a>
-      <a href="./Trips.html" class="active">
-        <i class="fa-solid fa-umbrella-beach"></i> Trips
+
+      <a href="./Trips.html" class="active" aria-current="page">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <span>Trips</span>
       </a>
+
       <a href="./Currency.html">
-        <i class="fa-solid fa-dollar-sign"></i> Currency
+        <i class="fa-solid fa-dollar-sign"></i>
+        <span>Currency</span>
       </a>
+
+      <a href="./about.html">
+        <i class="fa-regular fa-circle-question"></i> About Us
+      </a>
+
       <div class="user-menu">
         <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
           <span class="profile-circle">
             <i class="fa-solid fa-user"></i>
-          </span> DZ <i class="fa-solid fa-chevron-down"></i>
+          </span> Guest <i class="fa-solid fa-chevron-down"></i>
         </button>
         <div class="user-dropdown" hidden>
           <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
@@ -61,6 +80,7 @@
         </div>
       </div>
     </div>
+
   </nav>
 
   <!-- trips page -->
@@ -77,7 +97,7 @@
         Loading trips...
       </div>
 
-<div class="trip-grid" data-trip-list>
+      <div class="trip-grid" data-trip-list>
         <a id="trips_empty" class="trip-card trip-empty-state" href="./Destination.html" hidden>
           <span>No trips yet. Create your first trip.</span>
         </a>
@@ -128,4 +148,5 @@
     </section>
   </main>
 </body>
+
 </html>

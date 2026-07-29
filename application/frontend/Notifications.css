@@ -1,7 +1,7 @@
 :root {
   --white: #ffffff;
   --teal: #6fe3e5;
-  --nav-bg: rgba(20, 39, 62, 0.97);
+  --nav-bg: rgba(22, 39, 62, 0.96);
   --glass-bg: rgba(129, 162, 198, 0.28);
   --glass-border: rgba(255, 255, 255, 0.58);
   --notification-bg: rgba(28, 52, 82, 0.88);
@@ -22,6 +22,8 @@ html {
 html,
 body {
   min-height: 100%;
+  height: auto;
+  overflow-y: auto;
 }
 
 body {
@@ -45,19 +47,19 @@ input {
 
 /* navigation */
 
-.main-navbar {
+.navbar {
   position: sticky;
   top: 0;
   z-index: 1000;
 
   width: 100%;
-  min-height: 90px;
+  height: 90px;
 
   display: flex;
   align-items: center;
-  gap: 65px;
+  gap: 28px;
 
-  padding: 0 78px;
+  padding: 0 28px;
 
   background: var(--nav-bg);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
@@ -66,35 +68,41 @@ input {
 .nav-logo {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .nav-logo img {
+  width: 120px;
+  height: auto;
+
   display: block;
-  width: 100px;
 }
 
-.navbar-search {
-  width: min(390px, 30vw);
-  height: 38px;
+.search-box {
+  width: 520px;
+  height: 42px;
 
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
 
-  padding: 0 14px;
+  padding: 0 15px;
+  margin-left: 70px;
 
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
 
-  background: rgba(105, 130, 160, 0.34);
+  background: rgba(255, 255, 255, 0.06);
 }
 
-.navbar-search i {
-  font-size: 1.25rem;
+.search-box i {
+  color: var(--white);
+  font-size: 1.5rem;
 }
 
-.navbar-search input {
-  width: 100%;
+.search-box input {
+  flex: 1;
+  min-width: 0;
 
   border: none;
   outline: none;
@@ -102,20 +110,21 @@ input {
   background: transparent;
   color: var(--white);
 
-  font-size: 0.85rem;
+  font-size: 1rem;
 }
 
-.navbar-search input::placeholder {
+.search-box input::placeholder {
   color: rgba(255, 255, 255, 0.65);
 }
 
-.nav-links {
-  flex: 1;
+/* navigation links */
 
+.nav-links {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  gap: 28px;
+  gap: 26px;
+
+  margin-left: auto;
 }
 
 .nav-links a {
@@ -126,50 +135,46 @@ input {
   color: var(--white);
   text-decoration: none;
 
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 700;
+
+  white-space: nowrap;
 
   transition:
     color 0.2s ease,
     transform 0.2s ease;
 }
 
+.nav-links a i {
+  color: inherit;
+  background: transparent;
+
+  transition: color 0.2s ease;
+}
+
 .nav-links a:hover,
-.nav-links a.active {
+.nav-links a.active,
+.nav-links a[aria-current="page"] {
   color: var(--teal);
   transform: translateY(-1px);
 }
 
-.profile-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  border: none;
-
-  background: transparent;
-  color: var(--white);
-
-  font-size: 0.9rem;
-
-  cursor: pointer;
+.nav-links a:hover i,
+.nav-links a.active i,
+.nav-links a[aria-current="page"] i {
+  color: inherit;
 }
 
-.profile-icon {
-  width: 30px;
-  height: 30px;
+/* profile dropdown */
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  border-radius: 50%;
-
-  background: rgba(255, 255, 255, 0.82);
-  color: #7a8792;
+.profile-dropdown {
+  position: relative;
+  flex-shrink: 0;
 }
 
-/* page container*/
+/* the navbar profile dropdown lives in the shared ProfileMenu.css */
+
+/* page container */
 
 .notifications-page {
   min-height: calc(100vh - 90px);
@@ -199,7 +204,7 @@ input {
   box-shadow: 0 25px 55px rgba(0, 0, 0, 0.3);
 }
 
-/*breadcrumb*/
+/* breadcrumb */
 
 .breadcrumb {
   display: flex;
@@ -232,17 +237,72 @@ input {
   font-size: 0.58rem;
 }
 
-/*page header*/
+/* page header */
 
 .notifications-header {
   margin-bottom: 9px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 
 .notifications-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 400;
   line-height: 1;
+}
+
+.unread-badge {
+  min-width: 30px;
+
+  padding: 4px 10px;
+  border-radius: 999px;
+
+  background: var(--teal);
+  color: #14273e;
+
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mark-all-read-button {
+  padding: 9px 16px;
+
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--white);
+
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.mark-all-read-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--teal);
+}
+
+.mark-all-read-button:disabled {
+  cursor: progress;
+  opacity: 0.6;
 }
 
 /*notification container*/
@@ -260,7 +320,7 @@ input {
     0 12px 28px rgba(0, 0, 0, 0.18);
 }
 
-/*notification tabs*/
+/* notification tabs */
 
 .notification-tabs {
   min-height: 45px;
@@ -288,6 +348,8 @@ input {
   font-size: 1.25rem;
 
   cursor: pointer;
+
+  transition: color 0.2s ease;
 }
 
 .notification-tabs button:hover,
@@ -308,6 +370,30 @@ input {
   background: var(--teal);
 }
 
+/*list states*/
+
+.notification-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 28px 44px;
+
+  color: rgba(255, 255, 255, 0.82);
+
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+}
+
+/* an explicit display always beats the UA's [hidden] { display: none } */
+.notification-state[hidden] {
+  display: none;
+}
+
+.notification-error {
+  color: #ffc9c9;
+}
+
 /*notification item*/
 
 .notification-item {
@@ -324,6 +410,43 @@ input {
   border-bottom: none;
 }
 
+/* unread notifications get a teal rail so they stand out from read ones */
+.notification-item[data-read="false"] {
+  border-left: 3px solid var(--teal);
+
+  padding-left: 41px;
+
+  background: rgba(111, 227, 229, 0.07);
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+
+  margin-top: 14px;
+}
+
+.mark-read-button {
+  border: none;
+
+  background: transparent;
+  color: var(--teal);
+
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+
+  cursor: pointer;
+}
+
+.mark-read-button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
 .sender-avatar {
   width: 48px;
   height: 48px;
@@ -338,6 +461,10 @@ input {
   color: #263d59;
 
   font-size: 1.2rem;
+}
+
+.sender-avatar i {
+  color: inherit;
 }
 
 .notification-information {
@@ -375,63 +502,15 @@ input {
   white-space: nowrap;
 }
 
-/*shared trip*/
-
-.shared-trip-content {
-  display: grid;
-  grid-template-columns: 1fr 350px;
-  align-items: center;
-  gap: 45px;
-
-  margin-top: 22px;
-}
-
-.shared-trip-details h3 {
-  margin-bottom: 8px;
-
-  font-family: var(--font-heading);
-  font-size: 1.75rem;
-  font-weight: 400;
-}
-
-.trip-date {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-
-  margin-bottom: 17px;
-
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.trip-date span {
-  width: 1px;
-  height: 13px;
-
-  background: rgba(255, 255, 255, 0.68);
-}
+/*notification body*/
 
 .shared-message {
-  margin-bottom: 23px;
+  margin-top: 10px;
 
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.5;
-}
-
-.shared-trip-content img {
-  width: 100%;
-  height: 180px;
-
-  display: block;
-
-  border-radius: 15px;
-
-  object-fit: cover;
 }
 
 .view-trip-button {
@@ -449,11 +528,9 @@ input {
   border-radius: 6px;
 
   background:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(18, 58, 141, 0.96),
-      rgba(75, 121, 229, 0.96)
-    );
+      rgba(75, 121, 229, 0.96));
 
   color: var(--white);
   text-decoration: none;
@@ -466,45 +543,21 @@ input {
     transform 0.2s ease;
 }
 
+.view-trip-button i {
+  color: inherit;
+}
+
 .view-trip-button:hover {
   filter: brightness(1.12);
   transform: translateY(-2px);
 }
 
-/*document notification*/
+/* responsive */
 
-.document-notification {
-  min-height: 160px;
-}
-
-.document-name {
-  display: inline-block;
-
-  margin-top: 10px;
-
-  color: var(--white);
-  text-decoration: none;
-
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.document-name:hover {
-  color: var(--teal);
-  text-decoration: underline;
-}
-
-/*responsive*/
-
-@media (max-width: 1200px) {
-  .main-navbar {
-    gap: 25px;
-    padding: 0 30px;
-  }
-
-  .navbar-search {
-    width: 280px;
+@media (max-width: 1250px) {
+  .search-box {
+    width: 360px;
+    margin-left: 20px;
   }
 
   .nav-links {
@@ -518,29 +571,50 @@ input {
   .nav-links a {
     font-size: 1.1rem;
   }
-
-  .shared-trip-content {
-    grid-template-columns: 1fr 290px;
-    gap: 30px;
-  }
 }
 
 @media (max-width: 900px) {
-  .main-navbar {
+  .navbar {
+    height: auto;
+    min-height: 90px;
+
     flex-wrap: wrap;
     justify-content: center;
 
-    padding: 15px 20px;
+    padding: 18px;
   }
 
-  .navbar-search {
-    order: 4;
+  .nav-logo {
+    order: 1;
+  }
+
+  .profile-dropdown {
+    order: 2;
+
+    margin-left: auto;
+  }
+
+  .search-box {
+    order: 3;
+
     width: 100%;
+
+    margin-left: 0;
   }
 
   .nav-links {
-    flex: initial;
+    order: 4;
+
+    width: 100%;
+
     justify-content: center;
+    flex-wrap: wrap;
+
+    margin-left: 0;
+  }
+
+  .profile-menu {
+    top: calc(100% + 10px);
   }
 
   .notifications-page {
@@ -550,23 +624,15 @@ input {
   .notifications-glass {
     padding: 25px 28px 40px;
   }
-
-  .shared-trip-content {
-    grid-template-columns: 1fr;
-  }
-
-  .shared-trip-content img {
-    max-width: 500px;
-  }
 }
 
 @media (max-width: 650px) {
   .nav-logo img {
-    width: 85px;
+    width: 100px;
   }
 
-  .profile-button span:not(.profile-icon) {
-    display: none;
+  .nav-links {
+    gap: 20px;
   }
 
   .notifications-header h1 {
@@ -598,16 +664,11 @@ input {
   .notification-time {
     order: -1;
   }
-
-  .shared-trip-content img {
-    height: 200px;
-  }
 }
 
 @media (max-width: 460px) {
-  .nav-links {
-    width: 100%;
-    order: 3;
+  .profile-button>span:not(.profile-icon) {
+    display: none;
   }
 
   .notifications-page {
@@ -632,10 +693,6 @@ input {
 
   .notification-item {
     padding: 18px 15px;
-  }
-
-  .shared-trip-content img {
-    height: 165px;
   }
 
   .view-trip-button {

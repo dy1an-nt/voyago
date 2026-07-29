@@ -14,6 +14,18 @@ function normalize(value) {
   return String(value || "").trim().toLocaleLowerCase();
 }
 
+// Matches the backend's /itinerary/bulk cap (1-100 items per request) - long
+// trips can generate more recommendations than that in one go.
+const BULK_ITEM_LIMIT = 100;
+
+function chunk(array, size) {
+  const chunks = [];
+  for (let i = 0; i < array.length; i += size) {
+    chunks.push(array.slice(i, i + size));
+  }
+  return chunks;
+}
+
 async function resolveDestinationId(destinationName, savedId) {
   const parsedId = Number(savedId);
   if (Number.isInteger(parsedId) && parsedId > 0) return parsedId;
@@ -122,7 +134,9 @@ export async function buildAuthenticatedItinerary(input, { onProgress = () => {}
 
     onProgress(76, "Building your daily itinerary...");
     const items = recommendations.map((recommendation) => recommendationToItem(recommendation, context));
-    await createItineraryItems(tripId, items);
+    for (const batch of chunk(items, BULK_ITEM_LIMIT)) {
+      await createItineraryItems(tripId, batch);
+    }
     if (placeholderId) await deleteItineraryItem(tripId, placeholderId);
 
     onProgress(94, "Finalizing your journey...");

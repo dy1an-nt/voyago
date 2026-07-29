@@ -3,8 +3,13 @@ import {
   requestReplacementCandidates,
   updateItineraryItem,
 } from "../api/client.js";
+import { loadLocalRate, renderRateNote, withLocal } from "../utils/localCurrency.js";
 
 const PERIODS = ["Morning", "Afternoon", "Evening"];
+
+function moneyWithLocal(usd) {
+  return withLocal(money(usd), usd);
+}
 
 function periodFor(item) {
   const hour = Number(String(item.startDatetime || "").slice(11, 13));
@@ -62,12 +67,12 @@ function recalculateBudget(itinerary, trip) {
   const transportationCost = estimateTransportation(trip, travelers);
   const activityCell = document.getElementById("budget_activities");
   const foodCell = document.getElementById("budget_food");
-  if (activityCell) { activityCell.dataset.amount = String(activityCost); activityCell.textContent = money(activityCost); }
-  if (foodCell) { foodCell.dataset.amount = String(foodCost); foodCell.textContent = money(foodCost); }
+  if (activityCell) { activityCell.dataset.amount = String(activityCost); activityCell.innerHTML = moneyWithLocal(activityCost); }
+  if (foodCell) { foodCell.dataset.amount = String(foodCost); foodCell.innerHTML = moneyWithLocal(foodCost); }
   const transportationCell = document.getElementById("budget_transportation");
   if (transportationCell) {
     transportationCell.dataset.amount = String(transportationCost);
-    transportationCell.textContent = money(transportationCost);
+    transportationCell.innerHTML = moneyWithLocal(transportationCost);
     transportationCell.title = `${travelers} traveler${travelers === 1 ? "" : "s"}: estimated airport transfers plus $12 local transit per full destination day`;
   }
   const ids = ["budget_flight", "budget_accommodation", "budget_activities", "budget_food", "budget_transportation"];
@@ -76,11 +81,12 @@ function recalculateBudget(itinerary, trip) {
   const balance = ceiling - total;
   const totalCell = document.getElementById("estimated_total");
   const remaining = document.getElementById("remaining_budget");
-  if (totalCell) totalCell.textContent = money(total);
+  if (totalCell) totalCell.innerHTML = moneyWithLocal(total);
   if (remaining) {
-    remaining.textContent = `${balance < 0 ? "−" : ""}${money(Math.abs(balance))}`;
+    remaining.innerHTML = `${balance < 0 ? "−" : ""}${moneyWithLocal(Math.abs(balance))}`;
     remaining.closest("tr")?.classList.toggle("over-budget", balance < 0);
   }
+  renderRateNote();
 }
 
 function cardMarkup(item) {
@@ -91,7 +97,7 @@ function cardMarkup(item) {
   return `<div class="schedule-item generated-schedule-item" data-item-id="${item.itineraryItemId}">
     ${removable ? `<button class="schedule-remove" type="button" aria-label="Remove ${escapeHtml(item.name)}">&times;</button>` : ""}
     <span><span class="schedule-kind">${escapeHtml(kind)}</span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(description)}</small></span>
-    ${removable ? `<b class="schedule-price">${itemCost(item) ? `${money(itemCost(item) * travelerCount())}<small>${travelerCount() > 1 ? `total for ${travelerCount()} travelers` : "per traveler"}</small>` : "Free"}</b>` : ""}
+    ${removable ? `<b class="schedule-price">${itemCost(item) ? `${moneyWithLocal(itemCost(item) * travelerCount())}<small>${travelerCount() > 1 ? `total for ${travelerCount()} travelers` : "per traveler"}</small>` : "Free"}</b>` : ""}
   </div>`;
 }
 
@@ -159,6 +165,9 @@ export async function initDatabaseItinerary() {
     tripDetails = trip;
     document.querySelectorAll("[data-destination]").forEach((node) => { node.textContent = trip.destinations?.[0]?.city || trip.name; });
     itinerary = Array.isArray(trip.itinerary) ? trip.itinerary : [];
+    // Resolve the rate before the first render so prices aren't drawn in USD
+    // and then rewritten a moment later.
+    await loadLocalRate(trip);
     renderItems(container, itinerary);
     refreshBudget();
     empty?.toggleAttribute("hidden", itinerary.length > 0);
@@ -205,7 +214,7 @@ export async function initDatabaseItinerary() {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "replacement-candidate";
-        button.innerHTML = `<strong>${escapeHtml(candidate.title)}</strong><span>${escapeHtml(candidate.description)}</span><b>${money(candidate.estimatedCost)}</b>`;
+        button.innerHTML = `<strong>${escapeHtml(candidate.title)}</strong><span>${escapeHtml(candidate.description)}</span><b>${moneyWithLocal(candidate.estimatedCost)}</b>`;
         button.addEventListener("click", () => {
           selectedCandidate = candidate;
           candidatesNode.querySelectorAll(".replacement-candidate").forEach((node) => node.classList.toggle("selected", node === button));

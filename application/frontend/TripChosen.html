@@ -22,6 +22,10 @@
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./TripChosen.css">
+  <link rel="stylesheet" href="./ProfileMenu.css">
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
 </head>
 
 <body>
@@ -31,7 +35,7 @@
 
     <a href="./Home.html" class="nav-logo">
       <img
-        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
+        src="/public/assets/Voyago-logo-hero.png"
         alt="VoyaGo Logo">
     </a>
 
@@ -40,7 +44,7 @@
 
       <input
         type="search"
-        placeholder="Search destinations, activities, documents..."
+        placeholder="Search destinations..."
         aria-label="Search VoyaGo">
     </div>
 
@@ -65,21 +69,30 @@
         <span>Currency</span>
       </a>
 
-      <a href="./TripItinerary.html">
+      <a href="./Itinerary.html">
         <i class="fa-regular fa-folder-open"></i>
         <span>Itinerary</span>
       </a>
     </div>
 
-    <button class="profile-button" type="button">
-      <span class="profile-icon">
-        <i class="fa-solid fa-user"></i>
-      </span>
+    <div class="user-menu">
+      <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+        <span class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </span>
 
-      <span>DZ</span>
+        Guest
 
-      <i class="fa-solid fa-chevron-down"></i>
-    </button>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+
+      <div class="user-dropdown" hidden>
+        <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+        <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+        <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+      </div>
+    </div>
 
   </nav>
 

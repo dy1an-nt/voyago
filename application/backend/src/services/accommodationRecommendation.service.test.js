@@ -50,3 +50,25 @@ test("trip response prices accommodations for the whole traveler party", async (
   assert.equal(result.rooms, 1);
   assert.ok(result.recommendations.every((item) => item.totalCost === 1330));
 });
+
+test("a provider outage during resolveDestination degrades to no recommendations instead of throwing", async () => {
+  const adapter = {
+    resolveDestination: async () => { throw new Error("You are not subscribed to this API"); },
+    searchHotels: async () => hotels,
+    getBestOffer: async () => ({ nightlyRate: 95 }),
+  };
+  const result = await getForTrip(12, { startDate: "2026-08-05", endDate: "2026-08-12" }, { adapter, listDestinations: async () => [destination], getBudget: async () => ({ remaining: 3000 }), travelers: 1 });
+  assert.deepEqual(result.candidates, []);
+  assert.deepEqual(result.recommendations, []);
+});
+
+test("a provider outage during searchHotels degrades to no recommendations instead of throwing", async () => {
+  const adapter = {
+    resolveDestination: async () => ({ geoId: 298184 }),
+    searchHotels: async () => { throw new Error("Hotel provider responded with 502"); },
+    getBestOffer: async () => ({ nightlyRate: 95 }),
+  };
+  const result = await getForTrip(12, { startDate: "2026-08-05", endDate: "2026-08-12" }, { adapter, listDestinations: async () => [destination], getBudget: async () => ({ remaining: 3000 }), travelers: 1 });
+  assert.deepEqual(result.candidates, []);
+  assert.deepEqual(result.recommendations, []);
+});

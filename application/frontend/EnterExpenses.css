@@ -140,33 +140,6 @@ input {
   transform: translateY(-1px);
 }
 
-.profile-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  border: none;
-
-  background: transparent;
-  color: var(--white);
-
-  cursor: pointer;
-}
-
-.profile-icon {
-  width: 29px;
-  height: 29px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  border-radius: 50%;
-
-  background: rgba(255, 255, 255, 0.82);
-  color: #7a8792;
-}
-
 /* page container*/
 
 .expenses-page {
@@ -273,6 +246,15 @@ input {
 
   font-size: 0.7rem;
   font-weight: 700;
+
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.currency-label:hover {
+  border-color: var(--teal);
+  color: var(--teal);
 }
 
 .currency-label .flag {
@@ -784,10 +766,6 @@ input {
 @media (max-width: 650px) {
   .nav-logo img {
     width: 85px;
-  }
-
-  .profile-button span:not(.profile-icon) {
-    display: none;
   }
 
   .expenses-form {
