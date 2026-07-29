@@ -10,8 +10,9 @@ const errorDisplay = document.getElementById("loading_error");
 const loginLink = document.getElementById("login_to_continue");
 const cancel = document.getElementById("cancel_build");
 let cancelled = false;
+const PRESENTATION_DEADLINE_MS = 24500;
 
-const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
+const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v4";
 
 function flightResultKey(tripId) {
   return `${FLIGHT_RESULT_KEY}:${tripId}`;
@@ -19,6 +20,15 @@ function flightResultKey(tripId) {
 
 function accommodationResultKey(tripId) {
   return `voyagoAccommodationRecommendations:${tripId}`;
+}
+
+function airportQueryFor(location) {
+  const city = String(location || "").split(",")[0].trim().toLocaleLowerCase();
+  const southBay = new Set(["campbell", "santa clara", "san jose", "cupertino", "sunnyvale", "milpitas", "los gatos", "saratoga", "mountain view", "morgan hill"]);
+  const sanFranciscoSide = new Set(["san francisco", "daly city", "south san francisco", "san bruno", "millbrae", "burlingame", "san mateo", "pacifica", "half moon bay", "hillsborough", "hercules"]);
+  if (southBay.has(city)) return "SJC";
+  if (sanFranciscoSide.has(city)) return "SFO";
+  return location;
 }
 
 async function prepareAccommodations(tripId, travelers = 1) {
@@ -33,9 +43,24 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function settleBefore(promise, deadline) {
+  const remaining = Math.max(0, deadline - Date.now());
+  if (!remaining) return { timedOut: true };
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), remaining); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function prepareFlight(pendingTrip) {
   const request = {
-    origin: pendingTrip.currentLocation,
+    origin: airportQueryFor(pendingTrip.currentLocation),
+    displayOrigin: pendingTrip.currentLocation,
     destination: pendingTrip.destination,
     departDate: pendingTrip.startDate,
     returnDate: pendingTrip.endDate,
@@ -70,6 +95,7 @@ cancel.addEventListener("click", () => {
 });
 
 async function startBuild() {
+  const presentationDeadline = Date.now() + PRESENTATION_DEADLINE_MS;
   let rebuildJob;
   try {
     rebuildJob = JSON.parse(sessionStorage.getItem("voyagoRebuildJob") || "null");
@@ -137,10 +163,17 @@ async function startBuild() {
       () => ({ error: null }),
       (error) => ({ error })
     );
-    const [flightOutcome, accommodationOutcome] = await Promise.all([flightPromise, accommodationPromise]);
-    if (flightOutcome.error) throw flightOutcome.error;
-    if (accommodationOutcome.error) throw accommodationOutcome.error;
-    localStorage.setItem(flightResultKey(tripId), JSON.stringify(flightOutcome.prepared));
+    // Flight and accommodation are useful but should not hold the loading
+    // screen past the presentation deadline. Their page components can load
+    // them independently after navigation when a provider is slow.
+    const optionalOutcome = await settleBefore(
+      Promise.all([flightPromise, accommodationPromise]),
+      presentationDeadline
+    );
+    const flightOutcome = Array.isArray(optionalOutcome) ? optionalOutcome[0] : null;
+    if (flightOutcome?.prepared) {
+      localStorage.setItem(flightResultKey(tripId), JSON.stringify(flightOutcome.prepared));
+    }
     if (cancelled) return;
     updateProgress(100, "Your itinerary is ready!");
     sessionStorage.removeItem("voyagoPendingTrip");

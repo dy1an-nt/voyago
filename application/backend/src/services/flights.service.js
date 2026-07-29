@@ -1,6 +1,7 @@
 const { createSkyscannerAdapter } = require("../adapters/skyscanner.adapter");
+const { createNominatimAdapter } = require("../adapters/nominatim.adapter");
 const AppError = require("../utils/AppError");
-const { estimateRoundTrip } = require("./flightFallback.service");
+const { estimateRoundTrip, findAirport, findNearestMajorAirport } = require("./flightFallback.service");
 
 // A fresh search often comes back "incomplete" with a sessionId that needs
 // polling. We poll a bounded number of times server-side so the frontend
@@ -53,10 +54,30 @@ const US_STATE_CODES = new Set([
   "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT",
   "VA", "WA", "WV", "WI", "WY", "DC",
 ]);
+const US_STATE_NAMES = new Set([
+  "ALABAMA", "ALASKA", "ARIZONA", "ARKANSAS", "CALIFORNIA", "COLORADO", "CONNECTICUT",
+  "DELAWARE", "FLORIDA", "GEORGIA", "HAWAII", "IDAHO", "ILLINOIS", "INDIANA", "IOWA",
+  "KANSAS", "KENTUCKY", "LOUISIANA", "MAINE", "MARYLAND", "MASSACHUSETTS", "MICHIGAN",
+  "MINNESOTA", "MISSISSIPPI", "MISSOURI", "MONTANA", "NEBRASKA", "NEVADA", "NEW HAMPSHIRE",
+  "NEW JERSEY", "NEW MEXICO", "NEW YORK", "NORTH CAROLINA", "NORTH DAKOTA", "OHIO",
+  "OKLAHOMA", "OREGON", "PENNSYLVANIA", "RHODE ISLAND", "SOUTH CAROLINA", "SOUTH DAKOTA",
+  "TENNESSEE", "TEXAS", "UTAH", "VERMONT", "VIRGINIA", "WASHINGTON", "WEST VIRGINIA",
+  "WISCONSIN", "WYOMING", "DISTRICT OF COLUMBIA",
+]);
 
 function locationParts(value) {
   const pieces = String(value || "").split(",").map((part) => part.trim()).filter(Boolean);
   return { city: pieces[0] || "", qualifier: pieces.slice(1).join(" ") };
+}
+
+function isExplicitUSLocation(query) {
+  const { qualifier } = locationParts(query);
+  const tokens = qualifier.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  const upperQualifier = qualifier.toUpperCase();
+  return tokens.some((token) => US_STATE_CODES.has(token))
+    || [...US_STATE_NAMES].some((state) => new RegExp(`\\b${state}\\b`).test(upperQualifier))
+    || /\b\d{5}(?:-\d{4})?\b/.test(qualifier)
+    || /\b(USA|US|UNITED STATES)\b/i.test(qualifier);
 }
 
 function scorePlace(place, query, { market = "US", role = "destination" } = {}) {
@@ -71,7 +92,11 @@ function scorePlace(place, query, { market = "US", role = "destination" } = {}) 
   else if (name.includes(wanted)) score += 20;
   if (place.entityType === "CITY" || String(place.skyId).endsWith("A")) score += 15;
   if (name.includes("international")) score += 5;
-  const wantsUS = US_STATE_CODES.has(qualifier.toUpperCase()) || /\b(usa|us|united states)\b/i.test(qualifier);
+  const wantsUS = isExplicitUSLocation(query);
+  // For an explicitly U.S. address, never accept an ambiguous or foreign
+  // provider result. Missing country metadata is not affirmative U.S.
+  // evidence; geocoding the complete address is safer than guessing.
+  if (wantsUS && !/\b(united states|usa|us)\b/i.test(subtitle)) return -Infinity;
   if (wantsUS && subtitle.includes("united states")) score += 100;
   else if (qualifier && subtitle.includes(qualifier.toLocaleLowerCase())) score += 100;
   else if (!qualifier && role === "origin" && market === "US" && subtitle.includes("united states")) score += 55;
@@ -95,6 +120,69 @@ async function searchAirportWithRetry(adapter, query, sleep, attempts = 3) {
     if (attempt + 1 < attempts) await sleep(350 * (attempt + 1));
   }
   return results;
+}
+
+async function resolveSearchablePlace(adapter, query, options, deps = {}) {
+  const sleep = deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  // Current-location input is U.S.-only (City, State, ZIP). Resolve it by
+  // coordinates before consulting airport autocomplete; same-named foreign
+  // cities must never compete with the supplied U.S. address.
+  if (options?.role === "origin" && isExplicitUSLocation(query)) {
+    const geocoder = deps.geocoder ?? createNominatimAdapter();
+    const coordinates = await geocoder.geocode(query);
+    const airport = findNearestMajorAirport(coordinates);
+    if (!airport || airport.country !== "US") {
+      throw new AppError(404, `No U.S. airport was found near ${query}`);
+    }
+    return {
+      skyId: airport.code,
+      entityId: airport.code,
+      name: airport.name,
+      subtitle: `${airport.city}, United States`,
+      entityType: "AIRPORT",
+    };
+  }
+  // Try the complete address first. Postal codes and regions can disambiguate
+  // similarly named cities, while a city-only retry preserves provider
+  // compatibility for major destinations.
+  const queries = [...new Set([String(query).trim(), locationParts(query).city].filter(Boolean))];
+  for (const airportQuery of queries) {
+    const results = await searchAirportWithRetry(adapter, airportQuery, sleep);
+    if (results.some((place) => place.skyId)) {
+      try {
+        return selectSearchablePlace(results, query, options);
+      } catch (error) {
+        if (error.statusCode !== 404) throw error;
+        // A same-named city in the wrong country is not a valid match. Keep
+        // trying and ultimately resolve the full address by coordinates.
+      }
+    }
+  }
+
+  const geocoder = deps.geocoder ?? createNominatimAdapter();
+  const coordinates = await geocoder.geocode(query);
+  const airport = findNearestMajorAirport(coordinates);
+  if (!airport) throw new AppError(404, `No searchable airport or city was found for ${query}`);
+  return {
+    skyId: airport.code,
+    entityId: airport.code,
+    name: airport.name,
+    subtitle: airport.country === "US" ? `${airport.city}, United States` : airport.city,
+    entityType: "AIRPORT",
+  };
+}
+
+async function resolveFallbackAirport(location, deps = {}) {
+  try {
+    return findAirport(location);
+  } catch (error) {
+    if (error.statusCode !== 404) throw error;
+  }
+  const geocoder = deps.geocoder ?? createNominatimAdapter();
+  const coordinates = await geocoder.geocode(location);
+  const airport = findNearestMajorAirport(coordinates);
+  if (!airport) throw new AppError(404, `No airport was found near ${location}`);
+  return airport;
 }
 
 function bestItinerary(itineraries) {
@@ -128,12 +216,8 @@ async function recommendLiveRoundTrip(params, deps = {}) {
   const adapter = deps.adapter ?? createSkyscannerAdapter();
   const sleep = deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   const sharedDeps = { ...deps, adapter };
-  const originQuery = locationParts(params.origin).city;
-  const destinationQuery = locationParts(params.destination).city;
-  const originResults = await searchAirportWithRetry(adapter, originQuery, sleep);
-  const destinationResults = await searchAirportWithRetry(adapter, destinationQuery, sleep);
-  const originPlace = selectSearchablePlace(originResults, params.origin, { market: params.market, role: "origin" });
-  const destinationPlace = selectSearchablePlace(destinationResults, params.destination, { market: params.market, role: "destination" });
+  const originPlace = await resolveSearchablePlace(adapter, params.origin, { market: params.market, role: "origin" }, { ...deps, sleep });
+  const destinationPlace = await resolveSearchablePlace(adapter, params.destination, { market: params.market, role: "destination" }, { ...deps, sleep });
   const searchOptions = {
     adults: params.adults,
     children: params.children,
@@ -178,7 +262,7 @@ async function recommendLiveRoundTrip(params, deps = {}) {
 }
 
 async function recommendRoundTrip(params, deps = {}) {
-  if (deps.adapter) return recommendLiveRoundTrip(params, deps);
+  if (deps.adapter && !deps.fallbackOnError) return recommendLiveRoundTrip(params, deps);
   let timeout;
   try {
     return await Promise.race([
@@ -188,7 +272,11 @@ async function recommendRoundTrip(params, deps = {}) {
       }),
     ]);
   } catch (error) {
-    return estimateRoundTrip(params);
+    const [origin, destination] = await Promise.all([
+      resolveFallbackAirport(params.origin, deps),
+      resolveFallbackAirport(params.destination, deps),
+    ]);
+    return estimateRoundTrip(params, { origin, destination });
   } finally {
     clearTimeout(timeout);
   }
@@ -203,4 +291,7 @@ module.exports = {
   scorePlace,
   selectSearchablePlace,
   searchAirportWithRetry,
+  resolveSearchablePlace,
+  resolveFallbackAirport,
+  isExplicitUSLocation,
 };

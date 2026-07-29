@@ -1,7 +1,19 @@
 import { fetchDatabaseTrip, fetchRoundTripFlight } from "../api/client.js";
 
 const OTHER_TRIP_COSTS = 1400 + 750 + 900 + 350;
-const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation";
+const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v4";
+
+function isExplicitUSLocation(value) {
+  return /\b\d{5}(?:-\d{4})?\b/.test(String(value || ""))
+    || /,\s*(?:CA|California)(?:\s*,|\s|$)/i.test(String(value || ""));
+}
+
+function recommendationMatchesRequest(prepared) {
+  if (!prepared?.request || !prepared?.result?.originPlace) return false;
+  if (!isExplicitUSLocation(prepared.request.origin)) return true;
+  const place = `${prepared.result.originPlace.name || ""} ${prepared.result.originPlace.subtitle || ""}`;
+  return /\b(united states|usa|us)\b/i.test(place);
+}
 
 function tripContextKey(tripId) {
   return `voyagoTripContext:${tripId}`;
@@ -24,12 +36,23 @@ function sessionValue(key) {
   return sessionStorage.getItem(key) || "";
 }
 
+function airportQueryFor(location) {
+  const city = String(location || "").split(",")[0].trim().toLocaleLowerCase();
+  const southBay = new Set(["campbell", "santa clara", "san jose", "cupertino", "sunnyvale", "milpitas", "los gatos", "saratoga", "mountain view", "morgan hill"]);
+  const sanFranciscoSide = new Set(["san francisco", "daly city", "south san francisco", "san bruno", "millbrae", "burlingame", "san mateo", "pacifica", "half moon bay", "hillsborough", "hercules"]);
+  if (southBay.has(city)) return "SJC";
+  if (sanFranciscoSide.has(city)) return "SFO";
+  return location;
+}
+
 function tripContext(trip, saved = {}) {
   const description = String(trip?.description || "");
   const originMatch = description.match(/\sfrom\s(.+?)\.?$/i);
   const travelerMatch = description.match(/for\s(\d+)\straveler/i);
+  const displayOrigin = (saved.currentLocation || originMatch?.[1] || "").replace(/\.$/, "");
   return {
-    origin: (saved.currentLocation || originMatch?.[1] || "").replace(/\.$/, ""),
+    origin: airportQueryFor(displayOrigin),
+    displayOrigin,
     destination: trip?.destinations?.[0]?.city || saved.destination || "",
     departDate: String(trip?.startDate || saved.startDate || "").slice(0, 10),
     returnDate: String(trip?.endDate || saved.endDate || "").slice(0, 10),
@@ -85,7 +108,7 @@ function renderRecommendation(result, context, tripBudget) {
     : [outbound.carrier, inbound.carrier].filter(Boolean).join(" / ");
   setText("flight_carrier", carrier || "Recommended round trip");
   setText("flight_price", formatMoney(result.totalPrice, result.currency));
-  setText("flight_origin", context.origin);
+  setText("flight_origin", context.displayOrigin || context.origin);
   setText("flight_from_airport", `${result.originPlace.name} (${outbound.origin || result.originPlace.skyId})`);
   setText("flight_to_airport", `${result.destinationPlace.name} (${outbound.destination || result.destinationPlace.skyId})`);
   setText("flight_outbound", `${formatDateTime(outbound.departureTime)} – ${formatDateTime(outbound.arrivalTime)}`);
@@ -120,6 +143,7 @@ export async function initFlightRecommendation() {
   if (cached) {
     try {
       const prepared = JSON.parse(cached);
+      if (!recommendationMatchesRequest(prepared)) throw new Error("Cached airport does not match the U.S. origin");
       renderRecommendation(prepared.result, prepared.request, saved.budget || sessionValue("voyagoBudget"));
       panel.setAttribute("aria-busy", "false");
       return;
@@ -148,6 +172,9 @@ export async function initFlightRecommendation() {
 
   try {
     const result = await fetchRoundTripFlight(context);
+    if (!recommendationMatchesRequest({ request: context, result })) {
+      throw new Error("The flight provider returned an airport outside the United States for this U.S. address.");
+    }
     renderRecommendation(result, context, saved.budget || sessionValue("voyagoBudget"));
   } catch (error) {
     status.dataset.state = "error";

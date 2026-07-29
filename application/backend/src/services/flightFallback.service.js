@@ -41,6 +41,24 @@ function distanceKm(from, to) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function findNearestMajorAirport(coordinates, maxDistanceKm = 250) {
+  const origin = { lat: Number(coordinates?.latitude), lon: Number(coordinates?.longitude) };
+  if (!Number.isFinite(origin.lat) || !Number.isFinite(origin.lon)) return null;
+  const candidates = airports
+    .filter((airport) => airport.type === "large_airport")
+    .map((airport) => ({ airport, distance: distanceKm(origin, airport) }))
+    .filter(({ distance }) => distance <= maxDistanceKm)
+    // Prefer a clearly identified international hub when it is reasonably
+    // close, then use distance. This resolves Hercules, CA to SFO rather than
+    // failing because Hercules itself has no airport market.
+    .sort((a, b) => {
+      const aScore = a.distance - (/international/i.test(a.airport.name) ? 25 : 0);
+      const bScore = b.distance - (/international/i.test(b.airport.name) ? 25 : 0);
+      return aScore - bScore;
+    });
+  return candidates[0]?.airport || null;
+}
+
 function leg(from, to, date, price, durationMinutes) {
   const departure = new Date(`${date}T08:00:00`);
   const arrival = new Date(departure.getTime() + durationMinutes * 60000);
@@ -58,9 +76,9 @@ function leg(from, to, date, price, durationMinutes) {
   };
 }
 
-function estimateRoundTrip(params) {
-  const origin = findAirport(params.origin);
-  const destination = findAirport(params.destination);
+function estimateRoundTrip(params, resolvedAirports = {}) {
+  const origin = resolvedAirports.origin || findAirport(params.origin);
+  const destination = resolvedAirports.destination || findAirport(params.destination);
   const distance = distanceKm(origin, destination);
   const adults = Math.max(1, Number(params.adults) || 1);
   const durationMinutes = Math.round((distance / 850) * 60 + 75);
@@ -69,8 +87,8 @@ function estimateRoundTrip(params) {
   const inbound = leg(destination, origin, params.returnDate, eachWay, durationMinutes);
 
   return {
-    originPlace: { skyId: origin.code, entityId: origin.code, name: origin.name, subtitle: origin.city, entityType: "AIRPORT" },
-    destinationPlace: { skyId: destination.code, entityId: destination.code, name: destination.name, subtitle: destination.city, entityType: "AIRPORT" },
+    originPlace: { skyId: origin.code, entityId: origin.code, name: origin.name, subtitle: origin.country === "US" ? `${origin.city}, United States` : origin.city, entityType: "AIRPORT" },
+    destinationPlace: { skyId: destination.code, entityId: destination.code, name: destination.name, subtitle: destination.country === "US" ? `${destination.city}, United States` : destination.city, entityType: "AIRPORT" },
     outbound,
     return: inbound,
     totalPrice: eachWay * 2,
@@ -80,4 +98,4 @@ function estimateRoundTrip(params) {
   };
 }
 
-module.exports = { estimateRoundTrip, findAirport, distanceKm };
+module.exports = { estimateRoundTrip, findAirport, findNearestMajorAirport, distanceKm };

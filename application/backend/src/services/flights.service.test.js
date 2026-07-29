@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
-  searchAirports, searchFlights, pollSearch, recommendRoundTrip, bestItinerary, selectSearchablePlace, searchAirportWithRetry,
+  searchAirports, searchFlights, pollSearch, recommendRoundTrip, bestItinerary, selectSearchablePlace, searchAirportWithRetry, resolveSearchablePlace, resolveFallbackAirport, isExplicitUSLocation,
 } = require("./flights.service");
 
 function fakeAdapter({ searchAirport, searchFlightsImpl, pollIncompleteSearch } = {}) {
@@ -129,6 +129,132 @@ test("searchAirportWithRetry recovers from transient empty provider responses", 
   assert.equal(results[0].skyId, "TYOA");
   assert.equal(calls, 3);
   assert.deepEqual(sleeps, [350, 700]);
+});
+
+test("state plus ZIP is recognized as US input and rejects Santa Clara, Cuba", () => {
+  assert.equal(isExplicitUSLocation("Santa Clara, CA, 95050"), true);
+  assert.throws(
+    () => selectSearchablePlace([
+      { skyId: "SNU", name: "Abel Santamaria Airport", subtitle: "Santa Clara, Cuba", entityType: "AIRPORT" },
+    ], "Santa Clara, CA, 95050", { market: "US", role: "origin" }),
+    (error) => error.statusCode === 404
+  );
+});
+
+test("resolveSearchablePlace finds SFO for a Hercules postal address", async () => {
+  const queries = [];
+  const adapter = fakeAdapter({
+    searchAirport: async (query) => {
+      queries.push(query);
+      return [];
+    },
+  });
+  const geocoder = {
+    geocode: async (query) => {
+      assert.equal(query, "Hercules, CA, 94547");
+      return { latitude: 38.0171, longitude: -122.2886 };
+    },
+  };
+
+  const result = await resolveSearchablePlace(
+    adapter,
+    "Hercules, CA, 94547",
+    { market: "US", role: "origin" },
+    { geocoder, sleep: async () => {} }
+  );
+
+  assert.equal(result.skyId, "SFO");
+  assert.equal(queries.length, 0);
+});
+
+test("resolveSearchablePlace finds SJC instead of Cuba for Santa Clara, CA", async () => {
+  const adapter = fakeAdapter({
+    searchAirport: async () => [
+      { skyId: "SNU", name: "Abel Santamaria Airport", subtitle: "Santa Clara, Cuba", entityType: "AIRPORT" },
+    ],
+  });
+  const geocoder = { geocode: async () => ({ latitude: 37.3541, longitude: -121.9552 }) };
+  const result = await resolveSearchablePlace(
+    adapter,
+    "Santa Clara, CA, 95050",
+    { market: "US", role: "origin" },
+    { geocoder, sleep: async () => {} }
+  );
+  assert.equal(result.skyId, "SJC");
+});
+
+test("South Bay and San Francisco addresses resolve to the correct regional airport", async (t) => {
+  const cases = [
+    ["Campbell, California, 95008", 37.2872, -121.9500, "SJC"],
+    ["Santa Clara, California, 95050", 37.3541, -121.9552, "SJC"],
+    ["San Jose, California, 95113", 37.3382, -121.8863, "SJC"],
+    ["Cupertino, California, 95014", 37.3230, -122.0322, "SJC"],
+    ["Sunnyvale, California, 94086", 37.3688, -122.0363, "SJC"],
+    ["Milpitas, California, 95035", 37.4323, -121.8996, "SJC"],
+    ["Los Gatos, California, 95030", 37.2358, -121.9624, "SJC"],
+    ["Saratoga, California, 95070", 37.2638, -122.0230, "SJC"],
+    ["Mountain View, California, 94040", 37.3861, -122.0839, "SJC"],
+    ["Morgan Hill, California, 95037", 37.1305, -121.6544, "SJC"],
+    ["San Francisco, California, 94103", 37.7749, -122.4194, "SFO"],
+    ["Daly City, California, 94015", 37.6879, -122.4702, "SFO"],
+    ["South San Francisco, California, 94080", 37.6547, -122.4077, "SFO"],
+    ["San Bruno, California, 94066", 37.6305, -122.4111, "SFO"],
+    ["Millbrae, California, 94030", 37.5985, -122.3872, "SFO"],
+    ["Burlingame, California, 94010", 37.5779, -122.3481, "SFO"],
+    ["San Mateo, California, 94401", 37.5630, -122.3255, "SFO"],
+    ["Pacifica, California, 94044", 37.6138, -122.4869, "SFO"],
+    ["Half Moon Bay, California, 94019", 37.4636, -122.4286, "SFO"],
+    ["Hillsborough, California, 94010", 37.5741, -122.3794, "SFO"],
+  ];
+
+  for (const [address, latitude, longitude, expected] of cases) {
+    await t.test(address, async () => {
+      const adapter = fakeAdapter({
+        searchAirport: async () => [{
+          skyId: "YBL",
+          name: "Campbell River Airport",
+          subtitle: "British Columbia, Canada",
+          entityType: "AIRPORT",
+        }],
+      });
+      const geocoder = { geocode: async (query) => {
+        assert.equal(query, address);
+        return { latitude, longitude };
+      } };
+      const result = await resolveSearchablePlace(
+        adapter,
+        address,
+        { market: "US", role: "origin" },
+        { geocoder, sleep: async () => {} }
+      );
+      assert.equal(result.skyId, expected);
+    });
+  }
+});
+
+test("resolveFallbackAirport finds SFO when the live provider is unavailable", async () => {
+  const geocoder = { geocode: async () => ({ latitude: 38.0171, longitude: -122.2886 }) };
+  const airport = await resolveFallbackAirport("Hercules, CA, 94547", { geocoder });
+  assert.equal(airport.code, "SFO");
+});
+
+test("recommendRoundTrip estimates from SFO after a live provider failure", async () => {
+  const adapter = fakeAdapter({
+    searchAirport: async () => { throw new Error("provider unavailable"); },
+  });
+  const geocoder = {
+    geocode: async (query) => query.startsWith("Hercules")
+      ? { latitude: 38.0171, longitude: -122.2886 }
+      : { latitude: 35.6762, longitude: 139.6503 },
+  };
+  const result = await recommendRoundTrip({
+    origin: "Hercules, CA, 94547",
+    destination: "Tokyo, Japan",
+    departDate: "2026-08-01",
+    returnDate: "2026-08-10",
+  }, { adapter, geocoder, fallbackOnError: true });
+  assert.equal(result.originPlace.skyId, "SFO");
+  assert.equal(result.estimated, true);
 });
 
 test("recommendRoundTrip resolves places and combines outbound and return quotes", async () => {
