@@ -23,6 +23,8 @@
 
   <!-- JavaScript linking -->
   <script type="module" src="./src/main.js" defer></script>
+  <script src="./src/features/NavBar.js" defer></script>
+
 </head>
 
 <body>
@@ -30,52 +32,77 @@
   <!-- navigation -->
   <nav class="navbar">
 
-    <a href="./index.html" class="nav-logo">
-      <img src="public/assets/Voyago-logo.png" alt="VoyaGo Logo">
+    <a href="./Home.html" class="nav-logo">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
     </a>
 
     <div class="search-box">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" placeholder="Search destinations, activities, documents..." />
+
+      <input type="search" placeholder="Search destinations, activities, documents..." aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
+
       <a href="./Home.html">
         <i class="fa-solid fa-house"></i>
-        Home
+        <span>Home</span>
       </a>
 
       <a href="./Dashboard.html">
-        <i class="fa-solid fa-table-cells"></i>
-        Dashboard
+        <i class="fa-solid fa-grip"></i>
+        <span>Dashboard</span>
       </a>
 
       <a href="./Trips.html">
         <i class="fa-solid fa-umbrella-beach"></i>
-        Trips
+        <span>Trips</span>
       </a>
 
-      <a href="./Currency.html" class="active">
+      <a href="./Currency.html" class="active" aria-current="page">
         <i class="fa-solid fa-dollar-sign"></i>
-        Currency
+        <span>Currency</span>
       </a>
 
-      <div class="user-menu">
-        <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
-          <span class="profile-circle">
-            <i class="fa-solid fa-user"></i>
-          </span>
-          DZ
-          <i class="fa-solid fa-chevron-down"></i>
-        </button>
-        <div class="user-dropdown" hidden>
-          <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
-          <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
-          <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
-          <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
-        </div>
-      </div>
+      <a href="./about.html">
+        <i class="fa-regular fa-circle-question"></i> About Us
+      </a>
+
     </div>
+
+    <!-- profile dropdown -->
+    <div class="profile-dropdown">
+
+      <button id="profileMenuButton" class="profile-button" type="button" aria-expanded="false"
+        aria-controls="profileMenu">
+
+        <span class="profile-icon">
+          <i class="fa-solid fa-user"></i>
+        </span>
+
+        <span>DZ</span>
+
+        <i class="fa-solid fa-chevron-down profile-arrow"></i>
+      </button>
+
+      <div id="profileMenu" class="profile-menu" aria-hidden="true">
+
+        <a href="./Profile.html">
+          Profile
+        </a>
+
+        <a href="./LogIn.html">
+          Log Out
+        </a>
+
+        <a href="./Notifications.html">
+          Notifications
+        </a>
+
+      </div>
+
+    </div>
+
   </nav>
 
   <!-- currency page -->
@@ -136,7 +163,8 @@
         </form>
 
         <p class="currency-result" id="currencyResult"></p>
-        <p class="currency-note">Rates are live when available, falling back to the last cached rate if the provider is unreachable.</p>
+        <p class="currency-note">Rates are live when available, falling back to the last cached rate if the provider is
+          unreachable.</p>
       </article>
 
     </section>

@@ -16,9 +16,7 @@
     rel="stylesheet">
 
   <!-- Font Awesome -->
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./Home.css">
@@ -34,23 +32,18 @@
   <nav class="navbar">
 
     <a href="./Home.html" class="nav-logo">
-      <img
-        src="https://cdn.corenexis.com/f/vq81bbp7pRR.png"
-        alt="VoyaGo Logo">
+      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
     </a>
 
     <div class="search-box">
       <i class="fa-solid fa-magnifying-glass"></i>
 
-      <input
-        type="search"
-        placeholder="Search destinations, activities, documents..."
-        aria-label="Search VoyaGo">
+      <input type="search" placeholder="Search destinations, activities, documents..." aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
 
-      <a href="./Home.html" class="active">
+      <a href="./Home.html" class="active" aria-current="page">
         <i class="fa-solid fa-house"></i>
         <span>Home</span>
       </a>
@@ -70,9 +63,8 @@
         <span>Currency</span>
       </a>
 
-      <a href="./TripItinerary.html">
-        <i class="fa-regular fa-folder-open"></i>
-        <span>Itinerary</span>
+      <a href="./about.html">
+        <i class="fa-regular fa-circle-question"></i> About Us
       </a>
 
     </div>
@@ -80,11 +72,7 @@
     <!-- profile dropdown -->
     <div class="profile-dropdown">
 
-      <button
-        id="profileMenuButton"
-        class="profile-button"
-        type="button"
-        aria-expanded="false"
+      <button id="profileMenuButton" class="profile-button" type="button" aria-expanded="false"
         aria-controls="profileMenu">
 
         <span class="profile-icon">
@@ -96,10 +84,7 @@
         <i class="fa-solid fa-chevron-down profile-arrow"></i>
       </button>
 
-      <div
-        id="profileMenu"
-        class="profile-menu"
-        aria-hidden="true">
+      <div id="profileMenu" class="profile-menu" aria-hidden="true">
 
         <a href="./Profile.html">
           Profile
@@ -236,7 +221,7 @@
           Loading trips...
         </div>
 
-<div class="trip-grid" data-trip-list data-trip-limit="2">
+        <div class="trip-grid" data-trip-list data-trip-limit="2">
           <a id="trips_empty" class="trip-card trip-empty-state" href="./Destination.html" hidden>
             <span>No trips yet. Create your first trip.</span>
           </a>
