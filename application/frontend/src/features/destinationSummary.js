@@ -29,13 +29,18 @@ function positionSummaryConnector(globe, card, connector, latitude, longitude) {
     const row = document.querySelector(".visual-row");
     const rowRect = row.getBoundingClientRect();
     const globeRect = globe.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
     const globeCenterX = globeRect.left - rowRect.left + (globeRect.width / 2);
-    const endY = cardRect.top - rowRect.top + (cardRect.height / 2);
     const projectedLatitude = Math.max(-90, Math.min(90, latitude));
     const startX = globeCenterX;
     const startY = globeRect.top - rowRect.top + ((90 - projectedLatitude) / 180) * globeRect.height - 2;
-    const endX = cardRect.left - rowRect.left + 2;
+    // offset*, not getBoundingClientRect(): this runs while the card is still
+    // playing its entrance transition (translateX(20px) -> none), and a client
+    // rect includes that transform, so the line was aimed ~20px right of where
+    // the card settles and stopped short of its edge. offsetLeft/Top/Height are
+    // layout values relative to .visual-row (the card's offset parent) and
+    // ignore transforms, so the line lands on the card's final position.
+    const endX = card.offsetLeft + 2;
+    const endY = card.offsetTop + (card.offsetHeight / 2);
     const deltaX = endX - startX;
     const deltaY = endY - (startY + 2);
 
