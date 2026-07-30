@@ -189,30 +189,23 @@ export async function initDatabaseItinerary() {
   let selectedCandidate = null;
   const refreshBudget = () => recalculateBudget(itinerary, tripDetails);
   document.addEventListener("voyago:budget-recalculate", refreshBudget);
-  // Total the table even with no trip to load. Returning before this left the
-  // budget rows entirely unowned, so the markup's placeholder figures stayed on
-  // screen - the navbar's Itinerary link showed $750 activities, $900 food and
-  // $350 transportation for a trip that does not exist.
-  if (!tripId) { empty?.removeAttribute("hidden"); refreshBudget(); return; }
-  loading?.removeAttribute("hidden");
-  try {
+  async function loadTrip() {
+    loading?.removeAttribute("hidden");
+    try {
     const trip = await fetchDatabaseTrip(tripId);
     tripDetails = trip;
     document.querySelectorAll("[data-destination]").forEach((node) => { node.textContent = trip.destinations?.[0]?.city || trip.name; });
-    itinerary = Array.isArray(trip.itinerary) ? trip.itinerary : [];
-    // Resolve the rate before the first render so prices aren't drawn in USD
-    // and then rewritten a moment later.
-    await loadLocalRate(trip);
+    itinerary = (Array.isArray(trip.itinerary) ? trip.itinerary : []).filter((item) => item.name !== "Preparing personalized itinerary");
     renderItems(container, itinerary);
     refreshBudget();
     empty?.toggleAttribute("hidden", itinerary.length > 0);
-  } catch (error) {
+    } catch (error) {
     errorDisplay?.removeAttribute("hidden");
     if (errorDisplay) errorDisplay.textContent = error.message;
-    // Still total the rows we do know about. Skipping this left the placeholder
-    // figures on screen whenever the trip request failed.
-    refreshBudget();
-  } finally { loading?.setAttribute("hidden", ""); }
+    } finally { loading?.setAttribute("hidden", ""); }
+  }
+  await loadTrip();
+  document.addEventListener("voyago:itinerary-ready", loadTrip, { once: true });
 
   async function restoreOriginal() {
     if (!removed) return;

@@ -165,7 +165,7 @@ function extractApiError(data, fallback) {
     return fallback;
 }
 
-async function authenticatedRequest(path, { method = "GET", body } = {}) {
+async function authenticatedRequest(path, { method = "GET", body, signal } = {}) {
     const token = localStorage.getItem("token");
     if (!token) {
         throw new Error("Please log in to continue.");
@@ -173,6 +173,7 @@ async function authenticatedRequest(path, { method = "GET", body } = {}) {
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
         method,
+        signal,
         headers: {
             "Authorization": `Bearer ${token}`,
             ...(body === undefined ? {} : { "Content-Type": "application/json" }),
@@ -217,8 +218,8 @@ export async function requestTripRecommendations(tripId) {
     return authenticatedRequest(`/trips/${tripId}/recommendations`, { method: "POST" });
 }
 
-export async function requestReplacementCandidates(tripId, payload) {
-    return authenticatedRequest(`/trips/${tripId}/recommendations/replacements`, { method: "POST", body: payload });
+export async function requestReplacementCandidates(tripId, payload, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/recommendations/replacements`, { method: "POST", body: payload, signal });
 }
 
 export async function createItineraryItem(tripId, item) {

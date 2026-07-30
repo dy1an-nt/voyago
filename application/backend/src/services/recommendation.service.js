@@ -45,11 +45,18 @@ function buildPrompt({ trip, destinations, interests, budget }) {
   return `Create a realistic ${days}-day itinerary for ${destinationList}, from ${trip.startDate} through ${trip.endDate}.
 Traveler interests: ${interestList}. Budget: ${budget?.remaining ?? "not specified"} ${currency} remaining.
 
+Treat traveler interests as occasional highlights, not the theme of every activity. Each listed special interest may influence at most one activity suggestion across the entire itinerary. All other activity slots must be varied destination-specific sightseeing, cultural landmarks, museums, neighborhoods, gardens, markets, or local experiences unrelated to those interests. Meals do not count toward this one-activity limit.
+
 Return ONLY a JSON array with exactly ${slots.length} objects, one for every required slot below:
 ${slots.map((s) => `- Day ${s.dayNumber}, ${s.period}, ${s.type}`).join("\n")}
 
 Each object must contain: "dayNumber" (integer), "period" (Morning/Afternoon/Evening), "type" (activity/meal/accommodation), "title", "description" (one brief useful sentence), "estimatedCost" (plain number).
-Use real destination-specific attractions, neighborhoods, dishes, and restaurants when confident. Keep travel geographically practical within each day. Do not repeat places.
+Write every title as a complete, specific mini-plan—not a category label. Use this structure: ACTION VERB + REAL PROPER PLACE NAME + CONCRETE EXPERIENCE.
+Every attraction, venue, restaurant, neighborhood, tour, and other proper name must be a real place physically located in ${destinationList}. Never reuse a place from another city or country. If uncertain that a named business exists in the requested destination, choose a well-established destination landmark or venue instead of inventing one.
+Every activity title must include the official name of a real attraction, venue, landmark, neighborhood, park, market, museum, cruise, or tour in the destination. It must say exactly what the traveler does there. Follow destination-neutral structures such as "Ascend [real landmark name] for [specific view or experience]," "Explore [real neighborhood name] to [specific purpose]," or "Cruise [real river or harbor name] for [specific experience]." Replace every bracketed phrase with a real destination-specific name; never include brackets in the response. Never output vague titles such as "City Exploration," "Cultural Experience," "Local Landmark Visit," "Historic Neighborhood Tour," or "Museum Experience."
+Every meal title must name a real restaurant, cafe, food hall, market, cruise, or dining venue and the concrete dining experience. Follow structures such as "Taste [specific local dish] at [real restaurant name]" or "Enjoy [specific cuisine] aboard [real cruise name]." Replace every bracketed phrase with verified destination-specific details; never include brackets in the response. Its description must name at least one particular dish or cuisine to try there. Never output vague titles such as "Local Breakfast," "Popular Restaurant," "Traditional Dining Experience," "River Cruise Lunch," or "Dinner in ${destinationList}."
+Titles must be useful without reading their descriptions. Do not begin any title with Morning, Afternoon, Evening, Local, Popular, Traditional, Cultural, Historic, or Scenic.
+Do not repeat a place, restaurant, activity, or substantially similar experience anywhere in the itinerary. Vary the activity categories across the trip—for example, do not suggest multiple museum visits, multiple walking tours, or multiple shopping/market visits under different names. Keep travel geographically practical within each day.
 All estimated costs must be realistic per-traveler amounts in ${currency}. Do not suggest free activities or use an estimatedCost of 0 unless the remaining budget is genuinely too small to support a paid activity after reasonable meal costs.
 Day 1 represents a long arrival flight: include only an Evening accommodation check-in and an Evening meal. The check-in must be generic; do not name or price an accommodation.
 The final day represents the return flight: no Evening entries.`;
@@ -89,10 +96,23 @@ function fallbackRecommendations({ trip, destinations, interests, budget }) {
   const interest = interests[0]?.keyword || "local culture";
   const currency = budget?.currencyCode ?? DEFAULT_CURRENCY;
   const mealNames = { Morning: "breakfast", Afternoon: "lunch", Evening: "dinner" };
+  const generalActivities = [
+    ["Historic landmark visit", "Explore a signature landmark and learn about the destination's history."],
+    ["Museum and cultural collection", "Visit a notable museum featuring local art, history, or traditions."],
+    ["Neighborhood discovery walk", "Explore distinctive streets, architecture, and independent local shops."],
+    ["Garden or scenic viewpoint", "Enjoy a well-known green space or panoramic view of the destination."],
+    ["Local market visit", "Browse a popular market and discover regional crafts and everyday culture."],
+  ];
+  let activityIndex = 0;
   return expectedSlots(dayCount).map((slot) => {
     if (slot.type === "accommodation") return { ...slot, title: "Check in to accommodation", description: "Settle in, unpack, and rest after the arrival flight.", estimatedCost: 0, currency, aiGenerated: false };
     if (slot.type === "meal") return { ...slot, title: `Local ${mealNames[slot.period]} in ${destination}`, description: `Enjoy a well-rated local ${mealNames[slot.period]} near the day's activities.`, estimatedCost: slot.period === "Evening" ? 35 : 22, currency, aiGenerated: false };
-    return { ...slot, title: `${slot.period} ${interest} experience in ${destination}`, description: `Explore a popular ${destination} area with time set aside for ${interest}.`, estimatedCost: 25, currency, aiGenerated: false };
+    activityIndex += 1;
+    if (interests.length && activityIndex === 1) {
+      return { ...slot, title: `${interest} experience in ${destination}`, description: `Enjoy a destination-specific experience with time set aside for ${interest}.`, estimatedCost: 25, currency, aiGenerated: false };
+    }
+    const [title, description] = generalActivities[(activityIndex - 3 + generalActivities.length) % generalActivities.length];
+    return { ...slot, title: `${title} in ${destination}`, description, estimatedCost: 25, currency, aiGenerated: false };
   });
 }
 

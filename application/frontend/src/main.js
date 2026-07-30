@@ -10,6 +10,7 @@ import { initDatabaseItinerary } from "./features/databaseItinerary.js";
 import { initFlightRecommendation } from "./features/flightRecommendation.js";
 import { initItineraryAdvisories } from "./features/itineraryAdvisories.js";
 import { initAccommodationRecommendation } from "./features/accommodationRecommendation.js";
+import { initProgressiveItinerary } from "./features/progressiveItinerary.js";
 import { initNotifications } from "./features/notifications.js";
 import { initExpenses } from "./features/expenses.js";
 import { initProfile } from "./features/profile.js";
@@ -28,6 +29,9 @@ const FEATURES = [
     initTripWizardReset,
     initTripLists,
     initItineraryHeader,
+    // After initItineraryHeader (it needs the hydrated trip context) and
+    // before initDatabaseItinerary, which renders the days it fills in.
+    initProgressiveItinerary,
     initDatabaseItinerary,
     initDestinationSearch,
     initDestinationSummary,

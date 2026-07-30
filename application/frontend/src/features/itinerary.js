@@ -28,6 +28,7 @@ export async function initItineraryHeader() {
     let database = {};
     let databaseBudget = null;
     let databaseInterests = [];
+    let databaseInterestsLoaded = false;
     if (tripId && localStorage.getItem("token")) {
         const [tripResult, budgetResult, interestResult] = await Promise.allSettled([
             fetchDatabaseTrip(tripId),
@@ -36,7 +37,10 @@ export async function initItineraryHeader() {
         ]);
         if (tripResult.status === "fulfilled") database = tripResult.value;
         if (budgetResult.status === "fulfilled") databaseBudget = budgetResult.value;
-        if (interestResult.status === "fulfilled") databaseInterests = interestResult.value;
+        if (interestResult.status === "fulfilled") {
+            databaseInterests = interestResult.value;
+            databaseInterestsLoaded = true;
+        }
     }
     const inferred = descriptionContext(database.description);
     const destination = database.destinations?.[0]?.city || stored.destination || urlParams.get("destination") || "";
@@ -45,7 +49,9 @@ export async function initItineraryHeader() {
     const travelers = stored.travelers || inferred.travelers || urlParams.get("travelers") || "";
     const startDate = String(database.startDate || stored.startDate || urlParams.get("startDate") || "").slice(0, 10);
     const endDate = String(database.endDate || stored.endDate || urlParams.get("endDate") || "").slice(0, 10);
-    const interests = databaseInterests.map((item) => item.keyword).filter(Boolean);
+    const interests = databaseInterestsLoaded
+        ? databaseInterests.map((item) => item.keyword).filter(Boolean)
+        : (stored.interests || []);
     const budgetNumber = Number(String(rawBudget).replace(/[^0-9.]/g, ""));
     const budget = Number.isFinite(budgetNumber) && budgetNumber > 0
         ? `$${budgetNumber.toLocaleString("en-US")}`
@@ -64,7 +70,7 @@ export async function initItineraryHeader() {
             ...stored, destination, budget: budgetNumber || stored.budget,
             travelers: Number(travelers) || stored.travelers,
             currentLocation, startDate, endDate,
-            interests: interests.length ? interests : stored.interests || [],
+            interests,
         }));
     }
 
@@ -97,7 +103,7 @@ export async function initItineraryHeader() {
     const summaryLocation = document.getElementById("summary_location");
     if (summaryLocation) summaryLocation.textContent = currentLocation || "Not set";
     const summaryInterests = document.getElementById("summary_interests");
-    if (summaryInterests) summaryInterests.textContent = (interests.length ? interests : stored.interests || []).join(", ") || "None";
+    if (summaryInterests) summaryInterests.textContent = interests.join(", ") || "None";
     const summaryDates = document.getElementById("summary_dates");
     if (summaryDates && startDate && endDate) {
         const format = (value) => new Date(`${value}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });

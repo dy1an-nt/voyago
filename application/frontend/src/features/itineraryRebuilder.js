@@ -1,7 +1,8 @@
-import { fetchDatabaseTrip, requestTripRecommendations, updateItineraryItem } from "../api/client.js";
+import { fetchDatabaseTrip, requestReplacementCandidates, updateItineraryItem } from "../api/client.js";
 import { recommendationToItem } from "./itineraryBuilder.js";
 
 const PERIODS = ["Morning", "Afternoon", "Evening"];
+const REPLACEMENT_DEADLINE_MS = 3200;
 
 function riskPattern(interest) {
   const value = String(interest || "").toLowerCase();
@@ -25,9 +26,7 @@ export async function rebuildItineraryWithoutInterest(job, { onProgress = () => 
   const affected = (trip.itinerary || []).filter((item) => item.itemType === "Activity" && pattern.test(`${item.name} ${item.description}`));
   if (!affected.length) throw new Error(`No itinerary activity related to “${removedInterest}” was found to replace.`);
 
-  onProgress(45, "Finding safe replacement activities...");
-  const result = await requestTripRecommendations(tripId);
-  const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
+  onProgress(40, "Finding safe replacement activities...");
   const destination = trip.destinations?.[0];
   const context = {
     startDate: String(trip.startDate).slice(0, 10),
@@ -35,11 +34,25 @@ export async function rebuildItineraryWithoutInterest(job, { onProgress = () => 
     destinationId: destination?.destinationId,
   };
 
-  onProgress(75, "Replacing only the flagged activities...");
-  for (const oldItem of affected) {
+  const replacements = await Promise.all(affected.map(async (oldItem) => {
     const period = periodFor(oldItem);
-    let recommendation = recommendations.find((item) => item.type === "activity" && item.dayNumber === oldItem.dayNumber && item.period === period && !pattern.test(`${item.title} ${item.description}`));
-    recommendation ||= {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REPLACEMENT_DEADLINE_MS);
+    let recommendation;
+    try {
+      const result = await requestReplacementCandidates(tripId, {
+        dayNumber: oldItem.dayNumber,
+        period,
+        type: "activity",
+        exclude: [oldItem.name, removedInterest],
+      }, { signal: controller.signal });
+      recommendation = (result.candidates || []).find((item) => !pattern.test(`${item.title} ${item.description}`));
+    } catch {
+      // A fast local replacement keeps the rebuild within the presentation target.
+    } finally {
+      clearTimeout(timer);
+    }
+    return recommendation || {
       dayNumber: oldItem.dayNumber,
       period,
       type: "activity",
@@ -48,6 +61,11 @@ export async function rebuildItineraryWithoutInterest(job, { onProgress = () => 
       estimatedCost: 25,
       currency: "USD",
     };
+  }));
+
+  onProgress(78, "Replacing only the flagged activities...");
+  await Promise.all(affected.map(async (oldItem, index) => {
+    const recommendation = replacements[index];
     const replacement = recommendationToItem(recommendation, context);
     await updateItineraryItem(tripId, oldItem.itineraryItemId, {
       name: replacement.name,
@@ -56,7 +74,7 @@ export async function rebuildItineraryWithoutInterest(job, { onProgress = () => 
       locationName: replacement.locationName,
       destinationId: replacement.destinationId,
     });
-  }
+  }));
   onProgress(100, "Your updated itinerary is ready!");
   return tripId;
 }

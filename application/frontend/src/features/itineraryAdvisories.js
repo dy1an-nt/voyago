@@ -8,10 +8,17 @@ function normalized(value) {
   return String(value || "").trim().toLocaleLowerCase();
 }
 
-function updateStoredInterests(removedKeyword) {
+function updateStoredInterests(tripId, removedKeyword) {
   try {
     const saved = JSON.parse(sessionStorage.getItem("voyagoInterests") || "[]");
     sessionStorage.setItem("voyagoInterests", JSON.stringify(saved.filter((item) => normalized(item) !== normalized(removedKeyword))));
+    const contextKey = `voyagoTripContext:${tripId}`;
+    const context = JSON.parse(localStorage.getItem(contextKey) || "{}");
+    const interests = Array.isArray(context.interests) ? context.interests : [];
+    localStorage.setItem(contextKey, JSON.stringify({
+      ...context,
+      interests: interests.filter((item) => normalized(item) !== normalized(removedKeyword)),
+    }));
   } catch {
     // The database remains authoritative if session storage is malformed.
   }
@@ -31,7 +38,7 @@ async function rebuildWithoutInterest({ tripId, warning, warningSection }) {
       const matched = interests.find((item) => normalized(item.keyword) === normalized(warning.interest));
       if (!matched) throw new Error("The flagged interest is no longer attached to this trip.");
       await deleteTripInterest(tripId, matched.tripInterestId);
-      updateStoredInterests(matched.keyword);
+      updateStoredInterests(tripId, matched.keyword);
       sessionStorage.setItem("voyagoRebuildJob", JSON.stringify({ tripId, removedInterest: matched.keyword }));
       window.location.href = "./Loading.html?mode=rebuild";
     } catch (error) {

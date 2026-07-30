@@ -1,5 +1,5 @@
-import { buildAuthenticatedItinerary } from "./itineraryBuilder.js";
-import { fetchAccommodationRecommendations, fetchRoundTripFlight } from "../api/client.js";
+import { createAuthenticatedTrip } from "./itineraryBuilder.js";
+import { saveProgressiveItineraryJob } from "./progressiveItinerary.js";
 import { rebuildItineraryWithoutInterest } from "./itineraryRebuilder.js";
 
 const fill = document.getElementById("loading_progress_fill");
@@ -10,72 +10,10 @@ const errorDisplay = document.getElementById("loading_error");
 const loginLink = document.getElementById("login_to_continue");
 const cancel = document.getElementById("cancel_build");
 let cancelled = false;
-const PRESENTATION_DEADLINE_MS = 24500;
-
-const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v5";
-
-function flightResultKey(tripId) {
-  return `${FLIGHT_RESULT_KEY}:${tripId}`;
-}
-
-function accommodationResultKey(tripId) {
-  return `voyagoAccommodationRecommendations:${tripId}`;
-}
-
-// Accommodation is a nice-to-have on top of an itinerary, not a requirement
-// of one - unlike flights (which the itinerary is built around), a missing
-// or unavailable hotel provider should never block finishing the trip.
-// initAccommodationRecommendation() already renders nothing when
-// recommendations is empty, so storing that empty result is safe.
-async function prepareAccommodations(tripId, travelers = 1) {
-  try {
-    const result = await fetchAccommodationRecommendations(tripId, Math.max(1, Number(travelers) || 1));
-    sessionStorage.setItem(accommodationResultKey(tripId), JSON.stringify(result));
-  } catch (error) {
-    console.error("Accommodation recommendations unavailable:", error.message);
-  }
-}
+const MINIMUM_LOADING_MS = 10000;
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function settleBefore(promise, deadline) {
-  const remaining = Math.max(0, deadline - Date.now());
-  if (!remaining) return { timedOut: true };
-  let timer;
-  try {
-    return await Promise.race([
-      promise,
-      new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), remaining); }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function prepareFlight(pendingTrip) {
-  const request = {
-    origin: pendingTrip.currentLocation,
-    displayOrigin: pendingTrip.currentLocation,
-    destination: pendingTrip.destination,
-    departDate: pendingTrip.startDate,
-    returnDate: pendingTrip.endDate,
-    adults: Math.max(1, Number(pendingTrip.travelers) || 1),
-  };
-  let attempt = 0;
-  while (!cancelled) {
-    try {
-      const result = await fetchRoundTripFlight(request);
-      return { request, result };
-    } catch (error) {
-      attempt += 1;
-      const retryable = error.status === 429 || error.status >= 500 || !error.status;
-      if (!retryable) throw error;
-      const seconds = error.retryAfter || Math.min(30, 2 ** Math.min(attempt, 5));
-      await wait(seconds * 1000);
-    }
-  }
 }
 
 function updateProgress(value, message) {
@@ -92,7 +30,7 @@ cancel.addEventListener("click", () => {
 });
 
 async function startBuild() {
-  const presentationDeadline = Date.now() + PRESENTATION_DEADLINE_MS;
+  const loadingStartedAt = Date.now();
   let rebuildJob;
   try {
     rebuildJob = JSON.parse(sessionStorage.getItem("voyagoRebuildJob") || "null");
@@ -103,8 +41,6 @@ async function startBuild() {
   if (rebuildJob) {
     try {
       const tripId = await rebuildItineraryWithoutInterest(rebuildJob, { onProgress: updateProgress });
-      updateProgress(92, "Preparing accommodations...");
-      await prepareAccommodations(tripId, sessionStorage.getItem("voyagoTravelers"));
       sessionStorage.removeItem("voyagoRebuildJob");
       updateProgress(100, "Your itinerary is ready!");
       window.location.href = `./Itinerary.html?tripId=${encodeURIComponent(tripId)}`;
@@ -144,34 +80,20 @@ async function startBuild() {
   }
 
   try {
-    // Flight lookup and itinerary generation are independent. Start them
-    // together so provider latency does not get added after itinerary latency.
-    const flightPromise = prepareFlight(pendingTrip).then(
-      (prepared) => ({ error: null, prepared }),
-      (error) => ({ error })
-    );
-    const tripId = await buildAuthenticatedItinerary(pendingTrip, {
-      onProgress: (value, message) => updateProgress(Math.min(90, value), message),
+    const job = await createAuthenticatedTrip(pendingTrip, {
+      onProgress: (value, message) => updateProgress(value, message),
     });
     if (cancelled) return;
-    updateProgress(92, "Preparing flights and accommodations...");
-    // prepareAccommodations never rejects (accommodation is optional), so it
-    // only needs to run alongside the flight lookup, not be raced for errors.
-    // Flight and accommodation are useful but should not hold the loading
-    // screen past the presentation deadline. Their page components can load
-    // them independently after navigation when a provider is slow.
-    const optionalOutcome = await settleBefore(
-      Promise.all([flightPromise, prepareAccommodations(tripId, pendingTrip.travelers)]),
-      presentationDeadline
-    );
-    const flightOutcome = Array.isArray(optionalOutcome) ? optionalOutcome[0] : null;
-    if (flightOutcome?.prepared) {
-      localStorage.setItem(flightResultKey(tripId), JSON.stringify(flightOutcome.prepared));
+    saveProgressiveItineraryJob(job);
+    const remainingDisplayTime = Math.max(0, MINIMUM_LOADING_MS - (Date.now() - loadingStartedAt));
+    if (remainingDisplayTime > 0) {
+      updateProgress(85, "Your trip is saved. Preparing the itinerary page...");
+      await wait(remainingDisplayTime);
     }
     if (cancelled) return;
-    updateProgress(100, "Your itinerary is ready!");
+    updateProgress(100, "Opening your itinerary while daily plans are prepared...");
     sessionStorage.removeItem("voyagoPendingTrip");
-    window.location.href = `./Itinerary.html?tripId=${encodeURIComponent(tripId)}`;
+    window.location.href = `./Itinerary.html?tripId=${encodeURIComponent(job.tripId)}`;
   } catch (error) {
     if (cancelled) return;
     updateProgress(0, "We could not finish your itinerary.");
