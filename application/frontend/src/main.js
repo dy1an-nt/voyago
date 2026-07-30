@@ -16,12 +16,16 @@ import { initProfile } from "./features/profile.js";
 import { initDashboard } from "./features/dashboard.js";
 import { initCurrencySelection } from "./features/currencySelection.js";
 import { initConversionResults } from "./features/conversionResults.js";
+import { initTripWizardReset } from "./features/tripWizardReset.js";
 
 // Every page loads this same bundle, so most of these features find none of
 // their markup on any given page. Isolating each one keeps a failure in a
 // feature that doesn't belong to this page from taking down the ones that do
 // — the navbar profile menu in particular, which every page needs.
 const FEATURES = [
+    // Must run first: it clears leftover wizard state, and the features below
+    // read that state as they initialize.
+    initTripWizardReset,
     initTripLists,
     initItineraryHeader,
     initDatabaseItinerary,
