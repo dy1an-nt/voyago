@@ -150,15 +150,18 @@
 
           </a>
 
-          <a href="./ChooseCompareTrips.html" class="quick-card">
+          <!-- tripList.js rewrites this href with the most recent trip's id;
+               EnterExpenses needs one, and falls back to Trips.html when the
+               traveler has no trips yet. -->
+          <a href="./Trips.html" class="quick-card" data-expenses-link>
 
             <div class="quick-icon">
-              <i class="fa-solid fa-code-compare"></i>
+              <i class="fa-solid fa-receipt"></i>
             </div>
 
             <div>
-              <h3>Compare Trips</h3>
-              <p>Compare safety, health, weather, and costs.</p>
+              <h3>Track Expenses</h3>
+              <p>Record spending against your budget.</p>
             </div>
 
           </a>

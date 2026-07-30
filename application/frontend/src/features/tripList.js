@@ -198,6 +198,20 @@ async function renderManageTrips() {
   empty.toggleAttribute("hidden", renderedCount > 0);
 }
 
+// EnterExpenses needs a tripId and otherwise dead-ends on "No trip selected",
+// so point Home's expenses shortcut at the most recent trip. The markup ships
+// with href="./Trips.html", which stays put when the traveler has no trips or
+// the lookup fails - the same pattern dashboard.js uses for its trip links.
+async function linkExpensesShortcut() {
+  const shortcuts = [...document.querySelectorAll("[data-expenses-link]")];
+  if (!shortcuts.length) return;
+  const mostRecent = (await loadTrips()).find((trip) => trip.tripId);
+  if (!mostRecent) return;
+  shortcuts.forEach((shortcut) => {
+    shortcut.href = `./EnterExpenses.html?tripId=${encodeURIComponent(mostRecent.tripId)}`;
+  });
+}
+
 export function initTripLists() {
   document.querySelectorAll("[data-trip-list]").forEach((list) => {
     renderTripList(list).catch(() => {
@@ -207,5 +221,8 @@ export function initTripLists() {
   });
   renderManageTrips().catch(() => {
     document.getElementById("manage_trips_empty")?.removeAttribute("hidden");
+  });
+  linkExpensesShortcut().catch(() => {
+    // Leave the Trips.html fallback in place.
   });
 }

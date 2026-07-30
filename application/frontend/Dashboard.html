@@ -275,9 +275,12 @@
 
           <ul>
             <li><a href="./Destination.html">Create New Trip</a></li>
-            <li><a href="./Budget.html">Add Expenses</a></li>
+            <!-- "Add Expenses" pointed at Budget.html, which is the trip
+                 wizard's budget step, not the expenses page. tripList.js
+                 rewrites this with the most recent trip's id; the Trips.html
+                 fallback stays when there are no trips to link to. -->
+            <li><a href="./Trips.html" data-expenses-link>Add Expenses</a></li>
             <li><a href="./Currency.html">Currency Converter</a></li>
-            <li><a href="./CompareTrips.html">Compare Trips</a></li>
           </ul>
         </article>
 
