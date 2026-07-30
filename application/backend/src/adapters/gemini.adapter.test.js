@@ -44,7 +44,7 @@ test("generateText posts the prompt and the API key as a query param", async () 
   assert.equal(capturedOptions.method, "POST");
   assert.deepEqual(JSON.parse(capturedOptions.body), {
     contents: [{ parts: [{ text: "Say hello" }] }],
-    generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192, temperature: 0.45 },
+    generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192, temperature: 0.45, thinkingConfig: { thinkingBudget: 0 } },
   });
   assert.equal(result.text, "Hello traveler");
 });

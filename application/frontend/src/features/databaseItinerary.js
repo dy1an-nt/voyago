@@ -153,19 +153,23 @@ export async function initDatabaseItinerary() {
   let selectedCandidate = null;
   const refreshBudget = () => recalculateBudget(itinerary, tripDetails);
   document.addEventListener("voyago:budget-recalculate", refreshBudget);
-  loading?.removeAttribute("hidden");
-  try {
+  async function loadTrip() {
+    loading?.removeAttribute("hidden");
+    try {
     const trip = await fetchDatabaseTrip(tripId);
     tripDetails = trip;
     document.querySelectorAll("[data-destination]").forEach((node) => { node.textContent = trip.destinations?.[0]?.city || trip.name; });
-    itinerary = Array.isArray(trip.itinerary) ? trip.itinerary : [];
+    itinerary = (Array.isArray(trip.itinerary) ? trip.itinerary : []).filter((item) => item.name !== "Preparing personalized itinerary");
     renderItems(container, itinerary);
     refreshBudget();
     empty?.toggleAttribute("hidden", itinerary.length > 0);
-  } catch (error) {
+    } catch (error) {
     errorDisplay?.removeAttribute("hidden");
     if (errorDisplay) errorDisplay.textContent = error.message;
-  } finally { loading?.setAttribute("hidden", ""); }
+    } finally { loading?.setAttribute("hidden", ""); }
+  }
+  await loadTrip();
+  document.addEventListener("voyago:itinerary-ready", loadTrip, { once: true });
 
   async function restoreOriginal() {
     if (!removed) return;

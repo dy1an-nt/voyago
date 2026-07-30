@@ -33,6 +33,20 @@ test("prompt lists the exact schedule contract and destination", () => {
   assert.match(prompt, /Lisbon, Portugal/);
   assert.match(prompt, /Day 1, Evening, accommodation/);
   assert.match(prompt, /Do not suggest free activities/);
+  assert.match(prompt, /Every activity title must include the official name of a real attraction/);
+  assert.match(prompt, /ACTION VERB \+ REAL PROPER PLACE NAME \+ CONCRETE EXPERIENCE/);
+  assert.match(prompt, /Every meal title must name a real restaurant/);
+  assert.match(prompt, /Every attraction, venue, restaurant, neighborhood, tour, and other proper name must be a real place physically located in Lisbon, Portugal/);
+  assert.match(prompt, /Taste \[specific local dish\] at \[real restaurant name\]/);
+  assert.doesNotMatch(prompt, /Tokyo|Kanda Matsuya|Arc de Triomphe|Amsterdam/);
+  assert.match(prompt, /Titles must be useful without reading their descriptions/);
+  assert.match(prompt, /Do not repeat a place, restaurant, activity, or substantially similar experience/);
+  assert.match(prompt, /do not suggest multiple museum visits/);
+});
+test("prompt limits each special interest to one activity suggestion", () => {
+  const prompt = buildPrompt({ trip, destinations: [{ city: "Lisbon", countryName: "Portugal" }], interests: [{ keyword: "hiking" }], budget: { remaining: 800, currencyCode: "EUR" } });
+  assert.match(prompt, /Each listed special interest may influence at most one activity suggestion/);
+  assert.match(prompt, /Meals do not count toward this one-activity limit/);
 });
 test("normalizes structured recommendation and price", () => {
   assert.deepEqual(normalizeRecommendation({ dayNumber: 2, period: "morning", type: "meal", title: " Cafe ", description: " Breakfast ", estimatedCost: 12.345 }, "EUR"), {
@@ -57,6 +71,8 @@ test("getRecommendations provides a complete schedule when the provider fails", 
   const result = await getRecommendations(1, trip, failing);
   assert.equal(result.available, true);
   assert.equal(result.recommendations.length, 18);
+  const interestActivities = result.recommendations.filter((item) => item.type === "activity" && /food/i.test(`${item.title} ${item.description}`));
+  assert.equal(interestActivities.length, 1);
 });
 
 test("replacement prompt requests eight distinct alternatives for the original slot", () => {

@@ -6,6 +6,7 @@ import {
   deleteDatabaseTrip,
   deleteItineraryItem,
   fetchDestinationSuggestions,
+  fetchDatabaseTrip,
   requestTripRecommendations,
 } from "../api/client.js";
 import { saveWizardTrip } from "./tripList.js";
@@ -64,7 +65,7 @@ export function recommendationToItem(recommendation, context) {
   };
 }
 
-export async function buildAuthenticatedItinerary(input, { onProgress = () => {} } = {}) {
+export async function createAuthenticatedTrip(input, { onProgress = () => {} } = {}) {
   if (!localStorage.getItem("token")) {
     throw new Error("Please log in before building an itinerary.");
   }
@@ -109,28 +110,7 @@ export async function buildAuthenticatedItinerary(input, { onProgress = () => {}
       ...context.interests.map((interest) => addTripInterest(tripId, interest)),
     ]);
 
-    onProgress(55, "Asking Gemini for personalized recommendations...");
-    const result = await requestTripRecommendations(tripId);
-    if (!result.available && (!Array.isArray(result.recommendations) || result.recommendations.length === 0)) {
-      throw new Error(result.message || "Personalized recommendations are unavailable right now.");
-    }
-
-    const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
-    if (recommendations.length === 0) {
-      throw new Error("Gemini returned no usable recommendations.");
-    }
-
-    onProgress(76, "Building your daily itinerary...");
-    const items = recommendations.map((recommendation) => recommendationToItem(recommendation, context));
-    await createItineraryItems(tripId, items);
-    if (placeholderId) await deleteItineraryItem(tripId, placeholderId);
-
-    onProgress(94, "Finalizing your journey...");
     sessionStorage.setItem("voyagoTripId", String(tripId));
-    sessionStorage.setItem("voyagoRecommendationModel", result.model || "Gemini");
-    // Keep wizard-only values with the trip they belong to. A single set of
-    // sessionStorage keys always describes the newest trip and causes older
-    // cards to display that trip's flight and budget information.
     localStorage.setItem(`voyagoTripContext:${tripId}`, JSON.stringify({
       destination: context.destination,
       startDate: context.startDate,
@@ -140,22 +120,46 @@ export async function buildAuthenticatedItinerary(input, { onProgress = () => {}
       currentLocation: context.currentLocation,
       interests: Array.isArray(context.interests) ? context.interests : [],
     }));
-    saveWizardTrip({
-      destination: context.destination,
-      startDate: context.startDate,
-      endDate: context.endDate,
-      tripId,
-    });
-    onProgress(100, "Your itinerary is ready!");
-    return tripId;
+    saveWizardTrip({ destination: context.destination, startDate: context.startDate, endDate: context.endDate, tripId });
+    onProgress(100, "Opening your itinerary...");
+    return { tripId, context, placeholderId };
   } catch (error) {
     if (tripId) {
-      try {
-        await deleteDatabaseTrip(tripId);
-      } catch (cleanupError) {
-        // Preserve the original error when cleanup is unavailable.
-      }
+      try { await deleteDatabaseTrip(tripId); } catch {}
     }
     throw error;
   }
+}
+
+export async function populateAuthenticatedItinerary({ tripId, context, placeholderId }, { onProgress = () => {} } = {}) {
+  const existing = await fetchDatabaseTrip(tripId);
+  const completedItems = (existing.itinerary || []).filter((item) => item.itineraryItemId !== placeholderId && item.name !== "Preparing personalized itinerary");
+  if (completedItems.length) {
+    if (placeholderId) await deleteItineraryItem(tripId, placeholderId).catch(() => {});
+    return tripId;
+  }
+  onProgress(35, "Finding specific places and restaurants...");
+  const result = await requestTripRecommendations(tripId);
+    if (!result.available && (!Array.isArray(result.recommendations) || result.recommendations.length === 0)) {
+      throw new Error(result.message || "Personalized recommendations are unavailable right now.");
+    }
+
+    const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
+    if (recommendations.length === 0) {
+      throw new Error("Gemini returned no usable recommendations.");
+    }
+
+    onProgress(75, "Adding your detailed daily plans...");
+    const items = recommendations.map((recommendation) => recommendationToItem(recommendation, context));
+    await createItineraryItems(tripId, items);
+    if (placeholderId) await deleteItineraryItem(tripId, placeholderId);
+
+    sessionStorage.setItem("voyagoRecommendationModel", result.model || "Gemini");
+    onProgress(100, "Your itinerary is ready!");
+    return tripId;
+}
+
+export async function buildAuthenticatedItinerary(input, options = {}) {
+  const job = await createAuthenticatedTrip(input, options);
+  return populateAuthenticatedItinerary(job, options);
 }

@@ -15,7 +15,7 @@ function createGeminiAdapter({
   apiKey = process.env.GEMINI_API_KEY,
   baseUrl = BASE_URL,
   model = DEFAULT_MODEL,
-  timeoutMs = 12000,
+  timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 20000,
 } = {}) {
   async function generateText(prompt) {
     if (!apiKey) {
@@ -35,6 +35,10 @@ function createGeminiAdapter({
             responseMimeType: "application/json",
             maxOutputTokens: 8192,
             temperature: 0.45,
+            // Itinerary generation is a structured retrieval/writing task.
+            // Disabling 2.5 Flash's optional reasoning keeps it within the UI
+            // deadline and prevents an unnecessary generic fallback.
+            thinkingConfig: { thinkingBudget: 0 },
           },
         }),
       });
