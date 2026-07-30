@@ -106,6 +106,17 @@ export async function convertCurrency(amount, from, to) {
     return data.result;
 }
 
+export async function fetchCurrencies() {
+    const response = await fetch(`${API_BASE_URL}/currency`);
+
+    if (!response.ok) {
+        throw new Error("Currency list request failed.");
+    }
+
+    const data = await response.json();
+    return Array.isArray(data.results) ? data.results : [];
+}
+
 export async function registerAccount({ name, email, username, password }) {
     const response = await fetch(API_BASE_URL + "/auth/register", {
         method: "POST",
@@ -157,7 +168,7 @@ function extractApiError(data, fallback) {
 async function authenticatedRequest(path, { method = "GET", body, signal } = {}) {
     const token = localStorage.getItem("token");
     if (!token) {
-        throw new Error("Please log in before building an itinerary.");
+        throw new Error("Please log in to continue.");
     }
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -249,6 +260,37 @@ export async function fetchAccommodationRecommendations(tripId, travelers = 1) {
 
 export async function fetchDatabaseTrips() {
     return authenticatedRequest("/trips");
+}
+
+export async function fetchExpenses(tripId) {
+    return authenticatedRequest(`/trips/${tripId}/expenses`);
+}
+
+export async function createExpense(tripId, expense) {
+    return authenticatedRequest(`/trips/${tripId}/expenses`, { method: "POST", body: expense });
+}
+
+export async function deleteExpense(tripId, expenseId) {
+    return authenticatedRequest(`/trips/${tripId}/expenses/${expenseId}`, { method: "DELETE" });
+}
+
+export async function fetchCurrentTraveler() {
+    return authenticatedRequest("/travelers/me");
+}
+
+export async function fetchNotifications() {
+    return authenticatedRequest("/notifications");
+}
+
+export async function markNotificationRead(notificationId, isRead = true) {
+    return authenticatedRequest(`/notifications/${notificationId}/read`, {
+        method: "PATCH",
+        body: { isRead },
+    });
+}
+
+export async function markAllNotificationsRead() {
+    return authenticatedRequest("/notifications/read-all", { method: "PATCH" });
 }
 
 export async function fetchRoundTripFlight({ origin, destination, departDate, returnDate, adults = 1 }) {

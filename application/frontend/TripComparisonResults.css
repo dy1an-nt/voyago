@@ -141,35 +141,6 @@ input {
   transform: translateY(-1px);
 }
 
-.profile-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  border: none;
-
-  background: transparent;
-  color: var(--white);
-
-  font-size: 0.9rem;
-
-  cursor: pointer;
-}
-
-.profile-icon {
-  width: 30px;
-  height: 30px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  border-radius: 50%;
-
-  background: rgba(255, 255, 255, 0.82);
-  color: #7a8792;
-}
-
 /* page container*/
 
 .comparison-page {
@@ -501,10 +472,6 @@ input {
 @media (max-width: 650px) {
   .nav-logo img {
     width: 85px;
-  }
-
-  .profile-button span:not(.profile-icon) {
-    display: none;
   }
 
   .comparison-header h1 {

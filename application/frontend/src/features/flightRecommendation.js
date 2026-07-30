@@ -1,6 +1,6 @@
 import { fetchDatabaseTrip, fetchRoundTripFlight } from "../api/client.js";
+import { withLocal } from "../utils/localCurrency.js";
 
-const OTHER_TRIP_COSTS = 1400 + 750 + 900 + 350;
 const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v5";
 
 function isExplicitUSLocation(value) {
@@ -85,13 +85,29 @@ function setText(id, text) {
   if (node) node.textContent = text;
 }
 
-function setBudgetRow(label, text) {
+// `usd` is optional: pass it (with the currency the amount is actually in) to
+// have the destination-currency equivalent rendered alongside, the same way
+// databaseItinerary writes the rows it owns. Without it the row is plain text,
+// which is what the "Unavailable" states want.
+function setBudgetRow(label, text, usd = null, sourceCurrency = "USD") {
   document.querySelectorAll(".budget-table tr").forEach((row) => {
-    if (row.querySelector("th")?.textContent.trim() === label) row.querySelector("td").textContent = text;
+    if (row.querySelector("th")?.textContent.trim() !== label) return;
+    const cell = row.querySelector("td");
+    if (usd == null) cell.textContent = text;
+    else cell.innerHTML = withLocal(text, usd, sourceCurrency);
   });
 }
 
-function renderRecommendation(result, context, tripBudget) {
+// A failed lookup must not leave a stale price behind in data-amount, or the
+// total would keep counting a flight the traveller is not being offered.
+function unavailableFlightRow() {
+  setBudgetRow("Flight", "Unavailable");
+  const flightBudget = document.getElementById("budget_flight");
+  if (flightBudget) flightBudget.dataset.amount = "0";
+  document.dispatchEvent(new CustomEvent("voyago:budget-recalculate"));
+}
+
+function renderRecommendation(result, context) {
   const outbound = result.outbound;
   const inbound = result.return;
   const carrier = outbound.carrier === inbound.carrier
@@ -106,16 +122,16 @@ function renderRecommendation(result, context, tripBudget) {
   setText("flight_return", `${formatDateTime(inbound.departureTime)} – ${formatDateTime(inbound.arrivalTime)}`);
   setText("flight_duration", `Outbound ${duration(outbound.durationMinutes)} · Return ${duration(inbound.durationMinutes)}`);
   setText("flight_stops", `Outbound ${stops(outbound.stopCount)} · Return ${stops(inbound.stopCount)}`);
-  setBudgetRow("Flight", formatMoney(result.totalPrice, result.currency));
+  setBudgetRow("Flight", formatMoney(result.totalPrice, result.currency), Number(result.totalPrice), result.currency);
   const flightBudget = document.getElementById("budget_flight");
   if (flightBudget) flightBudget.dataset.amount = String(Number(result.totalPrice) || 0);
 
-  const budget = Number(tripBudget);
-  const estimatedTotal = OTHER_TRIP_COSTS + Number(result.totalPrice);
-  setBudgetRow("Estimated Total", formatMoney(estimatedTotal, result.currency));
-  if (Number.isFinite(budget)) {
-    setText("remaining_budget", formatMoney(Math.max(0, budget - estimatedTotal), result.currency));
-  }
+  // Estimated Total and Remaining belong to recalculateBudget, which sums the
+  // real per-row amounts. This used to write OTHER_TRIP_COSTS + the flight - a
+  // hardcoded 3400 unrelated to the itinerary - and clamped Remaining with
+  // Math.max(0, ...), so an over-budget trip read as exactly on budget. Both
+  // values survived whenever no recalculate listener was registered. Set the
+  // flight row, then let the single owner total everything up.
   document.dispatchEvent(new CustomEvent("voyago:budget-recalculate"));
   const status = document.getElementById("flight_status");
   status.dataset.state = "ready";
@@ -135,7 +151,7 @@ export async function initFlightRecommendation() {
     try {
       const prepared = JSON.parse(cached);
       if (!recommendationMatchesRequest(prepared)) throw new Error("Cached airport does not match the U.S. origin");
-      renderRecommendation(prepared.result, prepared.request, saved.budget || sessionValue("voyagoBudget"));
+      renderRecommendation(prepared.result, prepared.request);
       panel.setAttribute("aria-busy", "false");
       return;
     } catch (error) {
@@ -151,13 +167,21 @@ export async function initFlightRecommendation() {
     }
   }
   const context = tripContext(trip, saved);
+  // renderRecommendation is the only other writer of flight_origin, so on the
+  // failure paths below the field kept whatever the page was serving - which
+  // used to be a hardcoded "San Jose, CA". Claim it as soon as the origin is
+  // known so the panel can never show a departure city the traveler did not
+  // enter, and shows "Not set" when it genuinely is not known.
+  setText("flight_origin", context.displayOrigin || context.origin || "Not set");
   const missing = Object.entries(context).filter(([key, value]) => key !== "adults" && !value).map(([key]) => key);
   if (missing.length) {
     status.dataset.state = "error";
     status.textContent = "Enter a current location, destination, departure date, and return date to receive a live flight recommendation.";
     panel.setAttribute("aria-busy", "false");
-    setBudgetRow("Flight", "Unavailable");
-    setBudgetRow("Estimated Total", "Unavailable");
+    // Only the Flight row is unknown. Leave Estimated Total to the owner and
+    // ask it to re-total, so the other components still add up instead of the
+    // whole table reading "Unavailable" because one lookup failed.
+    unavailableFlightRow();
     return;
   }
 
@@ -166,14 +190,13 @@ export async function initFlightRecommendation() {
     if (!recommendationMatchesRequest({ request: context, result })) {
       throw new Error("The flight provider returned an airport outside the United States for this U.S. address.");
     }
-    renderRecommendation(result, context, saved.budget || sessionValue("voyagoBudget"));
+    renderRecommendation(result, context);
   } catch (error) {
     status.dataset.state = "error";
     status.textContent = error.message;
     setText("flight_carrier", "No live recommendation");
     setText("flight_price", "Unavailable");
-    setBudgetRow("Flight", "Unavailable");
-    setBudgetRow("Estimated Total", "Unavailable");
+    unavailableFlightRow();
   } finally {
     panel.setAttribute("aria-busy", "false");
   }

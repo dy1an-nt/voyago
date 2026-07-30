@@ -3,8 +3,13 @@ import {
   requestReplacementCandidates,
   updateItineraryItem,
 } from "../api/client.js";
+import { loadLocalRate, renderRateNote, withLocal } from "../utils/localCurrency.js";
 
 const PERIODS = ["Morning", "Afternoon", "Evening"];
+
+function moneyWithLocal(usd) {
+  return withLocal(money(usd), usd);
+}
 
 function periodFor(item) {
   const hour = Number(String(item.startDatetime || "").slice(11, 13));
@@ -37,10 +42,32 @@ function dateOnly(value) {
   return String(value || "").match(/^\d{4}-\d{2}-\d{2}/)?.[0] || null;
 }
 
+// The traveler's dates are also kept in voyagoTripContext / sessionStorage by
+// the trip wizard. Falling back to them matters because tripDays(null) returns
+// 1, which quietly priced an 8-day trip's transportation as a single-day $25
+// transfer whenever the trip record could not be fetched.
+function storedTripDates() {
+  const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionStorage.getItem("voyagoTripId");
+  let context = {};
+  try {
+    context = JSON.parse(localStorage.getItem(`voyagoTripContext:${tripId}`) || "{}") || {};
+  } catch {
+    context = {};
+  }
+  return {
+    startDate: context.startDate || sessionStorage.getItem("voyagoStartDate") || null,
+    endDate: context.endDate || sessionStorage.getItem("voyagoEndDate") || null,
+  };
+}
+
+// null means "trip length unknown", which is different from a one-day trip.
+// Returning 1 here billed $25 of airport transfers against a trip that could
+// not be loaded at all.
 function tripDays(trip) {
-  const start = new Date(`${dateOnly(trip?.startDate)}T00:00:00Z`);
-  const end = new Date(`${dateOnly(trip?.endDate)}T00:00:00Z`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 1;
+  const dates = trip?.startDate && trip?.endDate ? trip : storedTripDates();
+  const start = new Date(`${dateOnly(dates?.startDate)}T00:00:00Z`);
+  const end = new Date(`${dateOnly(dates?.endDate)}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return null;
   return Math.floor((end - start) / 86400000) + 1;
 }
 
@@ -50,6 +77,7 @@ function travelerCount() {
 
 export function estimateTransportation(trip, travelers = travelerCount()) {
   const days = tripDays(trip);
+  if (!days) return 0;
   const airportTransfersPerTraveler = days > 1 ? 50 : 25;
   const localTransitDays = Math.max(0, days - 2);
   return travelers * (airportTransfersPerTraveler + localTransitDays * 12);
@@ -62,25 +90,34 @@ function recalculateBudget(itinerary, trip) {
   const transportationCost = estimateTransportation(trip, travelers);
   const activityCell = document.getElementById("budget_activities");
   const foodCell = document.getElementById("budget_food");
-  if (activityCell) { activityCell.dataset.amount = String(activityCost); activityCell.textContent = money(activityCost); }
-  if (foodCell) { foodCell.dataset.amount = String(foodCost); foodCell.textContent = money(foodCost); }
+  if (activityCell) { activityCell.dataset.amount = String(activityCost); activityCell.innerHTML = moneyWithLocal(activityCost); }
+  if (foodCell) { foodCell.dataset.amount = String(foodCost); foodCell.innerHTML = moneyWithLocal(foodCost); }
   const transportationCell = document.getElementById("budget_transportation");
   if (transportationCell) {
     transportationCell.dataset.amount = String(transportationCost);
-    transportationCell.textContent = money(transportationCost);
+    transportationCell.innerHTML = moneyWithLocal(transportationCost);
     transportationCell.title = `${travelers} traveler${travelers === 1 ? "" : "s"}: estimated airport transfers plus $12 local transit per full destination day`;
   }
   const ids = ["budget_flight", "budget_accommodation", "budget_activities", "budget_food", "budget_transportation"];
   const total = ids.reduce((sum, id) => sum + Number(document.getElementById(id)?.dataset.amount || 0), 0);
-  const ceiling = Number(sessionStorage.getItem("voyagoBudget") || 5000);
-  const balance = ceiling - total;
+  // No invented ceiling. This defaulted to 5000, so a page with no budget set
+  // reported a confident "Remaining" against a limit the traveler never chose.
+  const storedCeiling = sessionStorage.getItem("voyagoBudget");
+  const ceiling = storedCeiling ? Number(storedCeiling) : null;
   const totalCell = document.getElementById("estimated_total");
   const remaining = document.getElementById("remaining_budget");
-  if (totalCell) totalCell.textContent = money(total);
+  if (totalCell) totalCell.innerHTML = moneyWithLocal(total);
   if (remaining) {
-    remaining.textContent = `${balance < 0 ? "−" : ""}${money(Math.abs(balance))}`;
-    remaining.closest("tr")?.classList.toggle("over-budget", balance < 0);
+    if (!Number.isFinite(ceiling)) {
+      remaining.textContent = "Not set";
+      remaining.closest("tr")?.classList.remove("over-budget");
+    } else {
+      const balance = ceiling - total;
+      remaining.innerHTML = `${balance < 0 ? "−" : ""}${moneyWithLocal(Math.abs(balance))}`;
+      remaining.closest("tr")?.classList.toggle("over-budget", balance < 0);
+    }
   }
+  renderRateNote();
 }
 
 function cardMarkup(item) {
@@ -91,7 +128,7 @@ function cardMarkup(item) {
   return `<div class="schedule-item generated-schedule-item" data-item-id="${item.itineraryItemId}">
     ${removable ? `<button class="schedule-remove" type="button" aria-label="Remove ${escapeHtml(item.name)}">&times;</button>` : ""}
     <span><span class="schedule-kind">${escapeHtml(kind)}</span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(description)}</small></span>
-    ${removable ? `<b class="schedule-price">${itemCost(item) ? `${money(itemCost(item) * travelerCount())}<small>${travelerCount() > 1 ? `total for ${travelerCount()} travelers` : "per traveler"}</small>` : "Free"}</b>` : ""}
+    ${removable ? `<b class="schedule-price">${itemCost(item) ? `${moneyWithLocal(itemCost(item) * travelerCount())}<small>${travelerCount() > 1 ? `total for ${travelerCount()} travelers` : "per traveler"}</small>` : "Free"}</b>` : ""}
   </div>`;
 }
 
@@ -146,7 +183,6 @@ export async function initDatabaseItinerary() {
   const modalStatus = document.getElementById("replacement_modal_status");
   const confirmReplacement = document.getElementById("confirm_replacement");
   const tripId = new URLSearchParams(window.location.search).get("tripId") || sessionStorage.getItem("voyagoTripId");
-  if (!tripId) { empty?.removeAttribute("hidden"); return; }
   let itinerary = [];
   let tripDetails = null;
   let removed = null;
@@ -209,7 +245,7 @@ export async function initDatabaseItinerary() {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "replacement-candidate";
-        button.innerHTML = `<strong>${escapeHtml(candidate.title)}</strong><span>${escapeHtml(candidate.description)}</span><b>${money(candidate.estimatedCost)}</b>`;
+        button.innerHTML = `<strong>${escapeHtml(candidate.title)}</strong><span>${escapeHtml(candidate.description)}</span><b>${moneyWithLocal(candidate.estimatedCost)}</b>`;
         button.addEventListener("click", () => {
           selectedCandidate = candidate;
           candidatesNode.querySelectorAll(".replacement-candidate").forEach((node) => node.classList.toggle("selected", node === button));

@@ -20,6 +20,10 @@
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./CurrencySelection.css">
+  <link rel="stylesheet" href="./ProfileMenu.css">
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
 </head>
 
 <body>
@@ -28,13 +32,13 @@
   <nav class="main-navbar">
 
     <a href="./Home.html" class="nav-logo">
-      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+      <img src="/public/assets/Voyago-logo-hero.png" alt="VoyaGo Logo">
     </a>
 
     <div class="navbar-search">
       <i class="fa-solid fa-magnifying-glass"></i>
 
-      <input type="search" placeholder="Search destinations, activities, documents..." aria-label="Search VoyaGo">
+      <input type="search" placeholder="Search destinations..." aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
@@ -58,21 +62,30 @@
         <span>Currency</span>
       </a>
 
-      <a href="./TripItinerary.html">
+      <a href="./Itinerary.html">
         <i class="fa-regular fa-folder-open"></i>
         <span>Itinerary</span>
       </a>
     </div>
 
-    <button class="profile-button" type="button">
-      <span class="profile-icon">
-        <i class="fa-solid fa-user"></i>
-      </span>
+    <div class="user-menu">
+      <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+        <span class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </span>
 
-      <span>DZ</span>
+        Guest
 
-      <i class="fa-solid fa-chevron-down"></i>
-    </button>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+
+      <div class="user-dropdown" hidden>
+        <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+        <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+        <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+      </div>
+    </div>
 
   </nav>
 
@@ -87,20 +100,25 @@
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./TripBudget.html">Jamaica to Canada</a>
+        <a id="breadcrumb_trip" href="./Budget.html"></a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./TripBudget.html">Budget</a>
+        <a id="breadcrumb_budget" href="./Budget.html">Budget</a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./EnterExpenses.html">Enter Expenses</a>
+        <a id="breadcrumb_expenses" href="./EnterExpenses.html">Enter Expenses</a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
         <span>Currency Conversion</span>
       </div>
+
+      <p id="currency_selection_loading" role="status" aria-live="polite" hidden>Loading your trip's budget…</p>
+      <p id="currency_selection_error" role="alert" aria-live="polite" hidden></p>
+
+      <div id="currency_selection_content" hidden>
 
       <!-- page header -->
       <header class="currency-header">
@@ -118,21 +136,13 @@
           <label for="fromCurrency">From Currency:</label>
 
           <div class="currency-select">
-            <select id="fromCurrency" name="fromCurrency">
-              <option value="JMD" selected>JMD - Jamaican Dollar</option>
-              <option value="USD">USD - United States Dollar</option>
-              <option value="CAD">CAD - Canadian Dollar</option>
-              <option value="EUR">EUR - Euro</option>
-              <option value="GBP">GBP - British Pound</option>
-              <option value="JPY">JPY - Japanese Yen</option>
-              <option value="AUD">AUD - Australian Dollar</option>
-            </select>
+            <select id="fromCurrency" name="fromCurrency"></select>
           </div>
 
         </div>
 
         <!-- currency switch -->
-        <button class="switch-button" type="button" aria-label="Switch currencies">
+        <button class="switch-button" type="button" id="switch_currencies" aria-label="Switch currencies">
           <i class="fa-solid fa-arrow-right-arrow-left"></i>
         </button>
 
@@ -142,15 +152,7 @@
           <label for="toCurrency">To Currency:</label>
 
           <div class="currency-select">
-            <select id="toCurrency" name="toCurrency">
-              <option value="CAD" selected>CAD - Canadian Dollar</option>
-              <option value="USD">USD - United States Dollar</option>
-              <option value="JMD">JMD - Jamaican Dollar</option>
-              <option value="EUR">EUR - Euro</option>
-              <option value="GBP">GBP - British Pound</option>
-              <option value="JPY">JPY - Japanese Yen</option>
-              <option value="AUD">AUD - Australian Dollar</option>
-            </select>
+            <select id="toCurrency" name="toCurrency"></select>
           </div>
 
         </div>
@@ -161,11 +163,11 @@
           <p>Current Exchange Rate</p>
 
           <h2>
-            1 JMD&nbsp; = &nbsp;0.0090 CAD
+            <span id="exchange_rate_text">—</span>
             <i class="fa-solid fa-circle-info"></i>
           </h2>
 
-          <span>Last updated: May 1, 2026, 14:00 PM</span>
+          <span id="exchange_rate_updated"></span>
 
         </div>
 
@@ -182,7 +184,7 @@
           </p>
         </div>
 
-        <button class="update-button" type="button">
+        <button class="update-button" type="button" id="update_rate_button">
           Update Rate
           <i class="fa-solid fa-rotate"></i>
         </button>
@@ -192,7 +194,7 @@
       <!-- conversion actions -->
       <section class="conversion-actions">
 
-        <a href="./ConversionResults.html" class="convert-button">
+        <a href="./ConversionResults.html" class="convert-button" id="convert_now_link">
           Convert Now
           <i class="fa-solid fa-arrow-right"></i>
         </a>
@@ -203,6 +205,8 @@
         </p>
 
       </section>
+
+      </div>
 
     </section>
 

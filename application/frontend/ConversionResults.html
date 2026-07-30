@@ -20,6 +20,10 @@
 
   <!-- CSS linking -->
   <link rel="stylesheet" href="./ConversionResults.css">
+  <link rel="stylesheet" href="./ProfileMenu.css">
+
+  <!-- JavaScript linking -->
+  <script type="module" src="./src/main.js" defer></script>
 </head>
 
 <body>
@@ -28,13 +32,13 @@
   <nav class="main-navbar">
 
     <a href="./Home.html" class="nav-logo">
-      <img src="https://cdn.corenexis.com/f/vq81bbp7pRR.png" alt="VoyaGo Logo">
+      <img src="/public/assets/Voyago-logo-hero.png" alt="VoyaGo Logo">
     </a>
 
     <div class="navbar-search">
       <i class="fa-solid fa-magnifying-glass"></i>
 
-      <input type="search" placeholder="Search destinations, activities, documents..." aria-label="Search VoyaGo">
+      <input type="search" placeholder="Search destinations..." aria-label="Search VoyaGo">
     </div>
 
     <div class="nav-links">
@@ -58,21 +62,30 @@
         <span>Currency</span>
       </a>
 
-      <a href="./TripItinerary.html">
+      <a href="./Itinerary.html">
         <i class="fa-regular fa-folder-open"></i>
         <span>Itinerary</span>
       </a>
     </div>
 
-    <button class="profile-button" type="button">
-      <span class="profile-icon">
-        <i class="fa-solid fa-user"></i>
-      </span>
+    <div class="user-menu">
+      <button type="button" class="user-link" aria-haspopup="true" aria-expanded="false">
+        <span class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </span>
 
-      <span>DZ</span>
+        Guest
 
-      <i class="fa-solid fa-chevron-down"></i>
-    </button>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+
+      <div class="user-dropdown" hidden>
+        <a href="./Profile.html"><i class="fa-regular fa-user"></i> My Profile</a>
+        <a href="./Notifications.html"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="./about.html"><i class="fa-regular fa-circle-question"></i> About</a>
+        <a href="./LogIn.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</a>
+      </div>
+    </div>
 
   </nav>
 
@@ -87,72 +100,75 @@
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./TripBudget.html">Jamaica to Canada</a>
+        <a id="breadcrumb_trip" href="./Budget.html"></a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./TripBudget.html">Budget</a>
+        <a id="breadcrumb_budget" href="./Budget.html">Budget</a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./EnterExpenses.html">Enter Expenses</a>
+        <a id="breadcrumb_expenses" href="./EnterExpenses.html">Enter Expenses</a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <a href="./CurrencySelection.html">Currency Conversion</a>
+        <a id="breadcrumb_selection" href="./CurrencySelection.html">Currency Conversion</a>
 
         <i class="fa-solid fa-chevron-right"></i>
 
         <span>Conversion Results</span>
       </div>
 
+      <p id="results_loading" role="status" aria-live="polite" hidden>Converting your budget…</p>
+      <p id="results_error" role="alert" aria-live="polite" hidden></p>
+
+      <div id="results_content" hidden>
+
       <!-- page header -->
       <header class="results-header">
         <h1>Converted Budget Results</h1>
 
-        <p>Here’s your budget in Canadian Dollars (CAD)</p>
+        <p id="results_subtitle"></p>
       </header>
 
       <!-- budget overview -->
       <section class="budget-overview">
 
         <div class="budget-message">
-          <div class="success-icon">
+          <div class="success-icon" id="budget_message_icon">
             <i class="fa-solid fa-check"></i>
           </div>
 
           <div>
-            <h2>Great news! You’re within budget.</h2>
+            <h2 id="budget_message_heading"></h2>
 
-            <p>
-              Your estimated expenses fit within your planned budget.
-            </p>
+            <p id="budget_message_text"></p>
           </div>
         </div>
 
         <div class="overview-item">
-          <p>Planned Budget CAD</p>
-          <h3>$3,185.00</h3>
+          <p id="planned_budget_label">Planned Budget</p>
+          <h3 id="planned_budget">—</h3>
         </div>
 
         <div class="overview-item">
-          <p>Total Converted Cost (CAD)</p>
-          <h3 class="green-text">$2,520.00</h3>
+          <p id="total_converted_label">Total Converted Cost</p>
+          <h3 class="green-text" id="total_converted">—</h3>
         </div>
 
         <div class="overview-item">
-          <p>Remaining (CAD)</p>
-          <h3 class="green-text">$665.00</h3>
+          <p id="remaining_label">Remaining</p>
+          <h3 class="green-text" id="remaining_amount">—</h3>
         </div>
 
         <div class="budget-used">
           <p>Budget Used</p>
 
           <div class="budget-used-content">
-            <h3>79%</h3>
+            <h3 id="budget_used_percent">0%</h3>
 
             <div class="progress-bar">
-              <span></span>
+              <span id="budget_used_bar"></span>
             </div>
           </div>
         </div>
@@ -165,95 +181,41 @@
         <!-- converted expenses -->
         <section class="expenses-card">
 
-          <h2>Converted Expenses (CAD)</h2>
+          <h2 id="expenses_card_title">Converted Expenses</h2>
 
           <div class="expense-table-heading">
             <span>Category</span>
-            <span>Original Amount (JMD)</span>
-            <span>Converted Amount (CAD)</span>
+            <span>Original Amount</span>
+            <span id="converted-amount-heading">Converted Amount</span>
           </div>
 
-          <!-- meals -->
-          <div class="expense-row">
+          <p id="expenses_empty" hidden>No expenses recorded for this trip yet.</p>
 
-            <div class="expense-category">
-              <div class="expense-icon meals-icon">
-                <i class="fa-solid fa-bowl-food"></i>
+          <div id="expense_category_list"></div>
+
+          <template id="expense_category_template">
+            <div class="expense-row">
+              <div class="expense-category">
+                <div class="expense-icon" data-category-icon>
+                  <i class="fa-solid fa-receipt"></i>
+                </div>
+
+                <div>
+                  <h3 data-category-name></h3>
+                  <p data-category-count></p>
+                </div>
               </div>
 
-              <div>
-                <h3>Meals</h3>
-                <p>Estimate for food and dining</p>
-              </div>
+              <strong data-category-original></strong>
+              <strong data-category-converted></strong>
             </div>
-
-            <strong>$50,000.00</strong>
-            <strong>$455.00</strong>
-
-          </div>
-
-          <!-- transportation -->
-          <div class="expense-row">
-
-            <div class="expense-category">
-              <div class="expense-icon transportation-icon">
-                <i class="fa-solid fa-plane-departure"></i>
-              </div>
-
-              <div>
-                <h3>Transportation</h3>
-                <p>Flights, local transport, etc.</p>
-              </div>
-            </div>
-
-            <strong>$80,000.00</strong>
-            <strong>$728.00</strong>
-
-          </div>
-
-          <!-- lodging -->
-          <div class="expense-row">
-
-            <div class="expense-category">
-              <div class="expense-icon lodging-icon">
-                <i class="fa-solid fa-hotel"></i>
-              </div>
-
-              <div>
-                <h3>Lodging</h3>
-                <p>Hotels, accommodations, etc.</p>
-              </div>
-            </div>
-
-            <strong>$150,000.00</strong>
-            <strong>$1,365.00</strong>
-
-          </div>
-
-          <!-- shopping -->
-          <div class="expense-row">
-
-            <div class="expense-category">
-              <div class="expense-icon shopping-icon">
-                <i class="fa-solid fa-cart-shopping"></i>
-              </div>
-
-              <div>
-                <h3>Shopping</h3>
-                <p>Souvenirs, personal items, gifts, etc.</p>
-              </div>
-            </div>
-
-            <strong>$70,000.00</strong>
-            <strong>$637.00</strong>
-
-          </div>
+          </template>
 
           <!-- total -->
           <div class="expense-total">
             <h3>Total</h3>
-            <strong>$350,000.00</strong>
-            <strong class="green-text">$2,520.00</strong>
+            <strong id="expense_total_original"></strong>
+            <strong class="green-text" id="expense_total_converted">—</strong>
           </div>
 
         </section>
@@ -269,25 +231,20 @@
 
             <div class="summary-item">
               <span>Exchange Rate</span>
-              <strong>1 JMD&nbsp; = &nbsp;0.0090 CAD</strong>
+              <strong id="summary_exchange_rate">—</strong>
             </div>
 
             <div class="summary-item">
               <span>Converted On</span>
-              <strong>May 1, 2026, 14:00 PM</strong>
+              <strong id="summary_converted_on">—</strong>
             </div>
 
-            <a href="./CurrencySelection.html" class="convert-again-button">
+            <a href="./CurrencySelection.html" class="convert-again-button" id="convert_again_link">
               Convert Again
               <i class="fa-solid fa-rotate"></i>
             </a>
 
           </section>
-
-          <button class="export-button" type="button">
-            Export Report
-            <i class="fa-solid fa-arrow-right-to-bracket"></i>
-          </button>
 
         </aside>
 
@@ -300,6 +257,8 @@
         <p>
           Exchange rates may change. Re-convert before finalizing your bookings.
         </p>
+      </div>
+
       </div>
 
     </section>

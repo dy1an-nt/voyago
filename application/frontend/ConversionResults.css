@@ -2,6 +2,7 @@
   --white: #ffffff;
   --teal: #6fe3e5;
   --green: #a5ff71;
+  --red: #ff8a8a;
   --nav-bg: rgba(20, 39, 62, 0.97);
   --glass-bg: rgba(129, 162, 198, 0.28);
   --glass-border: rgba(255, 255, 255, 0.58);
@@ -139,33 +140,6 @@ input {
 .nav-links a.active {
   color: var(--teal);
   transform: translateY(-1px);
-}
-
-.profile-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  border: none;
-
-  background: transparent;
-  color: var(--white);
-
-  cursor: pointer;
-}
-
-.profile-icon {
-  width: 29px;
-  height: 29px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  border-radius: 50%;
-
-  background: rgba(255, 255, 255, 0.82);
-  color: #7a8792;
 }
 
 /* page container*/
@@ -350,6 +324,19 @@ input {
 
 .green-text {
   color: var(--green);
+}
+
+.red-text {
+  color: var(--red);
+}
+
+.success-icon.over-budget {
+  border-color: rgba(255, 138, 138, 0.82);
+  color: #d64545;
+}
+
+.budget-message h2.over-budget {
+  color: var(--red);
 }
 
 .budget-used {
@@ -754,10 +741,6 @@ input {
 @media (max-width: 650px) {
   .nav-logo img {
     width: 85px;
-  }
-
-  .profile-button span:not(.profile-icon) {
-    display: none;
   }
 
   .budget-overview {

@@ -2,10 +2,13 @@ const pool = require("../db/pool");
 const AppError = require("../utils/AppError");
 const mapDbError = require("../utils/dbErrors");
 
+// currencyCode comes along so a trip's own payload is enough to price its
+// itinerary in the destination's currency - the Country join is already here,
+// and the alternative was a second round trip to /destinations/readiness.
 const SELECT_FIELDS = `td.trip_destination_id AS tripDestinationId, td.trip_id AS tripId,
        td.destination_id AS destinationId, td.is_primary AS isPrimary,
        d.city, d.location_name AS locationName, d.latitude, d.longitude,
-       c.name AS countryName`;
+       c.name AS countryName, c.currency_code AS currencyCode`;
 
 async function listForTrip(tripId) {
   const [rows] = await pool.execute(

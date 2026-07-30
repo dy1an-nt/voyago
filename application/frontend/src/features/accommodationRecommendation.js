@@ -1,23 +1,20 @@
 import { fetchAccommodationRecommendations } from "../api/client.js";
+import { withLocal } from "../utils/localCurrency.js";
 
 function currency(value, code = "USD") {
   return Number(value).toLocaleString("en-US", { style: "currency", currency: code, maximumFractionDigits: 0 });
 }
 
+// Owns the Accommodation row only. This used to re-implement the same sum and
+// write Estimated Total and Remaining itself, so which of the three writers
+// landed last decided what the traveler saw. Set the row, then ask the single
+// owner in databaseItinerary to re-total.
 function updateBudget(item) {
   const accommodation = document.getElementById("budget_accommodation");
-  const total = document.getElementById("estimated_total");
-  const remaining = document.getElementById("remaining_budget");
-  if (!accommodation || !total || !remaining) return;
-  accommodation.dataset.amount = String(item.totalCost);
-  accommodation.textContent = currency(item.totalCost, item.currency);
-  const ids = ["budget_flight", "budget_accommodation", "budget_activities", "budget_food", "budget_transportation"];
-  const estimated = ids.reduce((sum, id) => sum + Number(document.getElementById(id)?.dataset.amount || 0), 0);
-  const tripBudget = Number(sessionStorage.getItem("voyagoBudget") || new URLSearchParams(location.search).get("budget") || 5000);
-  total.textContent = currency(estimated, item.currency);
-  const balance = tripBudget - estimated;
-  remaining.textContent = `${balance < 0 ? "−" : ""}${currency(Math.abs(balance), item.currency)}`;
-  remaining.closest("tr")?.classList.toggle("over-budget", balance < 0);
+  if (!accommodation) return;
+  accommodation.dataset.amount = String(Number(item.totalCost) || 0);
+  accommodation.innerHTML = withLocal(currency(item.totalCost, item.currency), item.totalCost, item.currency);
+  document.dispatchEvent(new CustomEvent("voyago:budget-recalculate"));
 }
 
 function accommodationCard(item, index, onSelect) {

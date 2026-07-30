@@ -41,11 +41,19 @@ function distanceKm(from, to) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// OurAirports classifies plenty of scheduled-service fields as medium_airport,
+// including Fargo (FAR), Bozeman (BZN) and Billings (BIL). Searching only
+// large_airport discarded 778 of the 873 US entries and left whole states -
+// Montana, the Dakotas, Alaska, western Colorado - with no origin airport
+// within range at all, so a well-formed "Fargo, ND 58102" failed outright.
+// Large hubs are still tried first, so every origin that already resolved
+// keeps resolving to exactly the same airport; medium fields are consulted
+// only when nothing larger is in range.
 function findNearestMajorAirport(coordinates, maxDistanceKm = 250) {
   const origin = { lat: Number(coordinates?.latitude), lon: Number(coordinates?.longitude) };
   if (!Number.isFinite(origin.lat) || !Number.isFinite(origin.lon)) return null;
-  const candidates = airports
-    .filter((airport) => airport.type === "large_airport")
+  const nearestOfType = (type) => airports
+    .filter((airport) => airport.type === type)
     .map((airport) => ({ airport, distance: distanceKm(origin, airport) }))
     .filter(({ distance }) => distance <= maxDistanceKm)
     // Prefer a clearly identified international hub when it is reasonably
@@ -55,8 +63,8 @@ function findNearestMajorAirport(coordinates, maxDistanceKm = 250) {
       const aScore = a.distance - (/international/i.test(a.airport.name) ? 25 : 0);
       const bScore = b.distance - (/international/i.test(b.airport.name) ? 25 : 0);
       return aScore - bScore;
-    });
-  return candidates[0]?.airport || null;
+    })[0]?.airport || null;
+  return nearestOfType("large_airport") || nearestOfType("medium_airport");
 }
 
 function leg(from, to, date, price, durationMinutes) {

@@ -106,22 +106,31 @@ textarea {
     transform 0.2s ease;
 }
 
+/* navigation icons follow the link color */
+
+.landing-nav-links a i,
+.language-link i {
+  color: inherit;
+  background: transparent;
+
+  transition: color 0.2s ease;
+}
+
+/* active and hovered navigation links */
+
 .landing-nav-links a:hover,
-.landing-nav-links a.active {
+.landing-nav-links a.active,
+.landing-nav-links a[aria-current="page"] {
   color: var(--teal);
   transform: translateY(-1px);
 }
 
-.landing-nav-links i,
-.language-link i {
-  color: var(--white);
-  background: transparent;
-}
+/* active and hovered navigation icons */
 
 .landing-nav-links a:hover i,
 .landing-nav-links a.active i,
-.language-link:hover i {
-  color: var(--white);
+.landing-nav-links a[aria-current="page"] i {
+  color: inherit;
 }
 
 .landing-actions {
@@ -138,6 +147,11 @@ textarea {
 
 .language-link:hover {
   color: var(--teal);
+  transform: translateY(-1px);
+}
+
+.language-link:hover i {
+  color: inherit;
 }
 
 .login-btn,
@@ -323,7 +337,6 @@ textarea {
   margin-top: 8px;
 }
 
-
 .card-icon {
   width: auto;
   height: auto;
@@ -344,7 +357,7 @@ textarea {
 }
 
 .card-icon i {
-  color: var(--white);
+  color: inherit;
   background: transparent;
 }
 
@@ -526,7 +539,6 @@ textarea {
   font-weight: 700;
   line-height: 1.6;
 }
-
 
 /* buttons */
 
@@ -712,7 +724,8 @@ textarea {
 }
 
 .footer-column a:hover,
-.footer-column a.active {
+.footer-column a.active,
+.footer-column a[aria-current="page"] {
   color: var(--teal);
 }
 
@@ -731,20 +744,20 @@ textarea {
 }
 
 .social-icons i {
-  color: var(--white);
+  color: inherit;
   background: transparent;
 }
 
-.social-icons a:hover i {
-  color: var(--white);
+.social-icons a:hover {
+  color: var(--teal);
 }
 
+/* font awesome */
 
 .fa-solid,
 .fa-regular,
 .fa-brands {
-  color: var(--white) !important;
-  background: transparent !important;
+  background: transparent;
 }
 
 /* responsive */
