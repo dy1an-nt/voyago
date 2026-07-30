@@ -1,57 +1,129 @@
 # VoyaGo
 
-This directory contains the complete source code for VoyaGo, a trip-planning web application.
+**Plan smarter · Travel safer · Experience more**
+
+VoyaGo is a full stack travel planning web application that helps travelers search destinations,
+create trips, generate itineraries, estimate budgets, track expenses, view safety and health
+information, and receive trip related notifications. It uses a Vite powered vanilla JavaScript
+frontend, an Express REST API, and a MySQL database seeded with destination, currency, itinerary,
+and health/safety data.
+
+**Live deployment:** http://3.141.244.65/
 
 ---
 
-## About the Project
+## Overview
 
-VoyaGo helps travelers search for destinations and organize trip itineraries. Users create an
-account, search a database-backed catalog of destinations, and build out a trip around the
-destinations they pick.
+Rather than making travelers use separate tools for destination research, itinerary planning,
+budgeting, expenses, and currency conversion, VoyaGo connects those activities into one continuous
+workflow. A traveler creates an account, searches the destination catalog, reviews a destination's
+summary and stored U.S. Department of State advisory level, then enters travel dates, a budget, and
+personal interests. VoyaGo builds a structured daily itinerary from that input, which the traveler
+can review and edit.
 
-- **Frontend:** static, multi-page site (vanilla HTML/CSS/JS) served with Vite
-- **Backend:** Node.js/Express REST API
-- **Database:** MySQL
+Google Gemini is used as an *optional assistant* for personalized itinerary recommendations. AI
+output is validated for a complete daily schedule and plausible estimated costs before it is shown.
+If Gemini is unavailable or returns an unusable response, a non-AI fallback itinerary is generated
+so the planning workflow can continue. The traveler remains responsible for reviewing and editing
+all recommendations.
 
 ---
 
 ## Features
 
-- **Account registration and login** — email/username/password auth with hashed passwords and
-  JWT-based sessions (`/api/auth/register`, `/api/auth/login`)
-- **Destination search** — full-text search against a MySQL-backed destination catalog
-  (`/api/destinations/search`)
-- **Traveler profile** — authenticated lookup of the current user (`/api/travelers/me`)
-- **Itinerary and trip pages** — dedicated pages for browsing destinations and building an
-  itinerary (`Destination.html`, `Itinerary.html`)
+| Area | Description |
+|---|---|
+| **Accounts** | Registration and login with hashed passwords and JWT sessions |
+| **Destination search** | Search a MySQL backed catalog by name or city |
+| **Destination summaries** | City, country, overview, and stored U.S. State Department advisory level |
+| **Travel readiness** | Health requirements, safety advisories, and activity warnings |
+| **Trip wizard** | Destination → Budget → Interests → Trip details, then itinerary generation |
+| **Itinerary** | Day-by-day activities and meals, editable with AI-assisted replacements |
+| **Flight recommendation** | Nearest-airport lookup from a city/state/ZIP origin, with round trip pricing |
+| **Accommodation** | Candidate lodging suggestions with nightly and total cost |
+| **Budget** | Flight, accommodation, activities, food, and transportation totalled against the trip budget |
+| **Expenses** | Recorded expenses compared against the budget, with over-budget indication |
+| **Currency** | Live conversion, plus destination currency equivalents shown alongside USD |
+| **Notifications** | Trip status, health reminders, and advisory change alerts |
+| **Info pages** | FAQ, Features, How It Works, Privacy Policy, Terms of Use, and a custom 404 |
 
 ---
 
-## Installation and Setup
+## Tech Stack
 
-### Prerequisites
+- **Frontend:** vanilla HTML/CSS/JavaScript, served with Vite
+- **Backend:** Node.js + Express REST API
+- **Database:** MySQL 8
+- **Auth:** JSON Web Tokens, hashed passwords, per-trip ownership checks
+- **Testing:** Node's built-in test runner (`node --test`)
+- **Deployment:** Docker Compose, nginx, GitHub Actions → GHCR → EC2
+
+---
+
+## Project Structure
+
+```
+application/
+├── backend/
+│   ├── server.js              # Express entry point and route mounting
+│   ├── src/
+│   │   ├── routes/            # HTTP route handlers
+│   │   ├── services/          # business logic per domain
+│   │   ├── adapters/          # third-party API clients
+│   │   ├── middleware/        # auth guard, trip ownership, error handling
+│   │   ├── utils/             # validators, JWT, error helpers
+│   │   └── db/                # MySQL connection pool
+│   ├── database/              # schema, seeds, migrations, ERD
+│   └── scripts/               # one-off maintenance scripts
+├── frontend/
+│   ├── *.html                 # multi-page site
+│   ├── Info_html/             # FAQ, Features, How It Works, Privacy, Terms, 404
+│   ├── src/features/          # per-page JavaScript modules
+│   ├── src/api/client.js      # fetch wrappers for the backend
+│   ├── src/utils/             # shared helpers
+│   └── vite.config.mjs
+├── deploy/                    # deploy.sh, nginx config, deployment README
+├── credentials/               # access instructions (no secrets committed)
+└── docker-compose.yml         # backend + MySQL for local and production
+```
+
+---
+
+## Prerequisites
 
 - Node.js 18+
 - npm
-- MySQL 8 (or Docker, see below)
+- Docker and Docker Compose (or a local MySQL 8 instance)
 
-### Backend
+---
+
+## Environment Setup
+
+The backend requires a `.env` in `application/backend/`, based on `.env.example`:
 
 ```bash
 cd application/backend
-npm install
-cp .env.example .env   # fill in DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, JWT_SECRET, etc.
-npm run dev             # nodemon, http://localhost:3000
+cp .env.example .env
 ```
 
-### Frontend
+| Variable | Purpose |
+|---|---|
+| `PORT` | Port the Express server listens on |
+| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | MySQL connection |
+| `MYSQL_ROOT_PASSWORD` / `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | Consumed by the MySQL container on first init |
+| `JWT_SECRET` | Signing secret for auth tokens |
+| `EXCHANGE_RATE_API_KEY` | Live currency conversion |
+| `NOMINATIM_USER_AGENT` | Required User-Agent for Nominatim geocoding |
+| `GEOCODING_API_KEY` / `GEOCODING_API_HOST` | Geoapify origin geocoding |
+| `SKYSCANNER_API_KEY` / `SKYSCANNER_API_HOST` | Flight search via RapidAPI |
+| `GEMINI_API_KEY` / `GEMINI_TIMEOUT_MS` | AI itinerary recommendations |
 
-```bash
-cd application/frontend
-npm install
-npm run dev              # vite dev server, opens VoyaGo.html
-```
+No secrets are committed to the repo. See `application/credentials/` for access instructions
+(SSH, DB, API keys), provided to authorized team members.
+
+---
+
+## Running Locally
 
 ### Full stack via Docker
 
@@ -61,66 +133,112 @@ From `application/`:
 docker compose up
 ```
 
-This starts MySQL (seeded from `backend/database/schema.sql` and `seeds.sql`) and the backend
-API. `docker-compose.override.yml` is picked up automatically for local development and builds
-the backend image from source instead of pulling from GHCR.
+Starts MySQL on `127.0.0.1:3307`, the backend API on `127.0.0.1:3000`, and a migration service
+that runs once MySQL reports healthy. `docker-compose.override.yml` is picked up automatically for
+local development and builds the backend image from source instead of pulling from GHCR.
+
+### Backend
+
+```bash
+cd application/backend
+npm install
+npm run dev              # nodemon, http://localhost:3000
+```
+
+Confirm the stack is wired up correctly:
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+Expected: `{"status":"ok","db":true}`
+
+### Frontend
+
+```bash
+cd application/frontend
+npm install
+npm run dev
+```
+
+The `dev` script brings up Docker Compose first (waiting for healthy containers), then opens Vite
+at `/index.html`. The frontend calls `http://localhost:3000/api` when served from localhost, and
+the same-origin `/api` when deployed.
 
 ---
 
-## Usage
+## Database Setup
 
-1. Start the backend (native or Docker) so the API is available on `http://localhost:3000`.
-2. Start the frontend dev server and open `VoyaGo.html`.
-3. Register an account, then search for a destination to start building an itinerary.
+Docker initializes the schema and seed data automatically, in this order:
 
-`GET /api/health` reports API and database connectivity and is useful for confirming the stack
-is wired up correctly.
+```
+backend/database/schema.sql
+backend/database/lookup_seeds.sql
+backend/database/destination_seeds.sql
+backend/database/itinerary_seeds.sql
+backend/database/health_safety_seeds.sql
+backend/database/notification_seeds.sql
+```
+
+The entity-relationship model is in `backend/database/voyagoERD.mwb`, with exported diagrams in the
+milestone folders.
 
 ---
 
-## Configuration
+## API Overview
 
-Backend configuration lives in `application/backend/.env` (see `.env.example` for the full list):
+All routes are prefixed with `/api`. Trip sub-resources are nested under a trip ID and enforce
+ownership, so a traveler can only reach their own trips.
 
-| Variable | Purpose |
+| Route | Purpose |
 |---|---|
-| `PORT` | Port the Express server listens on |
-| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | MySQL connection |
-| `MYSQL_ROOT_PASSWORD` / `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | Consumed by the MySQL container on first init |
-| `JWT_SECRET` | Signing secret for auth tokens |
+| `GET /api/health` | Service and database health |
+| `/api/auth` | Register, log in |
+| `/api/travelers` | Current traveler profile |
+| `/api/destinations` | Search, summary, readiness, popular |
+| `/api/flights` | Airport search, flight search, round-trip recommendation |
+| `/api/currency` | Live conversion between supported currencies |
+| `/api/notifications` | List and mark notifications read |
+| `/api/trips` | Create, list, update, and delete trips |
+| `/api/trips/:tripId/destinations` | Destinations attached to a trip |
+| `/api/trips/:tripId/interests` | Traveler interests for a trip |
+| `/api/trips/:tripId/itinerary` | Itinerary items |
+| `/api/trips/:tripId/budget` | Trip budget |
+| `/api/trips/:tripId/recommendations` | AI itinerary recommendations |
+| `/api/trips/:tripId/advisories` | Safety and health advisories |
+| `/api/trips/:tripId/accommodations` | Accommodation recommendations |
+| `/api/trips/:tripId/expenses` | Recorded expenses |
+| `/api/trips/:tripId/expenses/:expenseId/shares` | Shared expense splits |
+| `/api/trips/:tripId/group` | Trip group |
+| `/api/trips/:tripId/group/members` | Group membership |
 
-No secrets are committed to the repo — see `application/credentials/` for access instructions
-(SSH, DB, API keys), which is provided out-of-band to authorized team members.
+### External services
+
+Adapters isolate every third-party dependency, so a provider outage degrades one feature rather
+than failing the whole request:
+
+REST Countries · Nominatim · Geoapify · ExchangeRate API · Skyscanner (RapidAPI) · Google Gemini ·
+Wikidata accommodation lookup · Tripadvisor hotels
 
 ---
 
-## Project Structure
+## Testing
 
+```bash
+cd application/backend
+npm test
 ```
-application/
-├── backend/
-│   ├── server.js              # Express entry point
-│   ├── src/
-│   │   ├── routes/            # auth, destinations, travelers, health
-│   │   ├── services/          # business logic per domain
-│   │   ├── middleware/        # auth guard, error handling
-│   │   └── db/                # MySQL connection pool
-│   └── database/               # schema.sql, seeds.sql, ERD
-├── frontend/
-│   ├── *.html                  # VoyaGo, Destination, Itinerary, index, about pages
-│   ├── src/                    # api client and feature modules
-│   └── vite.config.mjs
-├── deploy/                     # deploy.sh, nginx config, deployment README
-├── credentials/                # access instructions (no secrets committed)
-└── docker-compose.yml          # backend + MySQL for local/prod
-```
+
+Runs Node's built-in test runner across `src/adapters`, `src/services`, and `scripts` 
+Adapters are tested against stubbed responses, so the suite needs no
+network access or API keys.
 
 ---
 
 ## Contributing
 
-- All work is committed directly to `master` (see `documentation/git_guidelines.md` for the
-  team's git conventions — commit style, branching for larger features, and pull rules).
+- All work is committed to `master`; see `documentation/git_guidelines.md` for the team's git
+  conventions (commit style, branching for larger features, and pull rules).
 - Follow `documentation/coding_standards.md` for code style.
 - Run and verify changes locally (frontend dev server + backend + DB) before pushing.
 
@@ -128,7 +246,15 @@ application/
 
 ## Deployment
 
-The site is deployed to an EC2 instance behind nginx. See
+The application is deployed to an AWS EC2 instance behind nginx.
+
+1. A push to `master` triggers the GitHub Actions workflow in `.github/workflows/deploy.yml`
+2. The backend image is built and pushed to GHCR
+3. The workflow connects over SSH and runs `deploy/deploy.sh`, which pulls the latest code, checks
+   free disk space, pulls the new image, restarts the containers, and prunes dangling images
+
+nginx serves the frontend as static files and reverse-proxies `/api` to the backend container, so
+frontend-only changes ship with the `git pull` alone. See
 [`application/deploy/README.md`](deploy/README.md) for the live URL and deploy steps.
 
 ---
@@ -139,14 +265,30 @@ No license has been chosen yet.
 
 ---
 
+## Team Contributions
+
+| Member | Role(s) | Contributions |
+|---|---|---|
+| **Dylan Gabe Teopaco** | Team Lead, Backend | Backend architecture, API design, deployment pipeline, third party integration, bug fixes |
+| **Rosa Melton** | Database | Schema design, ERD, seed data, migrations, documentation, QA and data cleanup |
+| **Yuya Hamase** | Technical Writer, Frontend | Trip flow, itinerary generation and editing, recommendations, advisories and warnings |
+| **Patricia Ann Payumo** | Technical Writer, Backend | Frontend pages, styling consistency, informational pages, navigation |
+| **Gokul Krishna Radhakrishnan Nair** | Frontend | Responsive UI, about and team pages, loading and error states, layout fixes |
+
+---
+
 ## Credits
 
-| Name | Role(s) |
-|---|---|
-| Dylan Teopaco | Team Lead, Backend |
-| Rosa Melton | Database |
-| Patricia Ann Payumo | Technical Writer, Backend |
-| Yuya Hamase | Technical Writer, Frontend |
-| Gokul Krishna Radhakrishnan Nair | Frontend |
+**Data and services.** Destination advisory levels are based on U.S. Department of State guidance
+and health requirements on U.S. CDC guidance, both stored in the project database. Live data is
+retrieved from the external services listed under *API Overview*, each used under its own terms of
+service.
+
+**AI assistance.** Claude, Chatgpt, and Copilot was used as a productivity aid during development — for code
+review, debugging, and iteration. Consistent with the course policy in the repository root README,
+AI was not a substitute for the team's own understanding, judgment, or ownership: all committed
+work is understood and defensible by the team member who committed it.
 
 Built for CSC648/848 — Software Engineering, San Francisco State University.
+
+© 2026 Sciber Dragons. All rights reserved.
