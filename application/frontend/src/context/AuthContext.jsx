@@ -14,7 +14,7 @@ function readStoredUser() {
 // "//host") so ?returnTo= can't be used to redirect off-site after login.
 export function getSafeReturnTarget() {
     const target = new URLSearchParams(window.location.search).get("returnTo");
-    return target && /^\/(?!\/)[A-Za-z0-9_/-]+(?:\?[^#]*)?$/.test(target) ? target : "/";
+    return target && /^\/(?!\/)[A-Za-z0-9_/-]+(?:\?[^#]*)?$/.test(target) ? target : "/app/Home";
 }
 
 export function AuthProvider({ children }) {

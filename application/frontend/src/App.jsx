@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import LandingPage from "./pages/LandingPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import SignUpPage from "./pages/SignUpPage.jsx";
+import HomePage from "./pages/HomePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
                 once the legacy files are deleted. */}
             <Route path="/app/LogIn" element={<LoginPage />} />
             <Route path="/app/SignUp" element={<SignUpPage />} />
+            <Route path="/app/Home" element={<HomePage />} />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );

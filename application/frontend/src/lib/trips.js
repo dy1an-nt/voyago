@@ -1,0 +1,77 @@
+import { fetchDatabaseTrips } from "../api/client.js";
+
+const TRIPS_STORAGE_KEY = "voyagoTrips";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function readLocalTrips() {
+    try {
+        const trips = JSON.parse(localStorage.getItem(TRIPS_STORAGE_KEY));
+        return Array.isArray(trips) ? trips : [];
+    } catch {
+        return [];
+    }
+}
+
+function parseLocalDate(dateString) {
+    const [year, month, day] = String(dateString).split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+export function formatDate(dateString) {
+    const date = parseLocalDate(dateString);
+    if (Number.isNaN(date.getTime())) return dateString;
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date);
+}
+
+export function tripDuration(trip) {
+    const start = parseLocalDate(trip.startDate);
+    const end = parseLocalDate(trip.endDate);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
+    return Math.max(1, Math.round((end - start) / DAY_MS) + 1);
+}
+
+export function tripStatus(trip) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = parseLocalDate(trip.startDate);
+    const end = parseLocalDate(trip.endDate);
+    if (today < start) return { key: "coming", label: "Coming" };
+    if (today > end) return { key: "finished", label: "Finished" };
+    return { key: "in-progress", label: "In Progress" };
+}
+
+export function tripParams(trip) {
+    const params = new URLSearchParams({
+        destination: trip.destination,
+        startDate: trip.startDate,
+        endDate: trip.endDate,
+    });
+    if (trip.tripId) params.set("tripId", trip.tripId);
+    return params;
+}
+
+function normalizeDatabaseTrip(trip) {
+    const name = String(trip.name || "").trim();
+    return {
+        id: `database-${trip.tripId}`,
+        tripId: trip.tripId,
+        destination: name.replace(/\s+Trip$/i, "") || "Trip",
+        startDate: String(trip.startDate || "").slice(0, 10),
+        endDate: String(trip.endDate || "").slice(0, 10),
+        createdAt: trip.createdAt,
+    };
+}
+
+// Authenticated users read from the backend; guests (or a failed request)
+// fall back to trips saved locally by the trip wizard.
+export async function loadTrips() {
+    if (localStorage.getItem("token")) {
+        try {
+            const databaseTrips = await fetchDatabaseTrips();
+            if (Array.isArray(databaseTrips)) return databaseTrips.map(normalizeDatabaseTrip);
+        } catch {
+            // Fall back to browser-saved trips if the authenticated API is unavailable.
+        }
+    }
+    return readLocalTrips();
+}
