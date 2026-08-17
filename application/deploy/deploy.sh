@@ -46,6 +46,8 @@ HEALTH_URL="$SITE_URL/api/health"
 # few MB of failing mid-pull, which leaves a half-written containerd ingest
 # behind. Fail clearly before that happens instead.
 MIN_FREE_KB=512000
+# How many pre-schema-change database dumps to keep in ~/voyago-db-backups.
+KEEP_BACKUPS=5
 
 if [ -z "${DEPLOY_REEXECED:-}" ]; then
   PRE_PULL_COMMIT="$(git -C "$REPO_DIR" rev-parse HEAD)"
@@ -65,12 +67,32 @@ fi
 echo "==> Logging in to GHCR"
 echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 
+# Never add --volumes: that would delete mysql_data, i.e. the entire database.
+# Without it this only removes stopped containers, unused images, and build
+# cache - all of which are re-pullable.
+reclaim_disk() {
+  docker system prune -af
+}
+
+free_kb() {
+  df --output=avail -k / | tail -1 | tr -d ' '
+}
+
 echo "==> Checking free disk space"
-FREE_KB=$(df --output=avail -k / | tail -1 | tr -d ' ')
-if [ "$FREE_KB" -lt "$MIN_FREE_KB" ]; then
-  echo "ERROR: only ${FREE_KB}KB free on / (need at least ${MIN_FREE_KB}KB) - aborting before the image pull." >&2
-  echo "Clean up on the server: docker image prune -af, apt-get clean, journalctl --vacuum-size=20M, or resize the EBS volume." >&2
-  exit 1
+if [ "$(free_kb)" -lt "$MIN_FREE_KB" ]; then
+  # Low disk used to abort the deploy and wait for a human. The cleanup that
+  # human would run is mechanical, so do it here and only fail if it wasn't
+  # enough - a full disk should not need a person at 2am to unblock a deploy.
+  echo "==> Low disk (only $(free_kb)KB free) - reclaiming before the pull"
+  reclaim_disk
+
+  if [ "$(free_kb)" -lt "$MIN_FREE_KB" ]; then
+    echo "ERROR: still only $(free_kb)KB free on / after cleanup (need ${MIN_FREE_KB}KB)." >&2
+    echo "This is no longer routine buildup - something is genuinely oversized." >&2
+    echo "Investigate: sudo du -xhd1 / | sort -h | tail, docker system df, du -sh ~/voyago-db-backups" >&2
+    exit 1
+  fi
+  echo "==> Reclaimed to $(free_kb)KB free"
 fi
 
 echo "==> Pulling latest images"
@@ -93,12 +115,22 @@ if [ "$SCHEMA_CHANGED" = true ]; then
     echo "==> Backing up database before reset"
     BACKUP_DIR="$HOME/voyago-db-backups"
     mkdir -p "$BACKUP_DIR"
-    BACKUP_FILE="$BACKUP_DIR/$(date +%Y%m%d-%H%M%S).sql"
+    BACKUP_FILE="$BACKUP_DIR/$(date +%Y%m%d-%H%M%S).sql.gz"
     DB_PW="$(grep -m1 '^MYSQL_ROOT_PASSWORD=' "$APP_DIR/backend/.env" | cut -d= -f2-)"
     DB_NAME="$(grep -m1 '^DB_NAME=' "$APP_DIR/backend/.env" | cut -d= -f2-)"
+    # set -o pipefail is active, so a mysqldump failure still fails the deploy
+    # rather than being masked by gzip's exit status.
     docker compose -f "$APP_DIR/docker-compose.yml" exec -T mysql \
-      mysqldump --default-character-set=utf8mb4 -u root -p"$DB_PW" "$DB_NAME" > "$BACKUP_FILE"
+      mysqldump --default-character-set=utf8mb4 -u root -p"$DB_PW" "$DB_NAME" | gzip > "$BACKUP_FILE"
     echo "Backup saved to $BACKUP_FILE"
+
+    # These are only written on a schema change, but nothing ever deleted them
+    # and they accumulate on the root volume forever. Keep the newest few:
+    # older dumps describe a schema this code can no longer restore into.
+    ls -1t "$BACKUP_DIR"/*.sql.gz "$BACKUP_DIR"/*.sql 2>/dev/null \
+      | tail -n +"$((KEEP_BACKUPS + 1))" \
+      | xargs -r rm -f --
+    echo "Retaining the $KEEP_BACKUPS most recent backups in $BACKUP_DIR"
   else
     echo "==> No running mysql container to back up - skipping (first deploy?)"
   fi
@@ -131,8 +163,13 @@ else
   docker compose -f "$APP_DIR/docker-compose.yml" up -d
 fi
 
-echo "==> Cleaning up old images"
-docker image prune -f
+# `docker image prune -f` only removed *dangling* images, which left superseded
+# backend tags, exited containers, and build cache to accumulate between
+# deploys. This reclaims all of it; everything removed is re-pullable from GHCR.
+echo "==> Cleaning up unused Docker data"
+reclaim_disk
+
+echo "==> Disk after deploy: $(df -h --output=avail / | tail -1 | tr -d ' ') free on /"
 
 echo "==> Validating nginx config"
 sudo nginx -t
