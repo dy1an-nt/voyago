@@ -13,9 +13,13 @@ not the source directory.
 Deploys run in CI, because the frontend has to be compiled and this instance does not have the
 memory to do it.
 
-**Trigger the deploy manually.** The workflow declares a push trigger, but no push has ever
-produced a run — every run on record is a `workflow_dispatch`. Until that is resolved, treat the
-command below as the way deploys happen, and do not assume a merge to `master` shipped anything:
+A push to `master` touching `application/**` or the workflow triggers a deploy. That trigger did
+not work for a long stretch — the workflow was never registered, because GitHub builds its
+workflow list from the default branch and this repo's default was still the leftover `about`
+branch. Setting the default to `master` fixed it; pushes have produced runs since.
+
+You can also trigger a deploy by hand, which is worth doing whenever you are unsure whether a
+change actually shipped:
 
 ```bash
 gh workflow run deploy.yml -R dy1an-nt/csc648-848-su26-project-sciber-dragons-05-backup2 --ref master
