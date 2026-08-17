@@ -56,7 +56,11 @@ services:
   backend:
     build:
       context: ./backend
-    image: ghcr.io/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05-backend:latest
+    # Must match the IMAGE the deploy workflow builds and pushes
+    # (.github/workflows/deploy.yml uses github.repository_owner). When these
+    # diverge the server silently pulls a stale image and the deploy still
+    # reports success.
+    image: ghcr.io/dy1an-nt/csc648-848-su26-project-sciber-dragons-05-backend:latest
     restart: unless-stopped
     logging: *default-logging
     env_file:
