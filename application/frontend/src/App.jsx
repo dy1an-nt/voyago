@@ -1,0 +1,21 @@
+import { Route, Routes } from "react-router-dom";
+import LandingPage from "./pages/LandingPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import SignUpPage from "./pages/SignUpPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
+
+export default function App() {
+    return (
+        <Routes>
+            <Route path="/" element={<LandingPage />} />
+            {/* /app/* avoids colliding with legacy *.html files: Vite's dev
+                htmlFallbackMiddleware tries "$uri.html" (case-insensitively)
+                before falling back to index.html, so a bare "/LogIn" would
+                resolve straight to the legacy LogIn.html. Revisit at cutover
+                once the legacy files are deleted. */}
+            <Route path="/app/LogIn" element={<LoginPage />} />
+            <Route path="/app/SignUp" element={<SignUpPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+    );
+}
