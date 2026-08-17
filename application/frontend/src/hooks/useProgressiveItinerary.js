@@ -36,6 +36,24 @@ function chunk(array, size) {
     return chunks;
 }
 
+// Undoes only the rows this run created. Each /itinerary/bulk call is
+// transactional server-side, so a failed batch leaves nothing behind — but
+// batches that already succeeded are committed, and without this a reload
+// would find a half-generated schedule and accept it as finished. Ids come
+// from the create responses, so pre-existing rows are never touched.
+// Best-effort: returns how many could not be removed.
+async function rollbackCreatedItems(tripId, createdIds) {
+    let unremoved = 0;
+    for (const itemId of createdIds) {
+        try {
+            await deleteItineraryItem(tripId, itemId);
+        } catch {
+            unremoved += 1;
+        }
+    }
+    return unremoved;
+}
+
 async function populate(job, onProgress) {
     const { tripId, context, placeholderId } = job;
     const existing = await fetchDatabaseTrip(tripId);
@@ -63,9 +81,25 @@ async function populate(job, onProgress) {
 
     onProgress("Adding your detailed daily plans...");
     const items = recommendations.map((recommendation) => recommendationToItem(recommendation, context));
-    for (const batch of chunk(items, BULK_ITEM_LIMIT)) {
-        await createItineraryItems(tripId, batch);
+    const createdIds = [];
+    try {
+        for (const batch of chunk(items, BULK_ITEM_LIMIT)) {
+            const created = await createItineraryItems(tripId, batch);
+            for (const row of Array.isArray(created) ? created : []) {
+                if (row?.itineraryItemId != null) createdIds.push(row.itineraryItemId);
+            }
+        }
+    } catch (error) {
+        const unremoved = await rollbackCreatedItems(tripId, createdIds);
+        // The placeholder and the session job are left in place on purpose so
+        // the guard above still recognises this trip as unbuilt and a reload
+        // retries the whole run. The original failure is rethrown unchanged —
+        // it carries the status callers branch on — with the cleanup shortfall
+        // attached rather than substituted.
+        if (unremoved > 0) error.rollbackIncomplete = unremoved;
+        throw error;
     }
+    // Only once every batch is committed does the placeholder go away.
     if (placeholderId) await deleteItineraryItem(tripId, placeholderId).catch(() => {});
 
     const model = result.model || "Gemini";

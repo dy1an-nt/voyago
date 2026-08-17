@@ -69,7 +69,7 @@ export default function AdvisoriesPanel({ tripId }) {
                 <section aria-labelledby="vaccine-title">
                     <h2 id="vaccine-title" className="font-heading text-2xl font-normal">Vaccination Requirement</h2>
                     <div className="mt-3 flex gap-4 rounded-md border border-white/20 bg-panel p-5">
-                        <img src="/public/assets/Vaccine.png" alt="Vaccination syringe" className="h-16 w-16 shrink-0" />
+                        <img src="/assets/Vaccine.png" alt="Vaccination syringe" className="h-16 w-16 shrink-0" />
                         <div className="flex flex-col gap-3">
                             {vaccinations.map((item) => (
                                 // The advisories endpoint returns no ids; a rule is

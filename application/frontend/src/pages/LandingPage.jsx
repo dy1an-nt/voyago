@@ -12,7 +12,7 @@ export default function LandingPage() {
         <div className="min-h-screen bg-[#0b1728] text-white">
             <nav className="flex h-[90px] w-full items-center gap-7 bg-nav-bg px-7 max-[900px]:h-auto max-[900px]:min-h-[64px] max-[900px]:flex-wrap max-[900px]:gap-3.5 max-[900px]:px-4 max-[900px]:py-2.5">
                 <Link to="/" className="shrink-0">
-                    <img src="/public/assets/Voyago-logo-hero.png" alt="VoyaGo" className="h-14 w-auto" />
+                    <img src="/assets/Voyago-logo-hero.png" alt="VoyaGo" className="h-14 w-auto" />
                 </Link>
 
                 <div className="ml-14 flex items-center gap-7 max-[900px]:ml-0 max-[900px]:hidden">
@@ -42,7 +42,7 @@ export default function LandingPage() {
             </nav>
 
             <main>
-                <section className="bg-[linear-gradient(rgba(5,20,40,0.25),rgba(5,20,40,0.5)),url('/public/assets/mountains-bg.jpg')] bg-cover bg-center bg-no-repeat px-10 py-16 max-[900px]:px-5">
+                <section className="bg-[linear-gradient(rgba(5,20,40,0.25),rgba(5,20,40,0.5)),url('/assets/mountains-bg.jpg')] bg-cover bg-center bg-no-repeat px-10 py-16 max-[900px]:px-5">
                     <div className="mx-auto flex max-w-6xl flex-col items-start gap-6">
                         <p className="font-body text-sm font-bold uppercase tracking-wide text-teal">
                             Plan Smarter, Travel Safer, Experience More.
@@ -89,7 +89,7 @@ export default function LandingPage() {
 
             <footer className="grid grid-cols-4 gap-8 border-t border-white/10 bg-nav-bg px-10 py-12 max-[900px]:grid-cols-1 max-[900px]:px-5">
                 <div className="flex flex-col gap-3">
-                    <img src="/public/assets/Voyago-logo-hero.png" alt="VoyaGo" className="h-10 w-auto" />
+                    <img src="/assets/Voyago-logo-hero.png" alt="VoyaGo" className="h-10 w-auto" />
                     <p className="text-sm text-white/78">
                         Build your journey with confidence. Create trips, explore destinations, manage
                         expenses, and receive travel guidance tailored to your plans.

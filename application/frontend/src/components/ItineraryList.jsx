@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { requestReplacementCandidates, updateItineraryItem } from "../api/client.js";
+import { deleteItineraryItem, requestReplacementCandidates, updateItineraryItem } from "../api/client.js";
 import { PERIODS, createReplacementPayload, itemCost, itemType, money, periodFor } from "../lib/itinerary.js";
 import LoadingState from "./LoadingState.jsx";
 import EmptyState from "./EmptyState.jsx";
@@ -49,20 +49,48 @@ function ItemCard({ item, travelers, onRemove }) {
     );
 }
 
-function EmptySlot({ item, onUndo, onReplace }) {
+// The slot is a staged change, not a deletion: the row is still in the database
+// and Undo restores it. Only "Remove permanently" calls DELETE, and the wording
+// here must not claim otherwise before that request succeeds.
+function EmptySlot({ item, onUndo, onReplace, onRemovePermanently, deleting, error }) {
     const label = itemType(item) === "meal" ? "meal" : "activity";
     return (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-dashed border-white/25 bg-panel-dark p-4">
-            <div>
-                <strong className="block">{label[0].toUpperCase() + label.slice(1)} removed</strong>
-                <small className="text-white/70">Choose what you would like to do with this open time.</small>
+        <div className="flex flex-col gap-2 rounded-md border border-dashed border-white/25 bg-panel-dark p-4">
+            <div className="flex items-center justify-between gap-3">
+                <div>
+                    <strong className="block">{label[0].toUpperCase() + label.slice(1)} set aside</strong>
+                    <small className="text-white/70">
+                        Still saved to your trip. Choose what you would like to do with this open time.
+                    </small>
+                </div>
+                <div className="flex shrink-0 flex-wrap justify-end gap-3">
+                    <button
+                        type="button"
+                        onClick={onUndo}
+                        disabled={deleting}
+                        className="text-sm font-bold text-teal hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Undo
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onReplace}
+                        disabled={deleting}
+                        className="text-sm font-bold text-teal hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Replace with something else
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onRemovePermanently}
+                        disabled={deleting}
+                        className="text-sm font-bold text-danger-text hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {deleting ? "Removing…" : "Remove permanently"}
+                    </button>
+                </div>
             </div>
-            <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={onUndo} className="text-sm font-bold text-teal hover:text-white">Undo</button>
-                <button type="button" onClick={onReplace} className="text-sm font-bold text-teal hover:text-white">
-                    Replace with something else
-                </button>
-            </div>
+            {error && <p className="text-sm text-danger-text" role="alert">{error}</p>}
         </div>
     );
 }
@@ -74,6 +102,8 @@ export default function ItineraryList({ trip, tripId, travelers, progress, onCos
     const [candidates, setCandidates] = useState([]);
     const [modalStatus, setModalStatus] = useState("");
     const [selectedCandidate, setSelectedCandidate] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
     const dialogRef = useRef(null);
 
     useEffect(() => {
@@ -81,6 +111,7 @@ export default function ItineraryList({ trip, tripId, travelers, progress, onCos
         // daily plans are generated; it is never shown to the traveler.
         setItems((Array.isArray(trip?.itinerary) ? trip.itinerary : []).filter((item) => item.name !== PLACEHOLDER_NAME));
         setRemovedItem(null);
+        setDeleteError("");
     }, [trip]);
 
     useEffect(() => {
@@ -115,13 +146,32 @@ export default function ItineraryList({ trip, tripId, travelers, progress, onCos
     function handleRemove(item) {
         if (removedItem) return;
         setRemovedItem(item);
+        setDeleteError("");
         setItems((current) => current.filter((entry) => entry !== item));
     }
 
     function handleUndo() {
-        if (!removedItem) return;
+        if (!removedItem || deleting) return;
         setItems((current) => [...current, removedItem]);
         setRemovedItem(null);
+        setDeleteError("");
+    }
+
+    // The only path that actually deletes the row. removedItem is cleared - and
+    // the slot with its Undo dropped - only once the API confirms, so a failed
+    // request leaves the item staged and still recoverable.
+    async function handleRemovePermanently() {
+        if (!removedItem || deleting) return;
+        setDeleting(true);
+        setDeleteError("");
+        try {
+            await deleteItineraryItem(tripId, removedItem.itineraryItemId);
+            setRemovedItem(null);
+        } catch (error) {
+            setDeleteError(error.message || "This item could not be removed. It is still saved to your trip.");
+        } finally {
+            setDeleting(false);
+        }
     }
 
     async function handleOpenReplace() {
@@ -197,6 +247,9 @@ export default function ItineraryList({ trip, tripId, travelers, progress, onCos
                                                         item={entry.item}
                                                         onUndo={handleUndo}
                                                         onReplace={handleOpenReplace}
+                                                        onRemovePermanently={handleRemovePermanently}
+                                                        deleting={deleting}
+                                                        error={deleteError}
                                                     />
                                                 ) : (
                                                     <ItemCard

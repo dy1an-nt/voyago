@@ -192,7 +192,7 @@ export default function DestinationPage() {
 
                     <div className="mt-6 flex items-center gap-6 max-[900px]:flex-col">
                         <div
-                            className={`h-[140px] w-[140px] shrink-0 overflow-hidden rounded-full border border-white/25 bg-[#0b2135] bg-[url('/public/assets/earth-equirectangular.png')] bg-[length:900px_auto] bg-center ${spinning ? "animate-spin" : ""}`}
+                            className={`h-[140px] w-[140px] shrink-0 overflow-hidden rounded-full border border-white/25 bg-[#0b2135] bg-[url('/assets/earth-equirectangular.png')] bg-[length:900px_auto] bg-center ${spinning ? "animate-spin" : ""}`}
                             style={summary && !spinning ? { backgroundPosition: summary.backgroundPosition } : undefined}
                             role="img"
                             aria-label="Destination globe"

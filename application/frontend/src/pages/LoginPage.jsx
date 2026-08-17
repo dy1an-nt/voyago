@@ -54,7 +54,7 @@ export default function LoginPage() {
             <Navbar />
             <main className="flex min-h-[calc(100vh-90px)] items-center justify-center px-6 py-10">
                 <section className="w-full max-w-md rounded-lg border border-glass-border bg-glass-bg p-8 shadow-[0_25px_55px_rgba(0,0,0,0.28)]">
-                    <img src="/public/assets/Voyago-logo-hero.png" alt="VoyaGo Logo" className="mx-auto h-14 w-auto" />
+                    <img src="/assets/Voyago-logo-hero.png" alt="VoyaGo Logo" className="mx-auto h-14 w-auto" />
                     <h1 className="mt-6 text-center font-heading text-3xl">Welcome Back</h1>
                     <p className="mt-1 text-center font-body text-sm text-white/85">
                         Log in to continue your journey
