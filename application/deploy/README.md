@@ -1,31 +1,59 @@
 # Deployment
 
-The site runs on an EC2 server behind **nginx**, serving the static frontend
-from `application/frontend`.
+The site runs on an EC2 server behind **nginx**, serving the **built** frontend — a Vite bundle,
+not the source directory.
 
 - **Live URL:** http://18.221.127.14
-- **Web root on server:** `/var/www/voyago/application/frontend`
-- **Entry file:** `index.html` 
+- **Web root on server:** `/var/www/voyago/application/frontend/dist`
+- **Entry file:** `index.html`
+- **Repo that deploys:** `dy1an-nt/csc648-848-su26-project-sciber-dragons-05-backup2`
 
 ## How to deploy
 
-1. SSH into the server:
-   ```bash
-   ssh -i /PATH/TO/sciberdragonkey.pem ubuntu@18.221.127.14
-   ```
-2. Run the deploy script:
-   ```bash
-   bash /var/www/voyago/application/deploy/deploy.sh
-   ```
-3. The script ends by checking the site returns `200 OK`. If it prints a
-   warning, the deploy did not fully succeed check `sudo tail /var/log/nginx/error.log`.
+Deploys run in CI, because the frontend has to be compiled and this instance does not have the
+memory to do it. A push to `master` touching `application/**` or the workflow triggers it, or run
+it by hand:
 
+```bash
+gh workflow run deploy.yml -R dy1an-nt/csc648-848-su26-project-sciber-dragons-05-backup2 --ref master
+```
 
-## Rules that prevent the 403 we hit before
+The workflow builds the backend image to GHCR, builds the frontend and rsyncs `dist/` to
+`dist.incoming` on the server, then runs `deploy.sh` over SSH. That script pulls the latest code,
+reclaims disk if space is low, updates the containers, publishes the uploaded build by renaming it
+into place, installs and validates the nginx config, reloads, and verifies.
 
-- **Never rename the entry file.** It is `index.html`. nginx serves that by
-  default; a custom name (like the old `VoyaGo.html`) silently breaks when the
-  file is renamed in the repo.
-- **The nginx config lives in the repo.** Don't edit the server config
-  without mirroring the change in `nginx-voyago.conf`.
-- **Always verify after deploying.** `deploy.sh` does this for you.
+Running `bash /var/www/voyago/application/deploy/deploy.sh` on the server still works for a
+backend-only change, but it cannot update the frontend: with no `dist.incoming` present it keeps
+whatever build is already published.
+
+## Server access
+
+```bash
+ssh -i /PATH/TO/sciberdragonkey.pem ubuntu@18.221.127.14
+```
+
+The server pulls code over SSH with a read-only deploy key (`~/.ssh/voyago_deploy`) registered on
+the repo. The repo is private, so anonymous `git pull` will not work.
+
+## Rules
+
+- **Never edit the nginx config on the server.** `deploy.sh` installs `nginx-voyago.conf` from the
+  repo on every deploy and rolls back if `nginx -t` fails, so a change made directly on the box is
+  overwritten by the next deploy. Edit the repo copy.
+- **Never rename the entry file.** It is `index.html`, which nginx serves by default and which the
+  SPA fallback points at. A custom name (like the old `VoyaGo.html`) breaks silently.
+- **Never add `--volumes` to a Docker prune on this box.** That deletes `mysql_data` — the whole
+  database. `deploy.sh` prunes on every deploy and deliberately omits it.
+- **Frontend changes only reach production through a deploy.** They must be built and uploaded; a
+  `git pull` on the server no longer ships them.
+
+## Verification
+
+`deploy.sh` checks its own work and fails the deploy if any of it is wrong: the site returns 200,
+the hashed JS bundle referenced by `index.html` actually loads, an unknown path falls back to the
+SPA, and `/api/health` reports a reachable database. A plain 200 on `index.html` is not proof —
+that stays 200 over a white screen, which is exactly what a half-published build looks like.
+
+If a deploy fails, its log names the failing check. On the server,
+`sudo tail /var/log/nginx/error.log` and `docker compose logs --tail 50` cover most of the rest.

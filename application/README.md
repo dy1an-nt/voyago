@@ -4,9 +4,9 @@
 
 VoyaGo is a full stack travel planning web application that helps travelers search destinations,
 create trips, generate itineraries, estimate budgets, track expenses, view safety and health
-information, and receive trip related notifications. It uses a Vite powered vanilla JavaScript
-frontend, an Express REST API, and a MySQL database seeded with destination, currency, itinerary,
-and health/safety data.
+information, and receive trip related notifications. It uses a React frontend built with Vite, an
+Express REST API, and a MySQL database seeded with destination, currency, itinerary, and
+health/safety data.
 
 **Live deployment:** http://18.221.127.14/
 
@@ -51,12 +51,18 @@ all recommendations.
 
 ## Tech Stack
 
-- **Frontend:** vanilla HTML/CSS/JavaScript, served with Vite
+- **Frontend:** React 19 + React Router, Tailwind, built with Vite
 - **Backend:** Node.js + Express REST API
 - **Database:** MySQL 8
 - **Auth:** JSON Web Tokens, hashed passwords, per-trip ownership checks
 - **Testing:** Node's built-in test runner (`node --test`)
 - **Deployment:** Docker Compose, nginx, GitHub Actions → GHCR → EC2
+
+The frontend is mid-migration from a vanilla multi-page site to a React single-page app. The SPA
+serves `/` and owns Landing, LogIn, SignUp, Home, Dashboard, Trips, and trip creation; the
+remaining flows (itinerary, budget, expenses, currency, notifications, info pages) are still the
+original `.html` pages. Both are built and served together, so the migration proceeds page by page
+without taking the site down.
 
 ---
 
@@ -76,12 +82,18 @@ application/
 │   ├── database/              # schema, seeds, migrations, ERD
 │   └── scripts/               # one-off maintenance scripts
 ├── frontend/
-│   ├── *.html                 # multi-page site
-│   ├── Info_html/             # FAQ, Features, How It Works, Privacy, Terms, 404
-│   ├── src/features/          # per-page JavaScript modules
-│   ├── src/api/client.js      # fetch wrappers for the backend
-│   ├── src/utils/             # shared helpers
-│   └── vite.config.mjs
+│   ├── index.html             # React SPA entry
+│   ├── src/
+│   │   ├── main.jsx, App.jsx  # root render and route table
+│   │   ├── pages/             # one component per route
+│   │   ├── components/        # shared UI
+│   │   ├── context/           # auth and wizard state
+│   │   ├── hooks/             # per-resource data fetching
+│   │   ├── api/client.js      # fetch wrappers for the backend
+│   │   ├── lib/, utils/       # shared helpers
+│   │   └── features/          # legacy per-page modules (still in use)
+│   ├── *.html, Info_html/     # legacy pages not yet migrated
+│   └── vite.config.mjs        # every .html is a build entry, auto-discovered
 ├── deploy/                    # deploy.sh, nginx config, deployment README
 ├── credentials/               # access instructions (no secrets committed)
 └── docker-compose.yml         # backend + MySQL for local and production
@@ -161,9 +173,12 @@ npm install
 npm run dev
 ```
 
-The `dev` script brings up Docker Compose first (waiting for healthy containers), then opens Vite
-at `/index.html`. The frontend calls `http://localhost:3000/api` when served from localhost, and
-the same-origin `/api` when deployed.
+The `dev` script brings up Docker Compose first (waiting for healthy containers), then opens Vite.
+The frontend calls `http://localhost:3000/api` when served from localhost, and the same-origin
+`/api` when deployed.
+
+`npm run build` produces `dist/` and is the only static check the frontend has — there is no type
+checker and no frontend test suite, so run it before pushing anything under `frontend/`.
 
 ---
 
@@ -246,16 +261,37 @@ network access or API keys.
 
 ## Deployment
 
-The application is deployed to an AWS EC2 instance behind nginx.
+The application is deployed to an AWS EC2 instance behind nginx. A push to `master` touching
+`application/**` (or the workflow itself) runs `.github/workflows/deploy.yml`, which has three
+jobs:
 
-1. A push to `master` triggers the GitHub Actions workflow in `.github/workflows/deploy.yml`
-2. The backend image is built and pushed to GHCR
-3. The workflow connects over SSH and runs `deploy/deploy.sh`, which pulls the latest code, checks
-   free disk space, pulls the new image, restarts the containers, and prunes dangling images
+1. **`build`** — builds the backend image and pushes it to GHCR. This tag must match the `image:`
+   in `docker-compose.yml`; if they diverge, the server pulls a stale image and the deploy still
+   reports success.
+2. **`frontend`** — runs `npm ci && npm run build`, then rsyncs `dist/` to the server. Neither
+   build runs on the instance: it is memory-constrained.
+3. **`deploy`** — connects over SSH and runs `deploy/deploy.sh`, which pulls the latest code,
+   reclaims disk if space is low, pulls the new image, restarts containers, publishes the uploaded
+   frontend build, installs and validates the nginx config, then reloads.
 
-nginx serves the frontend as static files and reverse-proxies `/api` to the backend container, so
-frontend-only changes ship with the `git pull` alone. See
-[`application/deploy/README.md`](deploy/README.md) for the live URL and deploy steps.
+nginx serves the **built** frontend from `application/frontend/dist` and reverse-proxies `/api` to
+the backend container. Unmatched paths fall back to `index.html` so React Router owns client-side
+routes, while legacy `.html` pages still resolve as real files. A `git pull` alone no longer ships
+frontend changes — they have to be built and uploaded, so use the pipeline rather than editing
+files on the server.
+
+The deploy verifies its own work before reporting success: it requires the hashed JS bundle
+referenced by `index.html` to load, an unknown path to fall back to the SPA, and `/api/health` to
+report a reachable database. A plain `200` on `index.html` is not treated as proof, because that
+stays `200` over a white screen.
+
+To deploy manually:
+
+```bash
+gh workflow run deploy.yml -R dy1an-nt/csc648-848-su26-project-sciber-dragons-05-backup2 --ref master
+```
+
+See [`application/deploy/README.md`](deploy/README.md) for the live URL and server access.
 
 ---
 
