@@ -31,7 +31,7 @@ export default function DashboardPage() {
 
     const mostRecentTripId = trips?.find((trip) => trip.tripId)?.tripId;
     const expensesHref = mostRecentTripId
-        ? `/EnterExpenses.html?tripId=${encodeURIComponent(mostRecentTripId)}`
+        ? `/app/Expenses?tripId=${encodeURIComponent(mostRecentTripId)}`
         : "/app/Trips";
 
     return (

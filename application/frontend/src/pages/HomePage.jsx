@@ -42,11 +42,11 @@ export default function HomePage() {
 
     const displayName = user?.name || user?.username || user?.email || "Traveler";
 
-    // EnterExpenses needs a tripId, so point the shortcut at the most recent
-    // real trip; otherwise leave it on Trips.html (mirrors tripList.js).
+    // The expenses page needs a tripId, so point the shortcut at the most
+    // recent real trip; otherwise leave it on Trips (mirrors tripList.js).
     const mostRecentTripId = trips?.find((trip) => trip.tripId)?.tripId;
     const expensesHref = mostRecentTripId
-        ? `/EnterExpenses.html?tripId=${encodeURIComponent(mostRecentTripId)}`
+        ? `/app/Expenses?tripId=${encodeURIComponent(mostRecentTripId)}`
         : "/app/Trips";
 
     const previewTrips = (trips ?? []).filter((trip) => trip.destination && trip.startDate && trip.endDate).slice(0, 2);

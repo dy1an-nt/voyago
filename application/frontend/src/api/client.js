@@ -267,8 +267,8 @@ export async function fetchDatabaseTrips() {
     return authenticatedRequest("/trips");
 }
 
-export async function fetchExpenses(tripId) {
-    return authenticatedRequest(`/trips/${tripId}/expenses`);
+export async function fetchExpenses(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/expenses`, { signal });
 }
 
 export async function createExpense(tripId, expense) {
