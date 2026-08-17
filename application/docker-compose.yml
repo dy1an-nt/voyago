@@ -1,7 +1,24 @@
+# Docker's default json-file log driver has no size limit, so a long-running
+# container slowly fills the disk with its own stdout - and `docker system
+# prune` never reclaims it, because a running container's log is not garbage.
+# These caps bound each container at max-size x max-file (30MB here).
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   mysql:
     image: mysql:8.0
     restart: unless-stopped
+    logging: *default-logging
+    # MySQL 8.0 enables the binary log by default and keeps 30 days of it
+    # inside the data volume. Binlogs exist for replication and point-in-time
+    # recovery; this is a single server whose backups are logical mysqldumps,
+    # so they are pure disk cost with nothing reading them.
+    command:
+      - --skip-log-bin
     env_file:
       - ./backend/.env
     volumes:
@@ -22,6 +39,7 @@ services:
   migrate:
     image: mysql:8.0
     restart: "no"
+    logging: *default-logging
     env_file:
       - ./backend/.env
     depends_on:
@@ -40,6 +58,7 @@ services:
       context: ./backend
     image: ghcr.io/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05-backend:latest
     restart: unless-stopped
+    logging: *default-logging
     env_file:
       - ./backend/.env
     depends_on:
