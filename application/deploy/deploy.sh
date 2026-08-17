@@ -23,7 +23,8 @@
 #          into the running mysql container instead of resetting the volume.
 #          This refreshes reference/lookup data while leaving live rows
 #          (Traveler/Trip/Itinerary/Budget/Expense, etc.) intact.
-#   4. Validates the nginx config BEFORE touching the live server
+#   4. Installs the repo's nginx config, validating it BEFORE it takes effect
+#      and rolling back if it fails
 #   5. Reloads nginx only if the config is valid
 #   6. Verifies the frontend responds with 200 OK
 #   7. Verifies GET /api/health reports the DB as reachable
@@ -197,8 +198,27 @@ if [ ! -f "$FRONTEND_DIR/dist/index.html" ]; then
   exit 1
 fi
 
+# The live config has to match the repo copy, and mirroring it by hand is the
+# standing instruction at the top of nginx-voyago.conf. A deploy that changes
+# the web root is exactly when forgetting that step hurts, and exactly when a
+# human is least likely to remember, so install it here. nginx -t still gates
+# the reload, and a config that fails validation is rolled back rather than
+# left in place to break the next reload.
+NGINX_SITE=/etc/nginx/sites-available/voyago
+echo "==> Installing nginx config"
+if [ -f "$NGINX_SITE" ]; then
+  sudo cp "$NGINX_SITE" "$NGINX_SITE.bak"
+fi
+sudo cp "$APP_DIR/deploy/nginx-voyago.conf" "$NGINX_SITE"
+
 echo "==> Validating nginx config"
-sudo nginx -t
+if ! sudo nginx -t; then
+  echo "ERROR: nginx config from the repo failed validation - restoring previous." >&2
+  if [ -f "$NGINX_SITE.bak" ]; then
+    sudo cp "$NGINX_SITE.bak" "$NGINX_SITE"
+  fi
+  exit 1
+fi
 
 echo "==> Reloading nginx"
 sudo systemctl reload nginx
@@ -237,7 +257,8 @@ if [ "$deep_status" = "200" ]; then
   echo "OK: unknown path fell back to index.html"
 else
   echo "ERROR: unknown path returned $deep_status - try_files fallback is not active." >&2
-  echo "Copy nginx-voyago.conf to /etc/nginx/sites-available/voyago and reload nginx." >&2
+  echo "This script installs nginx-voyago.conf, so the repo copy is the thing to check:" >&2
+  echo "location / must be 'try_files \$uri \$uri/ /index.html'." >&2
   exit 1
 fi
 
