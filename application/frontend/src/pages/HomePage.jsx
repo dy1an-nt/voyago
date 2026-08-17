@@ -18,7 +18,7 @@ const QUICK_ACCESS = [
         icon: "fa-receipt",
         title: "Track Expenses",
         body: "Record spending against your budget.",
-        href: "/Trips.html",
+        href: "/app/Trips",
     },
     {
         key: "currency",
@@ -47,7 +47,7 @@ export default function HomePage() {
     const mostRecentTripId = trips?.find((trip) => trip.tripId)?.tripId;
     const expensesHref = mostRecentTripId
         ? `/EnterExpenses.html?tripId=${encodeURIComponent(mostRecentTripId)}`
-        : "/Trips.html";
+        : "/app/Trips";
 
     const previewTrips = (trips ?? []).filter((trip) => trip.destination && trip.startDate && trip.endDate).slice(0, 2);
 
@@ -93,7 +93,7 @@ export default function HomePage() {
 
                     <div className="flex items-center justify-between">
                         <h2 className="font-heading text-2xl font-normal">Recent Trips</h2>
-                        <Link to="/Trips.html" className="flex items-center gap-2 text-sm font-bold text-teal hover:text-white">
+                        <Link to="/app/Trips" className="flex items-center gap-2 text-sm font-bold text-teal hover:text-white">
                             View All Trips <i className="fa-solid fa-arrow-right" aria-hidden="true" />
                         </Link>
                     </div>

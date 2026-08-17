@@ -32,7 +32,7 @@ export default function DashboardPage() {
     const mostRecentTripId = trips?.find((trip) => trip.tripId)?.tripId;
     const expensesHref = mostRecentTripId
         ? `/EnterExpenses.html?tripId=${encodeURIComponent(mostRecentTripId)}`
-        : "/Trips.html";
+        : "/app/Trips";
 
     return (
         <div className="min-h-screen bg-[#0b1728] text-white">
@@ -132,7 +132,7 @@ export default function DashboardPage() {
                                 <aside className="rounded-md border border-white/20 bg-panel p-5">
                                     <div className="flex items-center justify-between">
                                         <h2 className="font-heading text-xl font-normal">Upcoming Trips</h2>
-                                        <Link to="/Trips.html" className="flex items-center gap-2 text-sm font-bold text-teal hover:text-white">
+                                        <Link to="/app/Trips" className="flex items-center gap-2 text-sm font-bold text-teal hover:text-white">
                                             View All <i className="fa-solid fa-arrow-right" aria-hidden="true" />
                                         </Link>
                                     </div>
@@ -144,7 +144,7 @@ export default function DashboardPage() {
                                             {data.upcomingTrips.map(({ trip, duration }) => (
                                                 <a
                                                     key={trip.id}
-                                                    href={trip.tripId ? `/Itinerary.html?tripId=${encodeURIComponent(trip.tripId)}` : "/Trips.html"}
+                                                    href={trip.tripId ? `/Itinerary.html?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
                                                     className="flex items-center gap-3 rounded-md border border-white/15 bg-panel-dark p-3 hover:border-teal/50"
                                                 >
                                                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-white/10 text-teal">

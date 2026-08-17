@@ -4,6 +4,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import SignUpPage from "./pages/SignUpPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
+import TripsPage from "./pages/TripsPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/app/SignUp" element={<SignUpPage />} />
             <Route path="/app/Home" element={<HomePage />} />
             <Route path="/app/Dashboard" element={<DashboardPage />} />
+            <Route path="/app/Trips" element={<TripsPage />} />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );
