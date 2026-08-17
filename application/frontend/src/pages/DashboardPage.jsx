@@ -144,7 +144,7 @@ export default function DashboardPage() {
                                             {data.upcomingTrips.map(({ trip, duration }) => (
                                                 <a
                                                     key={trip.id}
-                                                    href={trip.tripId ? `/Itinerary.html?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
+                                                    href={trip.tripId ? `/app/Itinerary?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
                                                     className="flex items-center gap-3 rounded-md border border-white/15 bg-panel-dark p-3 hover:border-teal/50"
                                                 >
                                                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-white/10 text-teal">

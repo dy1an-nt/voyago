@@ -43,13 +43,13 @@ async function startBuild() {
       const tripId = await rebuildItineraryWithoutInterest(rebuildJob, { onProgress: updateProgress });
       sessionStorage.removeItem("voyagoRebuildJob");
       updateProgress(100, "Your itinerary is ready!");
-      window.location.href = `./Itinerary.html?tripId=${encodeURIComponent(tripId)}`;
+      window.location.href = `/app/Itinerary?tripId=${encodeURIComponent(tripId)}`;
     } catch (error) {
       updateProgress(0, "We could not update your itinerary.");
       errorDisplay.textContent = error.message;
       errorDisplay.hidden = false;
       cancel.textContent = "Back to itinerary";
-      cancel.href = `./Itinerary.html?tripId=${encodeURIComponent(rebuildJob.tripId)}`;
+      cancel.href = `/app/Itinerary?tripId=${encodeURIComponent(rebuildJob.tripId)}`;
     }
     return;
   }
@@ -93,7 +93,7 @@ async function startBuild() {
     if (cancelled) return;
     updateProgress(100, "Opening your itinerary while daily plans are prepared...");
     sessionStorage.removeItem("voyagoPendingTrip");
-    window.location.href = `./Itinerary.html?tripId=${encodeURIComponent(job.tripId)}`;
+    window.location.href = `/app/Itinerary?tripId=${encodeURIComponent(job.tripId)}`;
   } catch (error) {
     if (cancelled) return;
     updateProgress(0, "We could not finish your itinerary.");
