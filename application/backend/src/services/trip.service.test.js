@@ -1,6 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { notifyDestinationReadiness } = require("./trip.service");
+const {
+  deriveLifecycleStatus,
+  notifyDestinationReadiness,
+  reconcileLifecycleStatus,
+  updateStatus,
+} = require("./trip.service");
 
 function fakeDbPool(destinationRow = { city: "Tokyo", countryId: 10 }) {
   return {
@@ -114,4 +119,231 @@ test("notifyDestinationReadiness swallows lookup failures instead of throwing", 
       notifyQuietly: async () => {},
     })
   );
+});
+
+test("deriveLifecycleStatus keeps a future trip in its traveler-selected pre-trip state", () => {
+  const planning = deriveLifecycleStatus(
+    { statusId: 1, startDate: "2026-09-10", endDate: "2026-09-15" },
+    new Date("2026-08-17T12:00:00Z")
+  );
+  const upcoming = deriveLifecycleStatus(
+    { statusId: 2, startDate: "2026-09-10", endDate: "2026-09-15" },
+    new Date("2026-08-17T12:00:00Z")
+  );
+
+  assert.deepEqual(planning, { statusId: 1, status: "Planning" });
+  assert.deepEqual(upcoming, { statusId: 2, status: "Upcoming" });
+});
+
+test("deriveLifecycleStatus reports In Progress throughout the inclusive trip dates", () => {
+  const trip = { statusId: 1, startDate: "2026-08-17", endDate: "2026-08-20" };
+
+  assert.deepEqual(deriveLifecycleStatus(trip, new Date("2026-08-17T00:00:00Z")), {
+    statusId: 3,
+    status: "In Progress",
+  });
+  assert.deepEqual(deriveLifecycleStatus(trip, new Date("2026-08-20T23:59:59Z")), {
+    statusId: 3,
+    status: "In Progress",
+  });
+});
+
+test("deriveLifecycleStatus reports Completed after the trip end date", () => {
+  const lifecycle = deriveLifecycleStatus(
+    { statusId: 3, startDate: "2026-08-10", endDate: "2026-08-16" },
+    new Date("2026-08-17T12:00:00Z")
+  );
+
+  assert.deepEqual(lifecycle, { statusId: 4, status: "Completed" });
+});
+
+test("deriveLifecycleStatus makes a rescheduled advanced trip Upcoming", () => {
+  const lifecycle = deriveLifecycleStatus(
+    { statusId: 4, startDate: "2026-09-10", endDate: "2026-09-15" },
+    new Date("2026-08-17T12:00:00Z")
+  );
+
+  assert.deepEqual(lifecycle, { statusId: 2, status: "Upcoming" });
+});
+
+test("deriveLifecycleStatus falls back to Planning when dates and status are unavailable", () => {
+  const lifecycle = deriveLifecycleStatus(
+    { statusId: null, startDate: null, endDate: null },
+    new Date("2026-08-17T12:00:00Z")
+  );
+
+  assert.deepEqual(lifecycle, { statusId: 1, status: "Planning" });
+});
+
+test("reconcileLifecycleStatus persists and announces a date-driven transition", async () => {
+  const updates = [];
+  const notifications = [];
+  const trip = {
+    tripId: 7,
+    name: "Lisbon Trip",
+    statusId: 1,
+    status: "Planning",
+    startDate: "2026-08-17",
+    endDate: "2026-08-20",
+  };
+
+  const result = await reconcileLifecycleStatus(3, trip, {
+    now: new Date("2026-08-17T12:00:00Z"),
+    dbPool: {
+      async execute(sql, params) {
+        updates.push({ sql, params });
+        return [{ affectedRows: 1 }];
+      },
+    },
+    notifyQuietly: async (payload) => notifications.push(payload),
+  });
+
+  assert.equal(result.statusId, 3);
+  assert.equal(result.status, "In Progress");
+  assert.equal(updates.length, 1);
+  assert.match(updates[0].sql, /trip_status_id = \?/);
+  assert.deepEqual(updates[0].params, [3, 3, 7, 1]);
+  assert.deepEqual(notifications, [
+    {
+      travelerId: 3,
+      tripId: 7,
+      notificationType: "Trip Status",
+      title: "Lisbon Trip is now In Progress",
+      message: "The status of your trip changed to In Progress.",
+    },
+  ]);
+});
+
+test("reconcileLifecycleStatus does not rewrite or notify an already-current trip", async () => {
+  let updateCalled = false;
+  let notifyCalled = false;
+  const result = await reconcileLifecycleStatus(
+    3,
+    {
+      tripId: 7,
+      name: "Lisbon Trip",
+      statusId: 3,
+      status: "In Progress",
+      startDate: "2026-08-17",
+      endDate: "2026-08-20",
+    },
+    {
+      now: new Date("2026-08-18T12:00:00Z"),
+      dbPool: { async execute() { updateCalled = true; } },
+      notifyQuietly: async () => { notifyCalled = true; },
+    }
+  );
+
+  assert.equal(result.status, "In Progress");
+  assert.equal(updateCalled, false);
+  assert.equal(notifyCalled, false);
+});
+
+test("reconcileLifecycleStatus lets only the winning concurrent read notify", async () => {
+  const notifications = [];
+  const result = await reconcileLifecycleStatus(
+    3,
+    {
+      tripId: 7,
+      name: "Lisbon Trip",
+      statusId: 1,
+      status: "Planning",
+      startDate: "2026-08-17",
+      endDate: "2026-08-20",
+    },
+    {
+      now: new Date("2026-08-17T12:00:00Z"),
+      dbPool: { async execute() { return [{ affectedRows: 0 }]; } },
+      notifyQuietly: async (payload) => notifications.push(payload),
+    }
+  );
+
+  assert.equal(result.status, "In Progress");
+  assert.equal(notifications.length, 0);
+});
+
+test("updateStatus permits the pre-trip Planning to Upcoming transition and notifies once", async () => {
+  const updates = [];
+  const notifications = [];
+  const currentTrip = {
+    tripId: 8,
+    name: "Kyoto Trip",
+    statusId: 1,
+    status: "Planning",
+    startDate: "2026-09-10",
+    endDate: "2026-09-15",
+  };
+  const result = await updateStatus(4, 8, 2, {
+    now: new Date("2026-08-17T12:00:00Z"),
+    dbPool: {
+      async execute(sql, params) {
+        if (sql.includes("FROM TripStatus")) return [[{ trip_status_id: 2, status: "Upcoming" }]];
+        updates.push(params);
+        return [{ affectedRows: 1 }];
+      },
+    },
+    getById: async () => currentTrip,
+    notifyQuietly: async (payload) => notifications.push(payload),
+  });
+
+  assert.deepEqual(updates, [[2, 4, 8]]);
+  assert.equal(result.status, "Upcoming");
+  assert.equal(notifications.length, 1);
+  assert.equal(notifications[0].title, "Kyoto Trip is now Upcoming");
+});
+
+test("updateStatus ignores a manual status that conflicts with the trip dates", async () => {
+  let updateCalled = false;
+  let notifyCalled = false;
+  const currentTrip = {
+    tripId: 8,
+    name: "Kyoto Trip",
+    statusId: 3,
+    status: "In Progress",
+    startDate: "2026-08-17",
+    endDate: "2026-08-20",
+  };
+  const result = await updateStatus(4, 8, 1, {
+    now: new Date("2026-08-18T12:00:00Z"),
+    dbPool: {
+      async execute(sql) {
+        if (sql.includes("FROM TripStatus")) return [[{ trip_status_id: 1, status: "Planning" }]];
+        updateCalled = true;
+      },
+    },
+    getById: async () => currentTrip,
+    notifyQuietly: async () => { notifyCalled = true; },
+  });
+
+  assert.equal(result.status, "In Progress");
+  assert.equal(updateCalled, false);
+  assert.equal(notifyCalled, false);
+});
+
+test("updateStatus cannot force a future Planning trip into an active state", async () => {
+  let updateCalled = false;
+  let notifyCalled = false;
+  const currentTrip = {
+    tripId: 8,
+    name: "Kyoto Trip",
+    statusId: 1,
+    status: "Planning",
+    startDate: "2026-09-10",
+    endDate: "2026-09-15",
+  };
+  const result = await updateStatus(4, 8, 3, {
+    now: new Date("2026-08-17T12:00:00Z"),
+    dbPool: {
+      async execute(sql) {
+        if (sql.includes("FROM TripStatus")) return [[{ trip_status_id: 3, status: "In Progress" }]];
+        updateCalled = true;
+      },
+    },
+    getById: async () => currentTrip,
+    notifyQuietly: async () => { notifyCalled = true; },
+  });
+
+  assert.equal(result.status, "Planning");
+  assert.equal(updateCalled, false);
+  assert.equal(notifyCalled, false);
 });

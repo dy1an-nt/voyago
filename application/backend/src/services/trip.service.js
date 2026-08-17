@@ -7,6 +7,15 @@ const notificationService = require("./notification.service");
 const destinationService = require("./destination.service");
 
 const PLANNING_STATUS_ID = 1;
+const UPCOMING_STATUS_ID = 2;
+const IN_PROGRESS_STATUS_ID = 3;
+const COMPLETED_STATUS_ID = 4;
+const TRIP_STATUS_BY_ID = {
+  [PLANNING_STATUS_ID]: "Planning",
+  [UPCOMING_STATUS_ID]: "Upcoming",
+  [IN_PROGRESS_STATUS_ID]: "In Progress",
+  [COMPLETED_STATUS_ID]: "Completed",
+};
 const NOTABLE_ADVISORY_LEVEL = 2;
 // Matches Notification.title/message VARCHAR(150)/VARCHAR(1000) in schema.sql.
 const TITLE_MAX = 150;
@@ -38,7 +47,73 @@ async function getById(travelerId, tripId) {
      WHERE t.trip_owner = ? AND t.trip_id = ?`,
     [travelerId, tripId]
   );
-  return rows[0] || null;
+  return rows[0] ? reconcileLifecycleStatus(travelerId, rows[0]) : null;
+}
+
+function dateOnly(value) {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+  }
+  const match = String(value ?? "").match(/^\d{4}-\d{2}-\d{2}/);
+  return match ? match[0] : null;
+}
+
+// Dates force the active and completed states. Before departure, Planning and
+// Upcoming remain the traveler-driven distinction described by the lifecycle
+// requirements. Rescheduling an advanced trip into the future makes it
+// Upcoming instead of silently returning it to the initial Planning state.
+function deriveLifecycleStatus(trip, now = new Date()) {
+  const today = dateOnly(now);
+  const startDate = dateOnly(trip.startDate);
+  const endDate = dateOnly(trip.endDate);
+  const currentStatusId = Number(trip.statusId);
+
+  if (!today || !startDate || !endDate) {
+    const statusId = TRIP_STATUS_BY_ID[currentStatusId] ? currentStatusId : PLANNING_STATUS_ID;
+    return { statusId, status: TRIP_STATUS_BY_ID[statusId] };
+  }
+  if (today > endDate) {
+    return { statusId: COMPLETED_STATUS_ID, status: TRIP_STATUS_BY_ID[COMPLETED_STATUS_ID] };
+  }
+  if (today >= startDate) {
+    return { statusId: IN_PROGRESS_STATUS_ID, status: TRIP_STATUS_BY_ID[IN_PROGRESS_STATUS_ID] };
+  }
+  if (currentStatusId === PLANNING_STATUS_ID || currentStatusId === UPCOMING_STATUS_ID) {
+    return { statusId: currentStatusId, status: TRIP_STATUS_BY_ID[currentStatusId] };
+  }
+  return { statusId: UPCOMING_STATUS_ID, status: TRIP_STATUS_BY_ID[UPCOMING_STATUS_ID] };
+}
+
+async function reconcileLifecycleStatus(travelerId, trip, deps = {}) {
+  const dbPool = deps.dbPool || pool;
+  const notify = deps.notifyQuietly || notificationService.notifyQuietly;
+  const lifecycle = deriveLifecycleStatus(trip, deps.now || new Date());
+  const currentStatusId = Number(trip.statusId);
+
+  if (lifecycle.statusId === currentStatusId) {
+    return { ...trip, ...lifecycle };
+  }
+
+  const [result] = await dbPool.execute(
+    `UPDATE Trip
+     SET trip_status_id = ?
+     WHERE trip_owner = ? AND trip_id = ? AND trip_status_id = ?`,
+    [lifecycle.statusId, travelerId, trip.tripId, currentStatusId]
+  );
+
+  // The conditional update makes concurrent reads idempotent: exactly one
+  // request records and announces the transition.
+  if (result.affectedRows > 0) {
+    await notify({
+      travelerId,
+      tripId: trip.tripId,
+      notificationType: "Trip Status",
+      title: `${trip.name} is now ${lifecycle.status}`,
+      message: `The status of your trip changed to ${lifecycle.status}.`,
+    });
+  }
+
+  return { ...trip, ...lifecycle };
 }
 
 // Shared ownership gate: itinerary, destinations, interests (and later
@@ -183,7 +258,7 @@ async function listForTraveler(travelerId) {
      ORDER BY t.created_at DESC`,
     [travelerId]
   );
-  return rows;
+  return Promise.all(rows.map((trip) => reconcileLifecycleStatus(travelerId, trip)));
 }
 
 async function update(travelerId, tripId, patch) {
@@ -206,25 +281,44 @@ async function update(travelerId, tripId, patch) {
 }
 
 // FR 21.2-21.4: move a trip through planning -> upcoming -> in progress -> completed
-async function updateStatus(travelerId, tripId, statusId) {
-  const [statusRows] = await pool.execute(
-    `SELECT trip_status_id FROM TripStatus WHERE trip_status_id = ?`,
+async function updateStatus(travelerId, tripId, statusId, deps = {}) {
+  const dbPool = deps.dbPool || pool;
+  const getTrip = deps.getById || getById;
+  const notify = deps.notifyQuietly || notificationService.notifyQuietly;
+  const now = deps.now || new Date();
+  const [statusRows] = await dbPool.execute(
+    `SELECT trip_status_id, status FROM TripStatus WHERE trip_status_id = ?`,
     [statusId]
   );
   if (statusRows.length === 0) {
     throw new AppError(400, "Invalid statusId");
   }
 
-  const [result] = await pool.execute(
-    `UPDATE Trip SET trip_status_id = ? WHERE trip_owner = ? AND trip_id = ?`,
-    [statusId, travelerId, tripId]
-  );
-  if (result.affectedRows === 0) {
+  // First reconcile any date-driven transition already due. A manual request
+  // may choose Planning or Upcoming before departure, but it cannot force a
+  // current or finished trip backward (or a future trip prematurely forward).
+  const currentTrip = await getTrip(travelerId, tripId);
+  if (!currentTrip) {
     throw new AppError(404, "Trip not found");
   }
+  const requestedTrip = statusId <= UPCOMING_STATUS_ID
+    ? { ...currentTrip, statusId, status: statusRows[0].status }
+    : currentTrip;
+  const lifecycle = deriveLifecycleStatus(requestedTrip, now);
+  if (lifecycle.statusId === Number(currentTrip.statusId)) {
+    return { ...currentTrip, ...lifecycle };
+  }
 
-  const trip = await getById(travelerId, tripId);
-  await notificationService.notifyQuietly({
+  const [result] = await dbPool.execute(
+    `UPDATE Trip SET trip_status_id = ? WHERE trip_owner = ? AND trip_id = ?`,
+    [lifecycle.statusId, travelerId, tripId]
+  );
+  if (result.affectedRows === 0) {
+    return getTrip(travelerId, tripId);
+  }
+
+  const trip = { ...currentTrip, ...lifecycle };
+  await notify({
     travelerId,
     tripId,
     notificationType: "Trip Status",
@@ -256,4 +350,6 @@ module.exports = {
   updateStatus,
   remove,
   notifyDestinationReadiness,
+  deriveLifecycleStatus,
+  reconcileLifecycleStatus,
 };
