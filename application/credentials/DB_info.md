@@ -28,7 +28,7 @@ SELECT * FROM Country;
 SELECT * FROM Traveler;
 ```
 
-**To verify a registered account:** after signing up on the site (http://3.141.244.65), run
+**To verify a registered account:** after signing up on the site (http://18.221.127.14), run
 `SELECT username, email, created_at FROM Traveler;` — your account should appear.
 
 *Note: redeploys that change the database schema/seed files reset the database

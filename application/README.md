@@ -8,7 +8,7 @@ information, and receive trip related notifications. It uses a Vite powered vani
 frontend, an Express REST API, and a MySQL database seeded with destination, currency, itinerary,
 and health/safety data.
 
-**Live deployment:** http://3.141.244.65/
+**Live deployment:** http://18.221.127.14/
 
 ---
 

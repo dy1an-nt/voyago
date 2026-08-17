@@ -3,7 +3,7 @@
 The site runs on an EC2 server behind **nginx**, serving the static frontend
 from `application/frontend`.
 
-- **Live URL:** http://3.141.244.65
+- **Live URL:** http://18.221.127.14
 - **Web root on server:** `/var/www/voyago/application/frontend`
 - **Entry file:** `index.html` 
 
@@ -11,7 +11,7 @@ from `application/frontend`.
 
 1. SSH into the server:
    ```bash
-   ssh -i /PATH/TO/sciberdragonkey.pem ubuntu@3.141.244.65
+   ssh -i /PATH/TO/sciberdragonkey.pem ubuntu@18.221.127.14
    ```
 2. Run the deploy script:
    ```bash

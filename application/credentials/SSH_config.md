@@ -1,6 +1,6 @@
 # SSH Access
 
-- Host: 3.141.244.65
+- Host: 18.221.127.14
 - User: ubuntu
 - Key: sciberdragonkey.pem (here in the credentials)
 
@@ -34,7 +34,7 @@ will still reject the key if the permissions don't stick.
 
 ### Step 3 — Connect
 ```bash
-ssh -i /<PATH>/<TO>/sciberdragonkey.pem ubuntu@3.141.244.65
+ssh -i /<PATH>/<TO>/sciberdragonkey.pem ubuntu@18.221.127.14
 ```
 
 ---
@@ -55,7 +55,7 @@ OR
 Scroll to the bottom of this config file and paste the following line:
 ```bash
 # server ssh alias 
-alias connect="ssh -i /<PATH>/<TO>/sciberdragonkey.pem ubuntu@3.141.244.65"
+alias connect="ssh -i /<PATH>/<TO>/sciberdragonkey.pem ubuntu@18.221.127.14"
 ```
 
 This allows you to SSH into our server with keyword `connect`, feel free to change it to whatever.

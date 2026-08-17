@@ -5,7 +5,7 @@ itineraries, estimate budgets, track expenses, convert currency, and surface hea
 advisories. Express REST API, MySQL 8, and a frontend currently being rewritten in React.
 
 CSC 648/848 SU26 team project (Sciber Dragons 05). Milestones M1–M5 are submitted; the app is
-deployed to EC2 at http://3.141.244.65/.
+deployed to EC2 at http://18.221.127.14/.
 
 ## Current Phase: Frontend Rewrite
 
