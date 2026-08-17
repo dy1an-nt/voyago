@@ -1,11 +1,17 @@
-import { Route, Routes } from "react-router-dom";
+import { Outlet, Route, Routes } from "react-router-dom";
 import LandingPage from "./pages/LandingPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import SignUpPage from "./pages/SignUpPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import TripsPage from "./pages/TripsPage.jsx";
+import TripTypesPage from "./pages/TripTypesPage.jsx";
+import DestinationPage from "./pages/DestinationPage.jsx";
+import BudgetPage from "./pages/BudgetPage.jsx";
+import InterestPage from "./pages/InterestPage.jsx";
+import OthersPage from "./pages/OthersPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import { WizardProvider } from "./context/WizardContext.jsx";
 
 export default function App() {
     return (
@@ -21,6 +27,19 @@ export default function App() {
             <Route path="/app/Home" element={<HomePage />} />
             <Route path="/app/Dashboard" element={<DashboardPage />} />
             <Route path="/app/Trips" element={<TripsPage />} />
+            <Route path="/app/TripTypes" element={<TripTypesPage />} />
+            <Route
+                element={
+                    <WizardProvider>
+                        <Outlet />
+                    </WizardProvider>
+                }
+            >
+                <Route path="/app/Destination" element={<DestinationPage />} />
+                <Route path="/app/Budget" element={<BudgetPage />} />
+                <Route path="/app/Interest" element={<InterestPage />} />
+                <Route path="/app/Others" element={<OthersPage />} />
+            </Route>
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );

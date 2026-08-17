@@ -194,7 +194,7 @@ export default function DashboardPage() {
                                     <h2 className="font-heading text-xl font-normal">Quick Actions</h2>
                                     <ul className="mt-3 flex flex-col gap-2">
                                         <li>
-                                            <a href="/Destination.html" className="text-sm font-bold text-teal hover:text-white">
+                                            <a href="/app/Destination" className="text-sm font-bold text-teal hover:text-white">
                                                 Create New Trip
                                             </a>
                                         </li>

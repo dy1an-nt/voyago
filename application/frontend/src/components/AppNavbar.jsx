@@ -13,7 +13,7 @@ const LINKS = [
 function handleSearchKeyDown(event) {
     if (event.key !== "Enter") return;
     const query = event.currentTarget.value.trim();
-    window.location.href = query ? `/Destination.html?q=${encodeURIComponent(query)}` : "/Destination.html";
+    window.location.href = query ? `/app/Destination?q=${encodeURIComponent(query)}` : "/app/Destination";
 }
 
 export default function AppNavbar({ active }) {

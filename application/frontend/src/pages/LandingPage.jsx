@@ -22,7 +22,7 @@ export default function LandingPage() {
                     <a href="/Info_html/HowItWorks.html" className="flex items-center gap-2 text-sm font-bold hover:text-teal">
                         <i className="fa-solid fa-screwdriver-wrench" /> How It Works
                     </a>
-                    <a href="/Destination.html" className="flex items-center gap-2 text-sm font-bold hover:text-teal">
+                    <a href="/app/Destination" className="flex items-center gap-2 text-sm font-bold hover:text-teal">
                         <i className="fa-solid fa-umbrella-beach" /> Destinations
                     </a>
                     <a href="/about.html" className="flex items-center gap-2 text-sm font-bold hover:text-teal">

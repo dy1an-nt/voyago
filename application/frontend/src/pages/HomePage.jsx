@@ -11,7 +11,7 @@ const QUICK_ACCESS = [
         icon: "fa-plane",
         title: "Create Trip",
         body: "Start planning a new travel experience.",
-        href: "/Destination.html",
+        href: "/app/Destination",
     },
     {
         key: "expenses",
@@ -106,7 +106,7 @@ export default function HomePage() {
                         <div className="mt-4 grid grid-cols-3 gap-5 max-[900px]:grid-cols-1">
                             {previewTrips.length === 0 && (
                                 <a
-                                    href="/Destination.html"
+                                    href="/app/Destination"
                                     className="flex h-[214px] items-center justify-center rounded-md border-2 border-dashed border-white/35 bg-panel-dark p-4 text-center text-white/85"
                                 >
                                     No trips yet. Create your first trip.
@@ -116,7 +116,7 @@ export default function HomePage() {
                                 <TripCard key={trip.id} trip={trip} />
                             ))}
                             <a
-                                href="/Destination.html"
+                                href="/app/Destination"
                                 className="flex h-[214px] flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-white/45 bg-panel-dark text-white hover:border-teal"
                             >
                                 <i className="fa-solid fa-plus text-2xl" aria-hidden="true" />
