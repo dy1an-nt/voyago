@@ -6,6 +6,10 @@ on:
     branches: [master]
     paths:
       - 'application/**'
+      # A change to how deploying works should itself deploy - otherwise a fix
+      # to this file sits unapplied until some unrelated application change
+      # happens to carry it to the server.
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 # Never run two deploys at once (they race on the server and one fails);
@@ -20,6 +24,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
@@ -43,6 +48,7 @@ jobs:
   # reason the backend image is built here rather than on the instance.
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -79,6 +85,7 @@ jobs:
   deploy:
     needs: [build, frontend]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       packages: read
     steps:
