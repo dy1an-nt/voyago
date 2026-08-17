@@ -236,9 +236,27 @@ fi
 # bundle it points at was never published - which is exactly what a broken
 # frontend deploy looks like from the outside: a white screen behind a 200.
 echo "==> Verifying the built bundle is actually served"
-ASSET_PATH=$(curl -s "$SITE_URL" | grep -o '/assets/[^"]*\.js' | head -1)
+# `systemctl reload` returns before the new config is actually serving: old
+# workers keep handling requests until they cycle. Checking immediately raced
+# that and read the previous root, so retry rather than judge the deploy on
+# whichever worker answered first.
+#
+# The trailing `|| true` is load-bearing under `set -o pipefail`. When grep
+# matches nothing it exits 1, pipefail reports the pipeline as failed, and
+# set -e exits the script - silently, before the check below can say what was
+# wrong. The emptiness check, not the pipeline status, is the test here.
+ASSET_PATH=""
+for i in $(seq 1 10); do
+  ASSET_PATH=$(curl -s "$SITE_URL" | grep -o '/assets/[^"]*\.js' | head -1 || true)
+  if [ -n "$ASSET_PATH" ]; then
+    break
+  fi
+  sleep 2
+done
 if [ -z "$ASSET_PATH" ]; then
-  echo "ERROR: no /assets/*.js reference in index.html - published build looks wrong." >&2
+  echo "ERROR: no /assets/*.js reference in index.html after 20s." >&2
+  echo "nginx is serving something other than the published build - check that" >&2
+  echo "root points at application/frontend/dist in nginx-voyago.conf." >&2
   exit 1
 fi
 asset_status=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL$ASSET_PATH")
