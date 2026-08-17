@@ -13,8 +13,14 @@ deployed to EC2 at http://18.221.127.14/.
 SPA.** The backend is finished and stable — treat it as a fixed contract and change it only when
 the rewrite exposes a real API gap, not to make a component more convenient.
 
-Two frontends coexist during the transition. The vanilla site in `application/frontend/` is what
-is live and must keep working until the rewrite is fully cut over. Read it as the specification:
+**The SPA is already live and deploying** — `/` serves React, and Landing, LogIn, SignUp, Home,
+Dashboard, Trips, and the trip-creation wizard are done. Itinerary (progressive loading + Gemini
+fallback) is next, then budget/expenses/currency, then notifications and the static Info pages.
+
+Two frontends coexist until that list is finished: the legacy `.html` pages still build and serve,
+and the wizard still hands off to `Loading.html`/`Itinerary.html`. Read the vanilla site as the
+specification for what remains — each `src/features/*.js` module is the behavior its React
+replacement owes, including the fallback and degradation paths that are easy to lose in a rewrite:
 each `src/features/*.js` module is the behavior its React replacement owes, including the fallback
 and degradation paths that are easy to lose in a rewrite (stale-cache destination summaries,
 progressive itinerary loading, per-feature isolation so one broken widget can't blank a page).
@@ -183,29 +189,37 @@ npm run preview      # serve the built output — use this to catch build-only b
 Full stack from `application/`: `docker compose up` — MySQL on `127.0.0.1:3307`, API on
 `127.0.0.1:3000`, migration service runs once MySQL is healthy.
 
-## Rewrite Cutover: Deploy Prerequisites
+## Deployment
 
-The current deployment serves the frontend **unbuilt**. nginx has
-`root /var/www/voyago/application/frontend` and `try_files $uri $uri/ =404`, and `deploy.sh` runs
-no npm at all — which is why frontend changes ship on a `git pull` alone today. A React SPA breaks
-all three of those assumptions. None of this is optional at cutover, and none of it should be
-attempted quietly:
+The SPA is live and deploys through CI. The pipeline, in order:
 
-1. **Something must build the frontend.** `dist/` is gitignored, so a `git pull` will never produce
-   it. Build in GitHub Actions and ship the output — do not add an `npm run build` to `deploy.sh`.
-   The EC2 instance is memory-constrained, which is exactly why the backend image is built in CI
-   rather than on the box (see the comments at the top of `deploy.sh`).
-2. **nginx `root` must point at the build output**, not the source directory.
-3. **`location /` must fall back to the SPA entry** — `try_files $uri $uri/ /index.html;` — or
-   every deep link and every refresh on a non-root route 404s. The `/api/` proxy block stays
-   exactly as is, and the `no-cache` rule on html/js/css stays so a deploy is picked up
-   immediately.
-4. `nginx-voyago.conf` in the repo must match the live `/etc/nginx/sites-available/voyago`. Editing
-   the repo file changes nothing on its own; `deploy.sh` validates and reloads, but the file has to
-   be copied over first. Say so explicitly whenever that file changes.
+1. **`build`** — backend Docker image → `ghcr.io/dy1an-nt/…-backend:latest`. This path must stay in
+   lockstep with the `image:` in `docker-compose.yml`; when they diverge the server pulls a stale
+   image and the deploy still reports success.
+2. **`frontend`** — `npm ci && npm run build`, then rsync `dist/` to `dist.incoming` on the server.
+   rsync, not scp: `public/` is mostly images that rarely change. The build never runs on the
+   instance — it is memory-constrained, the same reason the backend image is built in CI.
+3. **`deploy`** — SSH, then `deploy.sh`: `git pull`, compose pull/up, publish `dist.incoming` by
+   directory rename, install and validate `nginx-voyago.conf`, reload, then verify.
 
-Until cutover, the vanilla pages stay in place and keep serving. Deleting a legacy `.html`/`.css`
-file is part of cutover, not part of building its React replacement.
+Things that are easy to get wrong here, all of them already paid for once:
+
+- `nginx-voyago.conf` **is** the live config — `deploy.sh` installs it every deploy and rolls back
+  if `nginx -t` fails. Edit it in the repo; a change made directly on the server is overwritten.
+- nginx roots at `application/frontend/dist` with `try_files $uri $uri/ /index.html`. Without that
+  fallback every deep link and refresh outside `/` returns 404.
+- `systemctl reload` returns *before* the new config serves. Anything checking the result must
+  retry; `deploy.sh` polls for 20s.
+- Under `set -o pipefail`, a `grep` that matches nothing aborts the script at the assignment,
+  before any error branch runs. Guard such pipelines with `|| true` and test the captured value.
+- The server pulls from this repo over SSH using a read-only deploy key (`~/.ssh/voyago_deploy`).
+  It is private, so anonymous `git pull` will not work.
+- Deploy verification asserts the hashed bundle loads and that an unknown path falls back. A plain
+  200 on `index.html` proves nothing — it stays 200 over a white screen.
+
+Legacy `.html` pages still build and serve alongside the SPA, which is what allows a page-by-page
+cutover. Deleting one is part of cutover, not part of building its React replacement, and
+`vite.config.mjs` must keep auto-discovering entries until they are actually gone.
 
 ## Rewrite Order
 
@@ -309,8 +323,16 @@ Accommodation / FoodStop / Shop / Notification / TripStatus / Profile`.
 
 Team conventions live in `documentation/git_guidelines.md`. What binds a session here:
 
-- Work lands on `master`; a push to `master` touching `application/**` **auto-deploys to EC2**.
-  Treat every commit as a potential deploy and never push without the gates above passing.
+- **`dy1an-nt/…-backup2` is the only repo that matters now.** The course org repo
+  (`sfsu-joseo/…`) is retired; the class is over. It still holds its own secrets and an active
+  workflow pointed at the same server, so never push there — a deploy from it would overwrite this
+  one.
+- Work lands on `master` (the default branch); a push to `master` touching `application/**` or the
+  workflow **deploys to EC2**. Treat every commit as a potential deploy and never push without the
+  gates above passing.
+- More than one agent session works in this repo, sharing one working tree. HEAD and the branch can
+  change under you mid-task. Stage explicit paths — never `git commit -a` or `git add -A` — and
+  re-check `git branch --show-current` immediately before committing.
 - Commit titles under 60 characters, details in the body. Small commits grouped by concept — never
   one monolith for a multi-part change.
 - Sizable features go on `feature/<lowercase-name>` branches.
@@ -391,10 +413,10 @@ Rotation steps are in `application/credentials/API_Keys_info.md`.
 - The frontend has no test suite and no type checker. `npm run build` plus actually clicking the
   route is the entire safety net — treat both as mandatory, not as a formality.
 - `application/frontend/` holds two frontends at once during the rewrite. Confirm which one a file
-  belongs to before editing; a fix applied to the vanilla page that's about to be deleted is wasted,
-  and one applied only to React doesn't reach production until cutover.
-- The live site currently serves frontend **source**, not a build. Any assumption that "a git pull
-  ships the frontend" stops being true the moment the SPA goes live — see Rewrite Cutover.
+  belongs to before editing; a fix applied to a vanilla page that's about to be deleted is wasted.
+- The live site serves the **build**, not the source. A `git pull` alone no longer ships frontend
+  changes — CI has to build and upload them, so a frontend fix reaches production only via a
+  deploy. See Deployment.
 - `application/frontend/npm run dev` starts Docker Compose first — if it hangs, the containers are
   unhealthy, not Vite.
 - Editing `schema.sql` does nothing to a database whose volume already exists. Apply changes by
