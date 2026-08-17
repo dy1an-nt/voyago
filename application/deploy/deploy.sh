@@ -171,6 +171,32 @@ reclaim_disk
 
 echo "==> Disk after deploy: $(df -h --output=avail / | tail -1 | tr -d ' ') free on /"
 
+# The frontend is a compiled Vite bundle now, and this instance does not have
+# the memory to run that build (the same reason the backend image is built in
+# CI). The deploy workflow builds it and rsyncs the output to dist.incoming;
+# publishing is a directory rename here so a partially uploaded build is never
+# the thing nginx is serving. A deploy with no upload - a backend-only change,
+# or a manual run of this script - keeps the current frontend.
+FRONTEND_DIR="$APP_DIR/frontend"
+if [ -d "$FRONTEND_DIR/dist.incoming" ]; then
+  echo "==> Publishing uploaded frontend build"
+  rm -rf "$FRONTEND_DIR/dist.old"
+  if [ -d "$FRONTEND_DIR/dist" ]; then
+    mv "$FRONTEND_DIR/dist" "$FRONTEND_DIR/dist.old"
+  fi
+  mv "$FRONTEND_DIR/dist.incoming" "$FRONTEND_DIR/dist"
+  rm -rf "$FRONTEND_DIR/dist.old"
+else
+  echo "==> No frontend build uploaded - keeping the currently published one"
+fi
+
+if [ ! -f "$FRONTEND_DIR/dist/index.html" ]; then
+  echo "ERROR: $FRONTEND_DIR/dist/index.html is missing - nginx has nothing to serve." >&2
+  echo "Run the deploy workflow (it builds and uploads the frontend), or build" >&2
+  echo "locally and rsync application/frontend/dist/ to $FRONTEND_DIR/dist.incoming/" >&2
+  exit 1
+fi
+
 echo "==> Validating nginx config"
 sudo nginx -t
 
@@ -183,6 +209,35 @@ if [ "$status" = "200" ]; then
   echo "OK: $SITE_URL returned $status"
 else
   echo "WARNING: $SITE_URL returned $status (expected 200)" >&2
+  exit 1
+fi
+
+# A 200 on index.html only proves a file exists. It stays 200 when the hashed
+# bundle it points at was never published - which is exactly what a broken
+# frontend deploy looks like from the outside: a white screen behind a 200.
+echo "==> Verifying the built bundle is actually served"
+ASSET_PATH=$(curl -s "$SITE_URL" | grep -o '/assets/[^"]*\.js' | head -1)
+if [ -z "$ASSET_PATH" ]; then
+  echo "ERROR: no /assets/*.js reference in index.html - published build looks wrong." >&2
+  exit 1
+fi
+asset_status=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL$ASSET_PATH")
+if [ "$asset_status" = "200" ]; then
+  echo "OK: $ASSET_PATH returned $asset_status"
+else
+  echo "ERROR: $ASSET_PATH returned $asset_status - index.html points at a bundle that is not there." >&2
+  exit 1
+fi
+
+# React Router routes resolve to no file on disk, so this is a direct test of
+# the nginx try_files fallback rather than of the app.
+echo "==> Verifying SPA deep-link fallback"
+deep_status=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/__spa_fallback_probe")
+if [ "$deep_status" = "200" ]; then
+  echo "OK: unknown path fell back to index.html"
+else
+  echo "ERROR: unknown path returned $deep_status - try_files fallback is not active." >&2
+  echo "Copy nginx-voyago.conf to /etc/nginx/sites-available/voyago and reload nginx." >&2
   exit 1
 fi
 
