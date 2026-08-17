@@ -3,7 +3,7 @@ import UserMenu from "./UserMenu.jsx";
 
 const LINKS = [
     { key: "home", label: "Home", icon: "fa-house", href: "/app/Home", isReactRoute: true },
-    { key: "dashboard", label: "Dashboard", icon: "fa-table-cells", href: "/Dashboard.html" },
+    { key: "dashboard", label: "Dashboard", icon: "fa-table-cells", href: "/app/Dashboard", isReactRoute: true },
     { key: "trips", label: "Trips", icon: "fa-umbrella-beach", href: "/Trips.html" },
     { key: "currency", label: "Currency", icon: "fa-dollar-sign", href: "/Currency.html" },
 ];
