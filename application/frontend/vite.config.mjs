@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -25,6 +26,7 @@ function htmlEntries() {
 }
 
 export default defineConfig({
+  plugins: [react()],
   build: {
     rollupOptions: {
       input: htmlEntries(),
