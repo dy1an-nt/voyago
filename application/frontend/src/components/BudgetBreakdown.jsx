@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import LocalMoney from "./LocalMoney.jsx";
 import RateNote from "./RateNote.jsx";
 import { money } from "../lib/itinerary.js";
@@ -10,7 +11,10 @@ const ROWS = [
     { key: "transportation", label: "Transportation", unsetText: "Not set" },
 ];
 
-export default function BudgetBreakdown({ rows, ceiling, rowStatus = {} }) {
+export default function BudgetBreakdown({ rows, ceiling, rowStatus = {}, transportationNote }) {
+    // Single owner of the total: every panel reports its own row and this is the
+    // only place they are summed, so the table can never show a total that
+    // disagrees with the rows above it.
     const total = Object.values(rows).reduce((sum, amount) => sum + (Number(amount) || 0), 0);
     const hasCeiling = Number.isFinite(ceiling) && ceiling != null;
     const remaining = hasCeiling ? ceiling - total : null;
@@ -26,7 +30,11 @@ export default function BudgetBreakdown({ rows, ceiling, rowStatus = {} }) {
                             const status = rowStatus[row.key];
                             const amount = rows[row.key];
                             return (
-                                <tr key={row.key} className="border-b border-white/10 last:border-none">
+                                <tr
+                                    key={row.key}
+                                    className="border-b border-white/10 last:border-none"
+                                    title={row.key === "transportation" ? transportationNote : undefined}
+                                >
                                     <th scope="row" className="py-2 text-left font-normal text-white/78">{row.label}</th>
                                     <td className="py-2 text-right">
                                         {status === "loading" ? (
@@ -63,7 +71,7 @@ export default function BudgetBreakdown({ rows, ceiling, rowStatus = {} }) {
                 </table>
                 <RateNote />
             </div>
-            <a href="/app/Home" className="mt-4 inline-block text-sm font-bold text-teal hover:text-white">Go back to Home</a>
+            <Link to="/app/Home" className="mt-4 inline-block text-sm font-bold text-teal hover:text-white">Go back to Home</Link>
         </section>
     );
 }

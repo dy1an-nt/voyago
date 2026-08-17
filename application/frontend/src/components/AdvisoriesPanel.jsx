@@ -28,9 +28,10 @@ export default function AdvisoriesPanel({ tripId }) {
     const [rebuildMessage, setRebuildMessage] = useState("");
 
     useEffect(() => {
-        if (!tripId || !localStorage.getItem("token")) return;
+        if (!tripId || !localStorage.getItem("token")) return undefined;
+        const controller = new AbortController();
         let cancelled = false;
-        fetchTripAdvisories(tripId)
+        fetchTripAdvisories(tripId, { signal: controller.signal })
             .then((advisories) => {
                 if (cancelled) return;
                 setVaccinations(advisories.vaccinationRequirements || []);
@@ -41,6 +42,7 @@ export default function AdvisoriesPanel({ tripId }) {
             });
         return () => {
             cancelled = true;
+            controller.abort();
         };
     }, [tripId]);
 
@@ -70,7 +72,9 @@ export default function AdvisoriesPanel({ tripId }) {
                         <img src="/public/assets/Vaccine.png" alt="Vaccination syringe" className="h-16 w-16 shrink-0" />
                         <div className="flex flex-col gap-3">
                             {vaccinations.map((item) => (
-                                <div key={item.name}>
+                                // The advisories endpoint returns no ids; a rule is
+                                // identified by its name plus the source it cites.
+                                <div key={`${item.name}|${item.sourceUrl}`}>
                                     <strong>{item.name}</strong>
                                     <p className="text-sm text-white/78">{item.description}</p>
                                     <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-teal hover:text-white">

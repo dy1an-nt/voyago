@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { fetchDatabaseTrip, fetchTripBudget, fetchTripInterests } from "../api/client.js";
 
 function readTripContext(tripId) {
@@ -18,11 +19,17 @@ function descriptionContext(description) {
     };
 }
 
+function isAbort(error) {
+    return error?.name === "AbortError";
+}
+
 // Merges the database trip/budget/interests with the sessionStorage/localStorage
 // context the wizard left behind, mirroring itinerary.js's precedence: database
 // wins when present, then the stored wizard context, then the URL, and persists
 // the resolved values back to session/local storage for any still-legacy page
-// (EnterExpenses.html, etc.) that reads them directly.
+// (EnterExpenses.html, etc.) that reads them directly. No invented defaults —
+// an unknown value resolves empty so the UI can show "Not set" rather than a
+// destination or budget the traveler never entered.
 function resolveSummary({ tripId, trip, budget, interests, interestsLoaded, urlParams, stored }) {
     const inferred = descriptionContext(trip?.description);
     const destination = trip?.destinations?.[0]?.city || stored.destination || urlParams.get("destination") || "";
@@ -69,50 +76,72 @@ function resolveSummary({ tripId, trip, budget, interests, interestsLoaded, urlP
     };
 }
 
+const INITIAL = { trip: null, summary: null, loading: true, error: null, sessionExpired: false, partial: [] };
+
 export function useTripDetail() {
-    const tripId = useMemo(
-        () => new URLSearchParams(window.location.search).get("tripId") || sessionStorage.getItem("voyagoTripId") || "",
-        [],
-    );
-    const [state, setState] = useState({ trip: null, summary: null, loading: true, error: null });
+    const [searchParams] = useSearchParams();
+    const tripId = searchParams.get("tripId") || sessionStorage.getItem("voyagoTripId") || "";
+    const [state, setState] = useState(INITIAL);
+    const [reloadToken, setReloadToken] = useState(0);
 
-    const refetch = useCallback(async () => {
-        if (!tripId || !localStorage.getItem("token")) {
-            setState({ trip: null, summary: null, loading: false, error: tripId ? null : "No trip selected." });
-            return;
-        }
-        setState((current) => ({ ...current, loading: true, error: null }));
-
-        const [tripResult, budgetResult, interestResult] = await Promise.allSettled([
-            fetchDatabaseTrip(tripId),
-            fetchTripBudget(tripId),
-            fetchTripInterests(tripId),
-        ]);
-
-        if (tripResult.status !== "fulfilled") {
-            setState({ trip: null, summary: null, loading: false, error: tripResult.reason?.message || "Could not load this trip." });
-            return;
-        }
-
-        const trip = tripResult.value;
-        const budget = budgetResult.status === "fulfilled" ? budgetResult.value : null;
-        const interests = interestResult.status === "fulfilled" ? interestResult.value : [];
-        const summary = resolveSummary({
-            tripId,
-            trip,
-            budget,
-            interests,
-            interestsLoaded: interestResult.status === "fulfilled",
-            urlParams: new URLSearchParams(window.location.search),
-            stored: readTripContext(tripId),
-        });
-
-        setState({ trip, summary, loading: false, error: null });
-    }, [tripId]);
+    const refetch = useCallback(() => setReloadToken((current) => current + 1), []);
 
     useEffect(() => {
-        refetch();
-    }, [refetch]);
+        if (!tripId) {
+            setState({ ...INITIAL, loading: false, error: "No trip selected." });
+            return undefined;
+        }
+        if (!localStorage.getItem("token")) {
+            setState({ ...INITIAL, loading: false, sessionExpired: true, error: "Please log in to view this trip." });
+            return undefined;
+        }
+
+        const controller = new AbortController();
+        setState((current) => ({ ...current, loading: true, error: null, sessionExpired: false }));
+
+        (async () => {
+            // allSettled, not all: a failed budget or interests lookup degrades
+            // those two summary fields instead of blanking the whole itinerary.
+            const [tripResult, budgetResult, interestResult] = await Promise.allSettled([
+                fetchDatabaseTrip(tripId, { signal: controller.signal }),
+                fetchTripBudget(tripId, { signal: controller.signal }),
+                fetchTripInterests(tripId, { signal: controller.signal }),
+            ]);
+
+            if (controller.signal.aborted) return;
+
+            if (tripResult.status !== "fulfilled") {
+                if (isAbort(tripResult.reason)) return;
+                setState({
+                    ...INITIAL,
+                    loading: false,
+                    sessionExpired: tripResult.reason?.status === 401,
+                    error: tripResult.reason?.message || "Could not load this trip.",
+                });
+                return;
+            }
+
+            const partial = [];
+            if (budgetResult.status !== "fulfilled" && !isAbort(budgetResult.reason)) partial.push("budget");
+            if (interestResult.status !== "fulfilled" && !isAbort(interestResult.reason)) partial.push("interests");
+
+            const summary = resolveSummary({
+                tripId,
+                trip: tripResult.value,
+                budget: budgetResult.status === "fulfilled" ? budgetResult.value : null,
+                interests: interestResult.status === "fulfilled" ? interestResult.value : [],
+                interestsLoaded: interestResult.status === "fulfilled",
+                urlParams: searchParams,
+                stored: readTripContext(tripId),
+            });
+
+            setState({ trip: tripResult.value, summary, loading: false, error: null, sessionExpired: false, partial });
+        })();
+
+        return () => controller.abort();
+        // searchParams is a fresh object each render; tripId is the value that matters.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tripId, reloadToken]);
 
     return { tripId, ...state, refetch };
 }

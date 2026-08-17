@@ -3,7 +3,10 @@ import { requestReplacementCandidates, updateItineraryItem } from "../api/client
 import { PERIODS, createReplacementPayload, itemCost, itemType, money, periodFor } from "../lib/itinerary.js";
 import LoadingState from "./LoadingState.jsx";
 import EmptyState from "./EmptyState.jsx";
+import ErrorState from "./ErrorState.jsx";
 import LocalMoney from "./LocalMoney.jsx";
+
+const PLACEHOLDER_NAME = "Preparing personalized itinerary";
 
 function ItemCard({ item, travelers, onRemove }) {
     const removable = itemType(item) !== "accommodation";
@@ -56,13 +59,15 @@ function EmptySlot({ item, onUndo, onReplace }) {
             </div>
             <div className="flex shrink-0 gap-2">
                 <button type="button" onClick={onUndo} className="text-sm font-bold text-teal hover:text-white">Undo</button>
-                <button type="button" onClick={onReplace} className="text-sm font-bold text-teal hover:text-white">Replace</button>
+                <button type="button" onClick={onReplace} className="text-sm font-bold text-teal hover:text-white">
+                    Replace with something else
+                </button>
             </div>
         </div>
     );
 }
 
-export default function ItineraryList({ trip, tripId, travelers, onCostsChange }) {
+export default function ItineraryList({ trip, tripId, travelers, progress, onCostsChange }) {
     const [items, setItems] = useState([]);
     const [removedItem, setRemovedItem] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
@@ -72,10 +77,10 @@ export default function ItineraryList({ trip, tripId, travelers, onCostsChange }
     const dialogRef = useRef(null);
 
     useEffect(() => {
-        const initial = (Array.isArray(trip?.itinerary) ? trip.itinerary : []).filter(
-            (item) => item.name !== "Preparing personalized itinerary",
-        );
-        setItems(initial);
+        // The placeholder row exists only so the trip can be created before its
+        // daily plans are generated; it is never shown to the traveler.
+        setItems((Array.isArray(trip?.itinerary) ? trip.itinerary : []).filter((item) => item.name !== PLACEHOLDER_NAME));
+        setRemovedItem(null);
     }, [trip]);
 
     useEffect(() => {
@@ -93,15 +98,19 @@ export default function ItineraryList({ trip, tripId, travelers, onCostsChange }
         if (!modalOpen && dialog.open) dialog.close();
     }, [modalOpen]);
 
+    // The removed item keeps its own day and period bucket so the open slot is
+    // offered where the plan actually has a gap, not appended at the end.
     const days = useMemo(() => {
         const map = new Map();
-        items.forEach((item) => {
-            const day = item.dayNumber || 1;
+        const push = (entry) => {
+            const day = entry.item.dayNumber || 1;
             if (!map.has(day)) map.set(day, []);
-            map.get(day).push(item);
-        });
+            map.get(day).push(entry);
+        };
+        items.forEach((item) => push({ kind: "item", item }));
+        if (removedItem) push({ kind: "empty", item: removedItem });
         return [...map.entries()].sort(([a], [b]) => a - b);
-    }, [items]);
+    }, [items, removedItem]);
 
     function handleRemove(item) {
         if (removedItem) return;
@@ -149,30 +158,55 @@ export default function ItineraryList({ trip, tripId, travelers, onCostsChange }
         }
     }
 
-    if (!trip) return <LoadingState message="Loading itinerary…" />;
+    if (progress?.status === "running") {
+        return <LoadingState message={progress.message || "Preparing your daily plans…"} />;
+    }
     if (items.length === 0 && !removedItem) {
-        return <EmptyState message="No items yet — add your first one below." />;
+        return progress?.status === "error" ? (
+            <ErrorState message={progress.message} />
+        ) : (
+            <EmptyState message="No itinerary items yet for this trip." />
+        );
     }
 
     return (
         <>
+            {progress?.status === "error" && (
+                <div className="mb-4">
+                    <ErrorState message={progress.message} />
+                </div>
+            )}
             <div className="flex flex-col gap-6">
-                {days.map(([dayNumber, dayItems]) => (
+                {days.map(([dayNumber, entries]) => (
                     <div key={dayNumber}>
                         <h3 className="font-heading text-lg font-normal">Day {dayNumber}</h3>
                         <div className="mt-2 flex flex-col gap-4">
                             {PERIODS.map((periodName) => {
-                                const periodItems = dayItems.filter((item) => periodFor(item) === periodName);
-                                if (!periodItems.length) return null;
+                                const periodEntries = entries
+                                    .filter((entry) => periodFor(entry.item) === periodName)
+                                    .sort((a, b) => (a.item.itemType === "Food Stop") - (b.item.itemType === "Food Stop"));
+                                if (!periodEntries.length) return null;
                                 return (
                                     <div key={periodName}>
                                         <p className="text-xs font-bold uppercase tracking-wide text-white/60">{periodName}</p>
                                         <div className="mt-2 flex flex-col gap-2">
-                                            {periodItems
-                                                .sort((a, b) => (a.itemType === "Food Stop") - (b.itemType === "Food Stop"))
-                                                .map((item) => (
-                                                    <ItemCard key={item.itineraryItemId} item={item} travelers={travelers} onRemove={handleRemove} />
-                                                ))}
+                                            {periodEntries.map((entry) =>
+                                                entry.kind === "empty" ? (
+                                                    <EmptySlot
+                                                        key={`empty-${entry.item.itineraryItemId}`}
+                                                        item={entry.item}
+                                                        onUndo={handleUndo}
+                                                        onReplace={handleOpenReplace}
+                                                    />
+                                                ) : (
+                                                    <ItemCard
+                                                        key={entry.item.itineraryItemId}
+                                                        item={entry.item}
+                                                        travelers={travelers}
+                                                        onRemove={handleRemove}
+                                                    />
+                                                ),
+                                            )}
                                         </div>
                                     </div>
                                 );
@@ -180,7 +214,6 @@ export default function ItineraryList({ trip, tripId, travelers, onCostsChange }
                         </div>
                     </div>
                 ))}
-                {removedItem && <EmptySlot item={removedItem} onUndo={handleUndo} onReplace={handleOpenReplace} />}
             </div>
 
             <dialog
@@ -196,6 +229,8 @@ export default function ItineraryList({ trip, tripId, travelers, onCostsChange }
                 </div>
                 <p className="mt-2 text-sm text-white/78">{modalStatus}</p>
                 <div className="mt-4 flex flex-col gap-2">
+                    {/* Candidates are generated suggestions, not stored rows — they carry
+                        no id, and the backend guarantees eight distinct titles. */}
                     {candidates.map((candidate) => (
                         <button
                             key={candidate.title}
@@ -205,7 +240,9 @@ export default function ItineraryList({ trip, tripId, travelers, onCostsChange }
                         >
                             <strong className="block">{candidate.title}</strong>
                             <span className="text-sm text-white/70">{candidate.description}</span>
-                            <b className="mt-1 block">{money(candidate.estimatedCost)}</b>
+                            <b className="mt-1 block">
+                                <LocalMoney formattedUsd={money(candidate.estimatedCost)} usd={candidate.estimatedCost} />
+                            </b>
                         </button>
                     ))}
                 </div>

@@ -12,6 +12,7 @@ import InterestPage from "./pages/InterestPage.jsx";
 import OthersPage from "./pages/OthersPage.jsx";
 import ItineraryPage from "./pages/ItineraryPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { WizardProvider } from "./context/WizardContext.jsx";
 
 export default function App() {
@@ -41,7 +42,14 @@ export default function App() {
                 <Route path="/app/Interest" element={<InterestPage />} />
                 <Route path="/app/Others" element={<OthersPage />} />
             </Route>
-            <Route path="/app/Itinerary" element={<ItineraryPage />} />
+            <Route
+                path="/app/Itinerary"
+                element={
+                    <ProtectedRoute>
+                        <ItineraryPage />
+                    </ProtectedRoute>
+                }
+            />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );

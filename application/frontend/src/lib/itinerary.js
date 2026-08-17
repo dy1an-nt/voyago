@@ -42,6 +42,47 @@ export function estimateTransportation(trip, travelers) {
     return travelers * (airportTransfersPerTraveler + localTransitDays * 12);
 }
 
+function parseDate(value) {
+    const [year, month, day] = String(value).split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+function dateForDay(startDate, dayNumber) {
+    const start = parseDate(startDate);
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + dayNumber - 1);
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+}
+
+const SLOT_TIMES = {
+    Morning: { meal: [8, 9], activity: [9, 12] },
+    Afternoon: { meal: [13, 14], activity: [14, 17] },
+    Evening: { activity: [18, 20], accommodation: [18, 19], meal: [20, 21] },
+};
+
+// Turns one recommendation (Gemini's or the backend's non-AI fallback — the
+// shapes are identical) into the ItineraryItem body /itinerary/bulk accepts.
+// The cost has no column of its own, so it is appended to the description in
+// the exact format itemCost() parses back out.
+export function recommendationToItem(recommendation, context) {
+    const date = dateForDay(context.startDate, recommendation.dayNumber);
+    const [startHour, endHour] = SLOT_TIMES[recommendation.period][recommendation.type];
+    const cost = Number(recommendation.estimatedCost);
+    const costText = recommendation.type !== "accommodation" && Number.isFinite(cost)
+        ? ` Estimated cost: ${cost.toLocaleString("en-US", { style: "currency", currency: recommendation.currency || "USD" })}.`
+        : "";
+
+    return {
+        name: recommendation.title,
+        itemType: recommendation.type === "meal" ? "Food Stop" : recommendation.type === "accommodation" ? "Accommodation" : "Activity",
+        description: `${recommendation.description}${costText}`,
+        startDatetime: `${date} ${String(startHour).padStart(2, "0")}:00:00`,
+        endDatetime: `${date} ${String(endHour).padStart(2, "0")}:00:00`,
+        dayNumber: recommendation.dayNumber,
+        locationName: context.destination,
+        destinationId: context.destinationId,
+    };
+}
+
 function databaseDatetime(value) {
     const match = String(value || "").match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::(\d{2}))?/);
     return match ? `${match[1]} ${match[2]}:${match[3] || "00"}` : value;

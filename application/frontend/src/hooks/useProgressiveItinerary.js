@@ -1,0 +1,123 @@
+import { useEffect, useState } from "react";
+import {
+    createItineraryItems,
+    deleteItineraryItem,
+    fetchDatabaseTrip,
+    requestTripRecommendations,
+} from "../api/client.js";
+import { recommendationToItem } from "../lib/itinerary.js";
+
+const JOB_KEY = "voyagoProgressiveItineraryJob";
+const PLACEHOLDER_NAME = "Preparing personalized itinerary";
+// Matches the backend's /itinerary/bulk cap of 1-100 items per request; a long
+// trip generates more slots than that in one go.
+const BULK_ITEM_LIMIT = 100;
+
+// The build writes rows to the database, so it must run exactly once per trip
+// even though StrictMode invokes effects twice in development. A second effect
+// run attaches to the promise the first one started rather than bailing out —
+// bailing would leave the page showing "preparing" forever, because the run
+// that owns the promise is the one whose cleanup already fired.
+const jobs = new Map();
+
+export function readProgressiveItineraryJob() {
+    try {
+        return JSON.parse(sessionStorage.getItem(JOB_KEY) || "null");
+    } catch {
+        return null;
+    }
+}
+
+function chunk(array, size) {
+    const chunks = [];
+    for (let index = 0; index < array.length; index += size) {
+        chunks.push(array.slice(index, index + size));
+    }
+    return chunks;
+}
+
+async function populate(job, onProgress) {
+    const { tripId, context, placeholderId } = job;
+    const existing = await fetchDatabaseTrip(tripId);
+    const completed = (existing.itinerary || []).filter(
+        (item) => item.itineraryItemId !== placeholderId && item.name !== PLACEHOLDER_NAME,
+    );
+    // Re-opening an already-built trip must not generate a second itinerary.
+    if (completed.length) {
+        if (placeholderId) await deleteItineraryItem(tripId, placeholderId).catch(() => {});
+        return { model: null };
+    }
+
+    onProgress("Finding specific places and restaurants...");
+    const result = await requestTripRecommendations(tripId);
+    const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
+    // The backend substitutes its own non-AI plan when Gemini times out or
+    // returns an unusable schedule, so an empty list here means both paths
+    // failed - not that AI is simply off.
+    if (!result.available && recommendations.length === 0) {
+        throw new Error(result.message || "Personalized recommendations are unavailable right now.");
+    }
+    if (recommendations.length === 0) {
+        throw new Error("No usable daily plans were returned for this trip.");
+    }
+
+    onProgress("Adding your detailed daily plans...");
+    const items = recommendations.map((recommendation) => recommendationToItem(recommendation, context));
+    for (const batch of chunk(items, BULK_ITEM_LIMIT)) {
+        await createItineraryItems(tripId, batch);
+    }
+    if (placeholderId) await deleteItineraryItem(tripId, placeholderId).catch(() => {});
+
+    const model = result.model || "Gemini";
+    sessionStorage.setItem("voyagoRecommendationModel", model);
+    return { model };
+}
+
+// Picks up the job the loading page left behind and finishes generating the
+// daily plans while the itinerary page is already on screen. The trip itself
+// is created before the redirect, so everything except the day-by-day list
+// renders immediately - this only fills in the days.
+export function useProgressiveItinerary(tripId, onComplete) {
+    const [state, setState] = useState({ status: "idle", message: "", model: null });
+
+    useEffect(() => {
+        const job = readProgressiveItineraryJob();
+        if (!tripId || !job || String(job.tripId) !== String(tripId)) return undefined;
+
+        const key = String(tripId);
+        let record = jobs.get(key);
+        if (!record) {
+            record = { notified: false };
+            record.promise = populate(job, (message) => setState((current) => ({ ...current, message })));
+            jobs.set(key, record);
+        }
+
+        setState({ status: "running", message: "Finding specific activities and restaurants…", model: null });
+
+        record.promise
+            .then(({ model }) => {
+                sessionStorage.removeItem(JOB_KEY);
+                setState({ status: "complete", message: "", model });
+                // One refetch per build, however many effect runs attached to it.
+                if (!record.notified) {
+                    record.notified = true;
+                    onComplete();
+                }
+            })
+            .catch((error) => {
+                // The job stays in sessionStorage so a reload can retry it.
+                setState({ status: "error", message: error.message || "Daily-plan generation could not finish.", model: null });
+            })
+            .finally(() => jobs.delete(key));
+
+        // No cleanup: the request is deliberately left running, because
+        // abandoning it mid-build would leave the trip holding a placeholder
+        // and no daily plans at all.
+        return undefined;
+        // onComplete is a fresh callback on every parent render; re-running on it
+        // would restart the build.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tripId]);
+
+    return state;
+}
