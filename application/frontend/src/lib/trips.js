@@ -12,6 +12,26 @@ function readLocalTrips() {
     }
 }
 
+function writeLocalTrips(trips) {
+    localStorage.setItem(TRIPS_STORAGE_KEY, JSON.stringify(trips));
+}
+
+// Drops a trip from the local (guest/unsynced) trip list, and clears every
+// per-trip cache key a database-backed trip can accumulate elsewhere in the
+// app, so a deleted trip doesn't leave stale data behind for a reused tripId.
+export function removeLocalTrip({ id, tripId }) {
+    writeLocalTrips(readLocalTrips().filter((trip) => trip.id !== id && trip.tripId !== tripId));
+    if (!tripId) return;
+    localStorage.removeItem(`voyagoTripContext:${tripId}`);
+    localStorage.removeItem(`voyagoAccommodation:${tripId}`);
+    localStorage.removeItem(`voyagoFlightRecommendation:${tripId}`);
+    localStorage.removeItem(`voyagoFlightRecommendation:v2:${tripId}`);
+    localStorage.removeItem(`voyagoFlightRecommendation:v3:${tripId}`);
+    localStorage.removeItem(`voyagoFlightRecommendation:v4:${tripId}`);
+    localStorage.removeItem(`voyagoFlightRecommendation:v5:${tripId}`);
+    sessionStorage.removeItem(`voyagoAccommodationRecommendations:${tripId}`);
+}
+
 function parseLocalDate(dateString) {
     const [year, month, day] = String(dateString).split("-").map(Number);
     return new Date(year, month - 1, day);

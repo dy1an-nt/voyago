@@ -1,8 +1,19 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { loadTrips } from "../lib/trips.js";
 
 export function useTrips() {
     const [state, setState] = useState({ data: null, loading: true, error: null });
+
+    const refetch = useCallback(() => {
+        setState({ data: null, loading: true, error: null });
+        return loadTrips()
+            .then((trips) => {
+                setState({ data: trips, loading: false, error: null });
+            })
+            .catch((error) => {
+                setState({ data: null, loading: false, error });
+            });
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -21,5 +32,5 @@ export function useTrips() {
         };
     }, []);
 
-    return state;
+    return { ...state, refetch };
 }
