@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import Badge from "./Badge.jsx";
 import { deleteDatabaseTrip } from "../api/client.js";
@@ -48,18 +49,18 @@ export default function ManageTripCard({ trip, onDeleted }) {
                 </div>
             </div>
             <nav className="flex gap-4 border-t border-white/10 pt-3 text-sm font-bold text-teal">
-                <a
-                    href={trip.tripId ? `/app/Itinerary?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
+                <Link
+                    to={trip.tripId ? `/app/Itinerary?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
                     className="hover:text-white"
                 >
                     Edit Itinerary
-                </a>
-                <a
-                    href={trip.tripId ? `/app/Expenses?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
+                </Link>
+                <Link
+                    to={trip.tripId ? `/app/Expenses?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
                     className="hover:text-white"
                 >
                     Manage Budget
-                </a>
+                </Link>
             </nav>
         </article>
     );

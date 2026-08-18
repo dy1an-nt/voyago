@@ -50,21 +50,12 @@ export default function TripTypesPage() {
                                     </div>
                                 </div>
 
-                                {type.to ? (
-                                    <Link
-                                        to={type.to}
-                                        className="mt-auto rounded-xl border border-white/45 bg-primary px-5 py-2.5 text-center text-sm font-bold shadow-[inset_0_1px_8px_rgba(255,255,255,0.35)] hover:brightness-110"
-                                    >
-                                        {type.cta}
-                                    </Link>
-                                ) : (
-                                    <a
-                                        href={type.href}
-                                        className="mt-auto rounded-xl border border-white/45 bg-primary px-5 py-2.5 text-center text-sm font-bold shadow-[inset_0_1px_8px_rgba(255,255,255,0.35)] hover:brightness-110"
-                                    >
-                                        {type.cta}
-                                    </a>
-                                )}
+                                <Link
+                                    to={type.to}
+                                    className="mt-auto rounded-xl border border-white/45 bg-primary px-5 py-2.5 text-center text-sm font-bold shadow-[inset_0_1px_8px_rgba(255,255,255,0.35)] hover:brightness-110"
+                                >
+                                    {type.cta}
+                                </Link>
                             </article>
                         ))}
                     </div>

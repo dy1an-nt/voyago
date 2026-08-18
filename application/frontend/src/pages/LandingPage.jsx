@@ -70,13 +70,13 @@ export default function LandingPage() {
 
                 <div className="flex flex-col gap-2">
                     <h3 className="font-bold text-white">Company</h3>
-                    <a href="/app/About" className="text-sm text-white/78 hover:text-teal">About Us</a>
+                    <Link to="/app/About" className="text-sm text-white/78 hover:text-teal">About Us</Link>
                 </div>
 
                 <div className="flex flex-col gap-2">
                     <h3 className="font-bold text-white">Support</h3>
-                    <a href="/app/PrivacyPolicy" className="text-sm text-white/78 hover:text-teal">Privacy Policy</a>
-                    <a href="/app/TermsOfUse" className="text-sm text-white/78 hover:text-teal">Terms of Use</a>
+                    <Link to="/app/PrivacyPolicy" className="text-sm text-white/78 hover:text-teal">Privacy Policy</Link>
+                    <Link to="/app/TermsOfUse" className="text-sm text-white/78 hover:text-teal">Terms of Use</Link>
                 </div>
 
                 <div className="flex flex-col gap-2">
