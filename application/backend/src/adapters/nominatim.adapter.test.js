@@ -1,6 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createNominatimAdapter, normalizeResult } = require("./nominatim.adapter");
+const {
+  createNominatimAdapter,
+  normalizeResult,
+  normalizePlaceResult,
+} = require("./nominatim.adapter");
 
 test("normalizeResult coerces lat/lon to numbers", () => {
   const raw = { lat: "48.8566", lon: "2.3522", display_name: "Paris, France", type: "city" };
@@ -11,6 +15,28 @@ test("normalizeResult coerces lat/lon to numbers", () => {
     displayName: "Paris, France",
     type: "city",
   });
+});
+
+test("normalizePlaceResult extracts a cacheable city and ISO country code", () => {
+  const raw = {
+    lat: "48.8566",
+    lon: "2.3522",
+    name: "Paris",
+    display_name: "Paris, Ile-de-France, France",
+    addresstype: "city",
+    address: { city: "Paris", country: "France", country_code: "fr" },
+  };
+
+  assert.deepEqual(normalizePlaceResult(raw), {
+    name: "Paris",
+    countryName: "France",
+    countryCode: "FR",
+    latitude: 48.8566,
+    longitude: 2.3522,
+    displayName: "Paris, Ile-de-France, France",
+    type: "city",
+  });
+  assert.equal(normalizePlaceResult({ ...raw, address: { city: "Paris" } }), null);
 });
 
 test("geocode sends a descriptive User-Agent and returns the top match", async () => {
@@ -37,6 +63,44 @@ test("geocode returns null when there are no matches", async () => {
   const adapter = createNominatimAdapter({ fetchImpl, userAgent: "test-agent" });
 
   assert.equal(await adapter.geocode("Nowhereville"), null);
+});
+
+test("searchPlaces requests address details and deduplicates city-country matches", async () => {
+  let requestedUrl;
+  const payload = [
+    {
+      lat: "48.8566",
+      lon: "2.3522",
+      name: "Paris",
+      display_name: "Paris, France",
+      address: { city: "Paris", country: "France", country_code: "fr" },
+    },
+    {
+      lat: "48.85",
+      lon: "2.35",
+      name: "Paris",
+      display_name: "Paris duplicate",
+      address: { city: "Paris", country: "France", country_code: "fr" },
+    },
+    { lat: "0", lon: "0", name: "No country", address: { city: "No country" } },
+  ];
+  const adapter = createNominatimAdapter({
+    userAgent: "test-agent",
+    fetchImpl: async (url) => {
+      requestedUrl = new URL(url);
+      return { ok: true, status: 200, json: async () => payload };
+    },
+  });
+
+  const results = await adapter.searchPlaces("Paris", 50);
+
+  assert.equal(requestedUrl.searchParams.get("format"), "jsonv2");
+  assert.equal(requestedUrl.searchParams.get("addressdetails"), "1");
+  assert.equal(requestedUrl.searchParams.get("layer"), "address");
+  assert.equal(requestedUrl.searchParams.get("limit"), "10");
+  assert.equal(requestedUrl.searchParams.get("q"), "Paris");
+  assert.equal(results.length, 1);
+  assert.equal(results[0].countryCode, "FR");
 });
 
 test("geocode throws AppError(502) on a non-OK response", async () => {
@@ -103,6 +167,26 @@ test("geocode throttles back-to-back requests to at least 1/sec", async () => {
   await Promise.all([adapter.geocode("Paris"), adapter.geocode("Lyon"), adapter.geocode("Nice")]);
 
   assert.deepEqual(fetchTimes, [0, 1000, 2000]);
+});
+
+test("geocode and searchPlaces share the same throttle queue", async () => {
+  const { now, sleep } = createFakeClock();
+  const fetchTimes = [];
+  const fetchImpl = async () => {
+    fetchTimes.push(now());
+    return { ok: true, status: 200, json: async () => [] };
+  };
+  const adapter = createNominatimAdapter({
+    fetchImpl,
+    userAgent: "test-agent",
+    now,
+    sleep,
+    minIntervalMs: 1000,
+  });
+
+  await Promise.all([adapter.geocode("Paris"), adapter.searchPlaces("Lyon")]);
+
+  assert.deepEqual(fetchTimes, [0, 1000]);
 });
 
 test("geocode does not re-delay once enough real time has already passed", async () => {

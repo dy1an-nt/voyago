@@ -1,19 +1,22 @@
 const pool = require("../db/pool");
-const { createNominatimAdapter } = require("../adapters/nominatim.adapter");
+const { defaultNominatimAdapter } = require("../adapters/nominatim.adapter");
 const { createExchangeRateAdapter } = require("../adapters/exchangeRate.adapter");
+const placeCacheService = require("./placeCache.service");
 
 const MAX_RESULTS = 50;
+const LIVE_SEARCH_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const liveSearchCache = new Map();
 
 // Ranking tiers: exact name > prefix match > substring match > country
 // (Country.name, via Destination.country_id) match, alphabetical
 // tiebreak within each tier. Destination.city is indexed (DESTINATION_NAME_idx)
 // to keep the exact/prefix tiers fast; substring/country tiers still require a scan.
-async function search(q) {
-  const [rows] = await pool.execute(
-    `SELECT destinationId, name, locationName, latitude, longitude, countryName
+async function search(q, dbPool = pool) {
+  const [rows] = await dbPool.execute(
+    `SELECT destinationId, name, locationName, latitude, longitude, countryName, countryCode
      FROM (
        SELECT d.destination_id AS destinationId, d.city AS name, d.location_name AS locationName,
-              d.latitude, d.longitude, c.name AS countryName,
+              d.latitude, d.longitude, c.name AS countryName, c.country_code AS countryCode,
          CASE
            WHEN LOWER(d.city) = LOWER(?) THEN 1
            WHEN LOWER(d.city) LIKE LOWER(CONCAT(?, '%')) THEN 2
@@ -33,13 +36,50 @@ async function search(q) {
   return rows;
 }
 
+async function searchLive(q, deps = {}) {
+  const {
+    dbPool = pool,
+    nominatimAdapter = defaultNominatimAdapter,
+    upsertDestination = placeCacheService.upsertDestination,
+    limit = 5,
+    cache = liveSearchCache,
+    cacheTtlMs = LIVE_SEARCH_CACHE_TTL_MS,
+    now = Date.now,
+  } = deps;
+
+  const cacheKey = `${limit}:${q.trim().toLocaleLowerCase("en-US")}`;
+  const cached = cache.get(cacheKey);
+  if (cached && now() - cached.savedAt < cacheTtlMs) {
+    return { results: cached.results, source: "cache" };
+  }
+  if (cached) cache.delete(cacheKey);
+
+  let places;
+  try {
+    places = await nominatimAdapter.searchPlaces(q, limit);
+  } catch (err) {
+    return { results: await search(q, dbPool), source: "cache" };
+  }
+
+  const results = [];
+  const seen = new Set();
+  for (const place of places) {
+    const destination = await upsertDestination(place, dbPool);
+    if (!destination || seen.has(destination.destinationId)) continue;
+    seen.add(destination.destinationId);
+    results.push(destination);
+  }
+  cache.set(cacheKey, { results, savedAt: now() });
+  return { results, source: "live" };
+}
+
 const MAX_POPULAR_RESULTS = 5;
 
 // no popularity column yet, so rank by how often each city shows up
 async function getPopular(limit = MAX_POPULAR_RESULTS) {
   const [rows] = await pool.execute(
     `SELECT d.destination_id AS destinationId, d.city AS name, d.location_name AS locationName,
-            d.latitude, d.longitude, c.name AS countryName
+            d.latitude, d.longitude, c.name AS countryName, c.country_code AS countryCode
      FROM Destination d
      JOIN Country c ON c.country_id = d.country_id
      JOIN (
@@ -133,7 +173,7 @@ async function getHealthRequirements(countryId, dbPool) {
 async function getReadinessByName(name, deps = {}) {
   const {
     dbPool = pool,
-    nominatimAdapter = createNominatimAdapter(),
+    nominatimAdapter = defaultNominatimAdapter,
     exchangeRateAdapter = createExchangeRateAdapter(),
     homeCurrencyCode = DEFAULT_HOME_CURRENCY_CODE,
   } = deps;
@@ -173,6 +213,7 @@ async function getReadinessByName(name, deps = {}) {
 
 module.exports = {
   search,
+  searchLive,
   getPopular,
   getSummaryByName,
   getReadinessByName,

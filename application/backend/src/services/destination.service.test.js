@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getReadinessByName } = require("./destination.service");
+const { getReadinessByName, searchLive } = require("./destination.service");
 
 function fakeDestinationRow(overrides = {}) {
   return {
@@ -124,3 +124,150 @@ test("getReadinessByName coerces isRequired to a boolean for seeded health requi
 
   assert.equal(result.healthRequirements[0].isRequired, true);
 });
+
+test("searchLive caches normalized provider results", async () => {
+  const places = [
+    { name: "Paris", countryCode: "FR", latitude: 48.8566, longitude: 2.3522 },
+    { name: "Lyon", countryCode: "FR", latitude: 45.764, longitude: 4.8357 },
+  ];
+  const cached = [];
+  const result = await searchLive("France", {
+    dbPool: {},
+    limit: 7,
+    cache: new Map(),
+    nominatimAdapter: {
+      async searchPlaces(query, limit) {
+        assert.equal(query, "France");
+        assert.equal(limit, 7);
+        return places;
+      },
+    },
+    async upsertDestination(item) {
+      cached.push(item);
+      return { destinationId: cached.length, name: item.name, countryCode: item.countryCode };
+    },
+  });
+
+  assert.deepEqual(cached, places);
+  assert.equal(result.source, "live");
+  assert.deepEqual(result.results.map((item) => item.name), ["Paris", "Lyon"]);
+});
+
+test("searchLive deduplicates cache rows returned for repeated provider matches", async () => {
+  const result = await searchLive("Paris", {
+    dbPool: {},
+    cache: new Map(),
+    nominatimAdapter: { searchPlaces: async () => [{ name: "Paris" }, { name: "Paris" }] },
+    upsertDestination: async () => ({ destinationId: 5, name: "Paris" }),
+  });
+
+  assert.equal(result.results.length, 1);
+});
+
+test("searchLive falls back to seeded database results when Nominatim fails", async () => {
+  const dbPool = {
+    async execute(sql, params) {
+      assert.match(sql, /FROM Destination/);
+      assert.deepEqual(params, ["Paris", "Paris", "Paris", "Paris", "Paris", "Paris"]);
+      return [[destinationRowForSearch()]];
+    },
+  };
+  const result = await searchLive("Paris", {
+    dbPool,
+    cache: new Map(),
+    nominatimAdapter: {
+      async searchPlaces() {
+        throw new Error("provider unavailable");
+      },
+    },
+  });
+
+  assert.equal(result.source, "cache");
+  assert.deepEqual(result.results, [destinationRowForSearch()]);
+});
+
+test("searchLive does not hide destination cache write failures as provider failures", async () => {
+  await assert.rejects(
+    () => searchLive("Paris", {
+      dbPool: {},
+      cache: new Map(),
+      nominatimAdapter: {
+        async searchPlaces() {
+          return [{ name: "Paris", countryCode: "FR" }];
+        },
+      },
+      async upsertDestination() {
+        throw new Error("database unavailable");
+      },
+    }),
+    /database unavailable/
+  );
+});
+
+test("searchLive reuses a normalized query cache without repeating the provider request", async () => {
+  const cache = new Map();
+  let providerCalls = 0;
+  let upsertCalls = 0;
+  const deps = {
+    dbPool: {},
+    cache,
+    now: () => 1000,
+    nominatimAdapter: {
+      async searchPlaces() {
+        providerCalls += 1;
+        return [{ name: "Utrecht", countryCode: "NL" }];
+      },
+    },
+    async upsertDestination(item) {
+      upsertCalls += 1;
+      return { destinationId: 12, name: item.name, countryCode: item.countryCode };
+    },
+  };
+
+  const first = await searchLive(" Utrecht ", deps);
+  const second = await searchLive("utrecht", deps);
+
+  assert.equal(first.source, "live");
+  assert.equal(second.source, "cache");
+  assert.deepEqual(second.results, first.results);
+  assert.equal(providerCalls, 1);
+  assert.equal(upsertCalls, 1);
+});
+
+test("searchLive refreshes an expired query cache entry", async () => {
+  const cache = new Map([
+    ["5:paris", { results: [{ destinationId: 1, name: "Old Paris" }], savedAt: 1000 }],
+  ]);
+  let providerCalls = 0;
+  const result = await searchLive("Paris", {
+    dbPool: {},
+    cache,
+    cacheTtlMs: 100,
+    now: () => 1200,
+    nominatimAdapter: {
+      async searchPlaces() {
+        providerCalls += 1;
+        return [{ name: "Paris", countryCode: "FR" }];
+      },
+    },
+    async upsertDestination(item) {
+      return { destinationId: 5, name: item.name, countryCode: item.countryCode };
+    },
+  });
+
+  assert.equal(result.source, "live");
+  assert.equal(providerCalls, 1);
+  assert.equal(result.results[0].name, "Paris");
+});
+
+function destinationRowForSearch() {
+  return {
+    destinationId: 5,
+    name: "Paris",
+    locationName: "Eiffel Tower",
+    latitude: "48.858400",
+    longitude: "2.294500",
+    countryName: "France",
+    countryCode: "FR",
+  };
+}
