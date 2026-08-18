@@ -2,18 +2,26 @@
 
 - Host: 18.221.127.14
 - User: ubuntu
-- Key: sciberdragonkey.pem (here in the credentials)
+- Key: sciberdragonkey.pem (ask a maintainer — no longer in the repository)
+
+> **The key that used to live here was committed, so treat it as compromised.**
+> It is still recoverable from git history and from every existing clone, and
+> removing it from the working tree did not change that. It must be rotated in
+> the EC2 console, after which the GitHub Actions `EC2_SSH_KEY` secret needs the
+> new key or deploys will fail. Until that happens, anyone who has ever cloned
+> this repository can reach the server.
 
 ## Handling the PEM File
 
-The `sciberdragonkey.pem` private key is included in this folder. Before you
-can use it to connect, you must restrict its file permissions. SSH refuses to
-use a key that other users on your computer could read, so this step is
-crucial, connecting will fail without it.
+The private key is distributed out of band and is git-ignored (`*.pem`), so it
+must never be committed again. Before you can use it to connect, you must
+restrict its file permissions. SSH refuses to use a key that other users on
+your computer could read, so this step is crucial, connecting will fail
+without it.
 
 ### Step 1 — Locate the key
-The key is at `application/credentials/sciberdragonkey.pem` in the repository.
-Use the full path to it and use that path instead.
+Save the key somewhere outside the repository — `~/.ssh/` is a good home — and
+use that full path in the commands below.
 
 ### Step 2 — Set the permissions 
 
