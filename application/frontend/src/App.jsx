@@ -18,6 +18,7 @@ import ConversionResultsPage from "./pages/ConversionResultsPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import LoadingPage from "./pages/LoadingPage.jsx";
+import ComparePage from "./pages/ComparePage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import FaqPage from "./pages/FaqPage.jsx";
 import FeaturesPage from "./pages/FeaturesPage.jsx";
@@ -107,6 +108,7 @@ export default function App() {
             />
             {/* Informational pages stay public: the landing page and the
                 footer link to them before anyone has signed in. */}
+            <Route path="/app/Compare" element={<ComparePage />} />
             <Route path="/app/About" element={<AboutPage />} />
             <Route path="/app/FAQ" element={<FaqPage />} />
             <Route path="/app/Features" element={<FeaturesPage />} />

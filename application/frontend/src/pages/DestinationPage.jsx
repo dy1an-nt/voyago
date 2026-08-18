@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AppNavbar from "../components/AppNavbar.jsx";
 import StepBar from "../components/StepBar.jsx";
 import Button from "../components/Button.jsx";
@@ -11,22 +11,10 @@ import {
     fetchPopularDestinations,
 } from "../api/client.js";
 import { normalizeDestinationName, truncateToSentences } from "../utils/text.js";
+import { describeAdvisory } from "../lib/destinations.js";
 
 const SUMMARY_MAX_CHARS = 170;
 const NOTES_MAX_CHARS = 110;
-
-const ADVISORY_LABELS = {
-    1: "Exercise Normal Precautions",
-    2: "Exercise Increased Caution",
-    3: "Reconsider Travel",
-    4: "Do Not Travel",
-};
-
-function describeAdvisory(level) {
-    return ADVISORY_LABELS[level]
-        ? `U.S. Department of State — Level ${level}: ${ADVISORY_LABELS[level]}`
-        : "U.S. Department of State advisory not applicable.";
-}
 
 function findExactDestination(value, destinations) {
     const normalizedValue = normalizeDestinationName(value);
@@ -368,6 +356,12 @@ export default function DestinationPage() {
                             NEXT
                         </Button>
                     </div>
+
+                    <p className="mt-4 text-sm">
+                        <Link to="/app/Compare" className="font-bold text-teal hover:text-white">
+                            Compare destinations side by side
+                        </Link>
+                    </p>
 
                     <StepBar current="destination" />
                 </section>

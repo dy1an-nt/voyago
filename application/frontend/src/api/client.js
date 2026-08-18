@@ -68,12 +68,12 @@ function cacheDestinationSummary(cacheKey, result) {
 // Falls back to the last successfully fetched summary for this destination
 // when the API is unreachable, so a backend outage doesn't blank the page
 // for destinations the user already viewed this session.
-export async function fetchDestinationSummary(name) {
+export async function fetchDestinationSummary(name, { signal } = {}) {
     const cacheKey = name.trim().toLowerCase();
 
     let response;
     try {
-        response = await fetch(`${API_BASE_URL}/destinations/summary?name=${encodeURIComponent(name)}`);
+        response = await fetch(`${API_BASE_URL}/destinations/summary?name=${encodeURIComponent(name)}`, { signal });
     } catch (error) {
         const cached = readSummaryCache()[cacheKey];
         if (cached) return { ...cached, stale: true };
@@ -95,13 +95,13 @@ export async function fetchDestinationSummary(name) {
     return data.result;
 }
 
-export async function fetchDestinationReadiness(name, homeCurrencyCode) {
+export async function fetchDestinationReadiness(name, homeCurrencyCode, { signal } = {}) {
     const params = new URLSearchParams({ name });
     if (homeCurrencyCode) {
         params.set("homeCurrency", homeCurrencyCode);
     }
 
-    const response = await fetch(`${API_BASE_URL}/destinations/readiness?${params.toString()}`);
+    const response = await fetch(`${API_BASE_URL}/destinations/readiness?${params.toString()}`, { signal });
 
     if (response.status === 404) {
         return null;
