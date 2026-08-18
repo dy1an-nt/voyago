@@ -20,6 +20,7 @@ const sharedExpenseRoutes = require("./src/routes/sharedExpense.routes");
 const currencyRoutes = require("./src/routes/currency.routes");
 const notificationRoutes = require("./src/routes/notification.routes");
 const tripAdvisoryRoutes = require("./src/routes/tripAdvisory.routes");
+const travelerHealthRequirementRoutes = require("./src/routes/travelerHealthRequirement.routes");
 const accommodationRecommendationRoutes = require("./src/routes/accommodationRecommendation.routes");
 const { notFound, errorHandler } = require("./src/middleware/errorHandler");
 
@@ -41,6 +42,7 @@ app.use("/api/trips/:tripId/itinerary", itineraryRoutes);
 app.use("/api/trips/:tripId/budget", budgetRoutes);
 app.use("/api/trips/:tripId/recommendations", recommendationRoutes);
 app.use("/api/trips/:tripId/advisories", tripAdvisoryRoutes);
+app.use("/api/trips/:tripId/health-requirements", travelerHealthRequirementRoutes);
 app.use("/api/trips/:tripId/accommodations", accommodationRecommendationRoutes);
 app.use("/api/trips/:tripId/expenses", expenseRoutes);
 app.use("/api/trips/:tripId/expenses/:expenseId/shares", sharedExpenseRoutes);
