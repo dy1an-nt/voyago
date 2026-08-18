@@ -13,6 +13,27 @@ export async function fetchDestinationSuggestions(query) {
     return Array.isArray(data.results) ? data.results : [];
 }
 
+// Explicit, user-triggered live lookup. Unlike /destinations/search, which is
+// database-only and safe to call as the traveler types, this one reaches an
+// external geocoder — so it is never debounced or fired automatically, only in
+// response to a deliberate action. The provider failing is handled server-side
+// by degrading to seeded database results, so a 200 here is always renderable.
+export async function fetchLiveDestinations(query, { limit = 5, signal } = {}) {
+    const params = new URLSearchParams({ q: query, limit: String(limit) });
+    const response = await fetch(`${API_BASE_URL}/destinations/search/live?${params}`, { signal });
+
+    if (!response.ok) {
+        throw new Error("Live location search is unavailable right now.");
+    }
+
+    const data = await response.json();
+    return {
+        query: data.query ?? query,
+        source: data.source ?? "live",
+        results: Array.isArray(data.results) ? data.results : [],
+    };
+}
+
 export async function fetchPopularDestinations(limit = 5) {
     const response = await fetch(`${API_BASE_URL}/destinations/popular?limit=${limit}`);
 

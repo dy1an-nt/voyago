@@ -4,7 +4,12 @@ import AppNavbar from "../components/AppNavbar.jsx";
 import StepBar from "../components/StepBar.jsx";
 import Button from "../components/Button.jsx";
 import { useWizard } from "../hooks/useWizard.js";
-import { fetchDestinationSuggestions, fetchPopularDestinations, fetchDestinationSummary } from "../api/client.js";
+import {
+    fetchDestinationSuggestions,
+    fetchDestinationSummary,
+    fetchLiveDestinations,
+    fetchPopularDestinations,
+} from "../api/client.js";
 import { normalizeDestinationName, truncateToSentences } from "../utils/text.js";
 
 const SUMMARY_MAX_CHARS = 170;
@@ -40,9 +45,14 @@ export default function DestinationPage() {
     const [selected, setSelected] = useState(null);
     const [summary, setSummary] = useState(null);
     const [spinning, setSpinning] = useState(false);
+    // Ids that came back from the live geocoder, so those rows can be marked and
+    // the OpenStreetMap attribution shown only when its data is on screen.
+    const [liveIds, setLiveIds] = useState(() => new Set());
+    const [live, setLive] = useState({ status: "idle", message: "", source: null });
 
     const searchRef = useRef(null);
     const debounceRef = useRef(null);
+    const liveRequestRef = useRef(null);
 
     // Arriving from the navbar / home page search carries the query as ?q=.
     useEffect(() => {
@@ -76,6 +86,9 @@ export default function DestinationPage() {
         setSelected(null);
         setValidation("");
         clearTimeout(debounceRef.current);
+        // The live results belonged to the previous query.
+        setLiveIds(new Set());
+        setLive({ status: "idle", message: "", source: null });
 
         if (value.trim().length < 1) {
             setShowSuggestions(false);
@@ -94,6 +107,51 @@ export default function DestinationPage() {
                 setValidation("Could not load suggestions. Please make sure the backend is running.");
             }
         }, 250);
+    }
+
+    // Deliberate, user-triggered only: this is the one path that reaches an
+    // external geocoder, so it never runs from typing.
+    async function handleLiveSearch() {
+        const value = query.trim();
+        if (!value) {
+            setValidation("Enter a place name before searching live locations.");
+            searchRef.current?.focus();
+            return;
+        }
+
+        liveRequestRef.current?.abort();
+        const controller = new AbortController();
+        liveRequestRef.current = controller;
+        setLive({ status: "loading", message: "", source: null });
+
+        try {
+            const { results, source } = await fetchLiveDestinations(value, { limit: 5, signal: controller.signal });
+
+            // Merge on destinationId: the same place must not appear twice
+            // because it was both seeded locally and returned live. Local order
+            // is preserved and the server's newer copy wins on a collision.
+            const merged = new Map(suggestions.map((item) => [item.destinationId, item]));
+            const freshIds = new Set();
+            for (const result of results) {
+                if (!merged.has(result.destinationId)) freshIds.add(result.destinationId);
+                merged.set(result.destinationId, result);
+            }
+
+            setSuggestions([...merged.values()]);
+            setSuggestionsHeader("");
+            setShowSuggestions(merged.size > 0);
+            setLiveIds(new Set(results.map((result) => result.destinationId)));
+            setLive({
+                status: "done",
+                source,
+                message: results.length
+                    ? `${results.length} live ${results.length === 1 ? "match" : "matches"}${freshIds.size ? `, ${freshIds.size} new` : ""}.`
+                    : "No live locations matched that search.",
+            });
+        } catch (error) {
+            if (error?.name === "AbortError") return;
+            setLive({ status: "error", source: null, message: error.message || "Live location search is unavailable right now." });
+        }
     }
 
     function chooseDestination(destinationRecord, closeSuggestions = true) {
@@ -224,6 +282,11 @@ export default function DestinationPage() {
                             value={query}
                             onChange={handleQueryChange}
                             onBlur={handleBlur}
+                            onKeyDown={(event) => {
+                                if (event.key !== "Enter") return;
+                                event.preventDefault();
+                                handleLiveSearch();
+                            }}
                             placeholder="Enter Destination"
                             autoComplete="off"
                             className="h-12 w-full rounded-[9px] border border-white/50 bg-input-bg px-3.5 text-[15px] text-white outline-none placeholder:text-white/60 focus:border-teal focus:shadow-focus"
@@ -240,7 +303,14 @@ export default function DestinationPage() {
                                             onClick={() => chooseDestination(suggestion)}
                                             className="flex w-full flex-col items-start px-3.5 py-2 text-left hover:bg-white/10"
                                         >
-                                            <span className="text-sm font-bold text-white">{suggestion.name}</span>
+                                            <span className="flex items-center gap-2 text-sm font-bold text-white">
+                                                {suggestion.name}
+                                                {liveIds.has(suggestion.destinationId) && (
+                                                    <span className="rounded-full bg-teal/20 px-2 py-0.5 text-[10px] font-bold uppercase text-teal">
+                                                        Live
+                                                    </span>
+                                                )}
+                                            </span>
                                             <span className="text-xs text-white/60">
                                                 {[suggestion.locationName, suggestion.countryName].filter(Boolean).join(", ")}
                                             </span>
@@ -251,6 +321,44 @@ export default function DestinationPage() {
                         )}
                     </div>
                     {validation && <p className="mt-2 text-xs text-danger-text">{validation}</p>}
+
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={handleLiveSearch}
+                            disabled={live.status === "loading"}
+                            className="rounded-xl border border-white/45 px-4 py-2 text-sm font-bold text-teal hover:border-teal disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <i className="fa-solid fa-globe" aria-hidden="true" />{" "}
+                            {live.status === "loading" ? "Searching live locations…" : "Search live locations"}
+                        </button>
+                        {live.status === "done" && (
+                            <span className="text-xs text-white/60">
+                                {live.message}
+                                {live.source === "cache" && " (from a recent lookup)"}
+                            </span>
+                        )}
+                        {live.status === "error" && (
+                            <span className="text-xs text-danger-text" role="alert">{live.message}</span>
+                        )}
+                    </div>
+
+                    {/* Required wherever geocoded results are shown: they are
+                        derived from OpenStreetMap data. */}
+                    {liveIds.size > 0 && (
+                        <p className="mt-2 text-xs text-white/50">
+                            Live location results ©{" "}
+                            <a
+                                href="https://www.openstreetmap.org/copyright"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline hover:text-teal"
+                            >
+                                OpenStreetMap
+                            </a>{" "}
+                            contributors.
+                        </p>
+                    )}
 
                     <div className="mt-4 flex items-center justify-between gap-4">
                         <Button type="button" variant="secondary" onClick={handleViewSummary}>
