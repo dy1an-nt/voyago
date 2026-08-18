@@ -26,6 +26,28 @@ const COLUMN_MAP = {
   poiId: "poi_id",
 };
 
+const TRANSPORT_SPEED_KMH = {
+  Walking: 4.8,
+  Car: 45,
+  Plane: 700,
+};
+
+function distanceKm(from, to) {
+  const toRadians = (degrees) => degrees * Math.PI / 180;
+  const earthRadiusKm = 6371;
+  const dLat = toRadians(to.latitude - from.latitude);
+  const dLon = toRadians(to.longitude - from.longitude);
+  const lat1 = toRadians(from.latitude);
+  const lat2 = toRadians(to.latitude);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function estimateTravelTimeMinutes(from, to, mode) {
+  const travelMinutes = Math.ceil(distanceKm(from, to) / TRANSPORT_SPEED_KMH[mode] * 60);
+  return mode === "Plane" ? travelMinutes + 120 : Math.max(1, travelMinutes);
+}
+
 async function getById(tripId, itemId) {
   const [rows] = await pool.execute(
     `SELECT ${SELECT_FIELDS}
@@ -68,6 +90,66 @@ async function assertPoiForTrip(tripId, item, dbPool = pool) {
     throw new AppError(400, "poiId does not belong to destinationId");
   }
   return { ...item, destinationId: poi.destinationId };
+}
+
+async function getItemWithCoordinates(tripId, itemId, dbPool = pool) {
+  const [rows] = await dbPool.execute(
+    `SELECT ii.itinerary_item_id AS itineraryItemId, ii.name, ii.day_number AS dayNumber,
+            ii.destination_id AS destinationId, ii.end_datetime AS endDatetime,
+            COALESCE(p.latitude, d.latitude) AS latitude,
+            COALESCE(p.longitude, d.longitude) AS longitude
+     FROM ItineraryItem ii
+     LEFT JOIN PointOfInterest p ON p.poi_id = ii.poi_id
+     LEFT JOIN Destination d ON d.destination_id = ii.destination_id
+     WHERE ii.trip_id = ? AND ii.itinerary_item_id = ?`,
+    [tripId, itemId]
+  );
+  const item = rows[0];
+  if (!item) throw new AppError(404, "Itinerary item not found");
+  if (item.latitude == null || item.longitude == null) {
+    throw new AppError(409, "Both itinerary items need coordinates to estimate travel time");
+  }
+  return { ...item, latitude: Number(item.latitude), longitude: Number(item.longitude) };
+}
+
+function addMinutes(value, minutes) {
+  if (!value) return null;
+  const date = value instanceof Date ? new Date(value) : new Date(String(value).replace(" ", "T") + "Z");
+  if (Number.isNaN(date.getTime())) return null;
+  date.setUTCMinutes(date.getUTCMinutes() + minutes);
+  return date.toISOString().slice(0, 19).replace("T", " ");
+}
+
+async function createTravelSegment(tripId, fromItemId, toItemId, mode, deps = {}) {
+  const dbPool = deps.dbPool || pool;
+  const insert = deps.insert || insertItem;
+  const from = await getItemWithCoordinates(tripId, fromItemId, dbPool);
+  const to = await getItemWithCoordinates(tripId, toItemId, dbPool);
+  if (from.itineraryItemId === to.itineraryItemId) {
+    throw new AppError(400, "fromItemId and toItemId must be different");
+  }
+  if (from.dayNumber != null && to.dayNumber != null && Number(from.dayNumber) !== Number(to.dayNumber)) {
+    throw new AppError(400, "Travel segments must connect items on the same day");
+  }
+
+  const travelTimeMinutes = estimateTravelTimeMinutes(from, to, mode);
+  const startDatetime = from.endDatetime || null;
+  const item = {
+    destinationId: to.destinationId,
+    poiId: null,
+    name: mode,
+    itemType: "Transportation",
+    description: `Travel from ${from.name} to ${to.name}`,
+    startDatetime,
+    endDatetime: addMinutes(startDatetime, travelTimeMinutes),
+    dayNumber: to.dayNumber || from.dayNumber || null,
+    locationName: `${from.name} to ${to.name}`.slice(0, 100),
+    address: null,
+    travelTimeMinutes,
+    flightDetails: null,
+  };
+  const itemId = await insert(null, tripId, item);
+  return deps.getById ? deps.getById(tripId, itemId) : getById(tripId, itemId);
 }
 
 // Accepts an optional connection so trip creation can insert items inside
@@ -164,4 +246,18 @@ async function remove(tripId, itemId) {
   }
 }
 
-module.exports = { getById, listForTrip, assertPoiForTrip, insertItem, create, createMany, update, remove };
+module.exports = {
+  TRANSPORT_SPEED_KMH,
+  distanceKm,
+  estimateTravelTimeMinutes,
+  getById,
+  listForTrip,
+  assertPoiForTrip,
+  getItemWithCoordinates,
+  createTravelSegment,
+  insertItem,
+  create,
+  createMany,
+  update,
+  remove,
+};
