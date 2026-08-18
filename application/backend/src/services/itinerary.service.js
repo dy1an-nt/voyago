@@ -52,9 +52,28 @@ async function listForTrip(tripId) {
   return rows;
 }
 
+async function assertPoiForTrip(tripId, item, dbPool = pool) {
+  if (item.poiId == null) return item;
+  const [rows] = await dbPool.execute(
+    `SELECT p.destination_id AS destinationId
+     FROM PointOfInterest p
+     JOIN TripDestination td ON td.destination_id = p.destination_id
+     WHERE p.poi_id = ? AND td.trip_id = ?
+     LIMIT 1`,
+    [item.poiId, tripId]
+  );
+  const poi = rows[0];
+  if (!poi) throw new AppError(400, "poiId must belong to a destination on this trip");
+  if (item.destinationId != null && Number(item.destinationId) !== Number(poi.destinationId)) {
+    throw new AppError(400, "poiId does not belong to destinationId");
+  }
+  return { ...item, destinationId: poi.destinationId };
+}
+
 // Accepts an optional connection so trip creation can insert items inside
 // its transaction; falls back to the pool for standalone inserts.
 async function insertItem(conn, tripId, item) {
+  const validatedItem = await assertPoiForTrip(tripId, item, conn ?? pool);
   const [result] = await (conn ?? pool).execute(
     `INSERT INTO ItineraryItem
        (trip_id, destination_id, poi_id, name, item_type, description,
@@ -63,18 +82,18 @@ async function insertItem(conn, tripId, item) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       tripId,
-      item.destinationId,
-      item.poiId,
-      item.name,
-      item.itemType,
-      item.description,
-      item.startDatetime,
-      item.endDatetime,
-      item.dayNumber,
-      item.locationName,
-      item.address,
-      item.travelTimeMinutes,
-      item.flightDetails,
+      validatedItem.destinationId,
+      validatedItem.poiId,
+      validatedItem.name,
+      validatedItem.itemType,
+      validatedItem.description,
+      validatedItem.startDatetime,
+      validatedItem.endDatetime,
+      validatedItem.dayNumber,
+      validatedItem.locationName,
+      validatedItem.address,
+      validatedItem.travelTimeMinutes,
+      validatedItem.flightDetails,
     ]
   );
   return result.insertId;
@@ -106,6 +125,12 @@ async function createMany(tripId, items) {
 }
 
 async function update(tripId, itemId, patch) {
+  if (patch.poiId !== undefined || patch.destinationId !== undefined) {
+    const current = await getById(tripId, itemId);
+    if (!current) throw new AppError(404, "Itinerary item not found");
+    const validated = await assertPoiForTrip(tripId, { ...current, ...patch });
+    patch = { ...patch, destinationId: validated.destinationId };
+  }
   const fields = Object.keys(patch).filter((key) => COLUMN_MAP[key]);
   if (fields.length === 0) {
     throw new AppError(400, "No editable fields provided");
@@ -139,4 +164,4 @@ async function remove(tripId, itemId) {
   }
 }
 
-module.exports = { getById, listForTrip, insertItem, create, createMany, update, remove };
+module.exports = { getById, listForTrip, assertPoiForTrip, insertItem, create, createMany, update, remove };

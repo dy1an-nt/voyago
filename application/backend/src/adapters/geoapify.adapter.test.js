@@ -77,3 +77,48 @@ test("getStaticMap maps provider and content failures to 502", async () => {
   });
   await assert.rejects(() => invalid.getStaticMap({ latitude: 0, longitude: 0, zoom: 2, width: 400, height: 300 }), /invalid image/);
 });
+
+test("searchNearbyPlaces requests a bounded circle and normalizes place categories", async () => {
+  let requestedUrl;
+  const adapter = createGeoapifyAdapter({
+    apiKey: "places-key",
+    fetchImpl: async (url) => {
+      requestedUrl = new URL(url);
+      return {
+        ok: true,
+        json: async () => ({
+          features: [{
+            geometry: { coordinates: [2.2945, 48.8584] },
+            properties: {
+              place_id: "eiffel-id",
+              name: "Eiffel Tower",
+              formatted: "5 Avenue Anatole France, Paris",
+              categories: ["tourism.attraction", "heritage"],
+            },
+          }],
+        }),
+      };
+    },
+  });
+
+  const result = await adapter.searchNearbyPlaces({
+    latitude: 48.8566,
+    longitude: 2.3522,
+    categories: ["tourism.attraction", "catering.restaurant"],
+    radius: 5000,
+    limit: 12,
+  });
+
+  assert.equal(requestedUrl.pathname, "/v2/places");
+  assert.equal(requestedUrl.searchParams.get("filter"), "circle:2.3522,48.8566,5000");
+  assert.equal(requestedUrl.searchParams.get("limit"), "12");
+  assert.deepEqual(result, [{
+    providerPlaceId: "eiffel-id",
+    name: "Eiffel Tower",
+    poiType: "Attraction",
+    description: "tourism.attraction, heritage",
+    address: "5 Avenue Anatole France, Paris",
+    latitude: 48.8584,
+    longitude: 2.2945,
+  }]);
+});

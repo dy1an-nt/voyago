@@ -24,6 +24,7 @@ const travelerHealthRequirementRoutes = require("./src/routes/travelerHealthRequ
 const packingItemRoutes = require("./src/routes/packingItem.routes");
 const accommodationRecommendationRoutes = require("./src/routes/accommodationRecommendation.routes");
 const mapRoutes = require("./src/routes/map.routes");
+const pointOfInterestRoutes = require("./src/routes/pointOfInterest.routes");
 const { notFound, errorHandler } = require("./src/middleware/errorHandler");
 
 const app = express();
@@ -36,6 +37,7 @@ app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/travelers", travelerRoutes);
 app.use("/api/destinations", destinationRoutes);
+app.use("/api/destinations/:destinationId/places", pointOfInterestRoutes);
 app.use("/api/flights", flightsRoutes);
 app.use("/api/trips", tripRoutes);
 app.use("/api/trips/:tripId/destinations", tripDestinationRoutes);
