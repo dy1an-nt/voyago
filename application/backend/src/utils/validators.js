@@ -252,6 +252,41 @@ function parseSharedExpenseFields(body, { partial = false } = {}) {
   return out;
 }
 
+// partial=false (create): requires name; category defaults to Other and
+// isPacked defaults to false. partial=true (patch): validates only supplied fields.
+function parsePackingItemFields(body, { partial = false } = {}) {
+  const src = body ?? {};
+  const out = {};
+  const has = (key) => src[key] !== undefined;
+
+  if (!partial || has("name")) {
+    if (!isNonEmptyString(src.name)) throw new AppError(400, "name is required");
+    if (src.name.trim().length > 100) {
+      throw new AppError(400, "name must be 100 characters or fewer");
+    }
+    out.name = src.name.trim();
+  }
+
+  if (!partial || has("category")) {
+    const category = has("category") ? src.category : "Other";
+    if (!isNonEmptyString(category)) throw new AppError(400, "category must be a non-empty string");
+    if (category.trim().length > 50) {
+      throw new AppError(400, "category must be 50 characters or fewer");
+    }
+    out.category = category.trim();
+  }
+
+  if (!partial || has("isPacked")) {
+    const isPacked = has("isPacked") ? src.isPacked : false;
+    if (typeof isPacked !== "boolean") {
+      throw new AppError(400, "isPacked must be a boolean");
+    }
+    out.isPacked = isPacked;
+  }
+
+  return out;
+}
+
 module.exports = {
   ITINERARY_ITEM_TYPES,
   EXPENSE_STATUSES,
@@ -267,4 +302,5 @@ module.exports = {
   parseBudgetFields,
   parseExpenseFields,
   parseSharedExpenseFields,
+  parsePackingItemFields,
 };
