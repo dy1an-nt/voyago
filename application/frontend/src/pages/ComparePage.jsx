@@ -190,7 +190,11 @@ export default function ComparePage() {
                         Put up to {MAX_COMPARED} destinations side by side before choosing where to go.
                     </p>
 
-                    <div className="relative mt-6 max-w-md">
+                    {/* In normal flow, not an overlay: as an absolute dropdown
+                        this list sat on top of the first comparison column and
+                        made its source links unclickable. Capped and scrollable
+                        because /destinations/search does not limit results. */}
+                    <div className="mt-6 max-w-md">
                         <input
                             type="text"
                             value={query}
@@ -202,7 +206,7 @@ export default function ComparePage() {
                             className="h-12 w-full rounded-[9px] border border-white/50 bg-input-bg px-3.5 text-[15px] text-white outline-none placeholder:text-white/60 focus:border-teal focus:shadow-focus disabled:cursor-not-allowed disabled:opacity-50"
                         />
                         {showSuggestions && suggestions.length > 0 && (
-                            <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border border-white/20 bg-nav-bg shadow-lg">
+                            <ul className="mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-white/20 bg-nav-bg shadow-lg">
                                 {suggestions.map((suggestion) => (
                                     <li key={suggestion.destinationId}>
                                         <button

@@ -293,7 +293,7 @@ export default function DestinationPage() {
                             className="h-12 w-full rounded-[9px] border border-white/50 bg-input-bg px-3.5 text-[15px] text-white outline-none placeholder:text-white/60 focus:border-teal focus:shadow-focus"
                         />
                         {showSuggestions && suggestions.length > 0 && (
-                            <ul className="mt-1 w-full overflow-hidden rounded-md border border-white/20 bg-nav-bg shadow-lg">
+                            <ul className="mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-white/20 bg-nav-bg shadow-lg">
                                 {suggestionsHeader && (
                                     <li className="px-3.5 py-2 text-xs font-bold text-white/60">{suggestionsHeader}</li>
                                 )}
