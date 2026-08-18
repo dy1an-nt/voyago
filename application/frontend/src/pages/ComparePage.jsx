@@ -145,13 +145,22 @@ export default function ComparePage() {
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const debounceRef = useRef(null);
+    const suggestRequestRef = useRef(null);
 
-    useEffect(() => () => clearTimeout(debounceRef.current), []);
+    useEffect(
+        () => () => {
+            clearTimeout(debounceRef.current);
+            suggestRequestRef.current?.abort();
+        },
+        [],
+    );
 
     function handleQueryChange(event) {
         const value = event.target.value;
         setQuery(value);
         clearTimeout(debounceRef.current);
+        // Any lookup still in flight belongs to the previous query.
+        suggestRequestRef.current?.abort();
         if (value.trim().length < 1) {
             setSuggestions([]);
             setShowSuggestions(false);
@@ -159,11 +168,18 @@ export default function ComparePage() {
         }
         // Database-only autocomplete, same as the destination step.
         debounceRef.current = setTimeout(async () => {
+            suggestRequestRef.current?.abort();
+            const controller = new AbortController();
+            suggestRequestRef.current = controller;
             try {
-                const results = await fetchDestinationSuggestions(value.trim());
+                const results = await fetchDestinationSuggestions(value.trim(), { signal: controller.signal });
+                // Responses can land out of order; a superseded one must not
+                // repopulate the list behind a newer keystroke.
+                if (suggestRequestRef.current !== controller) return;
                 setSuggestions(results);
                 setShowSuggestions(results.length > 0);
-            } catch {
+            } catch (error) {
+                if (error?.name === "AbortError" || suggestRequestRef.current !== controller) return;
                 setSuggestions([]);
                 setShowSuggestions(false);
             }

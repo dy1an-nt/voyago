@@ -41,6 +41,7 @@ export default function DestinationPage() {
     const searchRef = useRef(null);
     const debounceRef = useRef(null);
     const liveRequestRef = useRef(null);
+    const suggestRequestRef = useRef(null);
 
     // Arriving from the navbar / home page search carries the query as ?q=.
     useEffect(() => {
@@ -48,10 +49,27 @@ export default function DestinationPage() {
         if (initialQuery) setQuery(initialQuery);
     }, []);
 
-    useEffect(() => () => liveRequestRef.current?.abort(), []);
+    useEffect(
+        () => () => {
+            liveRequestRef.current?.abort();
+            suggestRequestRef.current?.abort();
+        },
+        [],
+    );
 
-    async function loadSuggestions(value) {
-        const results = await fetchDestinationSuggestions(value);
+    function startSuggestionRequest() {
+        suggestRequestRef.current?.abort();
+        const controller = new AbortController();
+        suggestRequestRef.current = controller;
+        return controller;
+    }
+
+    // Writes results only while this lookup is still the current one. Responses
+    // can land out of order, so without the identity check a slow early request
+    // repopulates the list behind a newer keystroke.
+    async function loadSuggestions(value, controller) {
+        const results = await fetchDestinationSuggestions(value, { signal: controller.signal });
+        if (suggestRequestRef.current !== controller) return results;
         if (results.length > 0) {
             setSuggestions(results);
             setSuggestionsHeader("");
@@ -60,10 +78,12 @@ export default function DestinationPage() {
         }
         let popular = [];
         try {
-            popular = await fetchPopularDestinations();
-        } catch {
+            popular = await fetchPopularDestinations(5, { signal: controller.signal });
+        } catch (error) {
+            if (error?.name === "AbortError") throw error;
             popular = [];
         }
+        if (suggestRequestRef.current !== controller) return popular;
         setSuggestions(popular);
         setSuggestionsHeader(popular.length ? `No matches for "${value}" — popular destinations:` : "");
         setShowSuggestions(popular.length > 0);
@@ -81,6 +101,7 @@ export default function DestinationPage() {
         // check below, so a late response cannot repopulate the list.
         liveRequestRef.current?.abort();
         liveRequestRef.current = null;
+        suggestRequestRef.current?.abort();
         setLiveIds(new Set());
         setLive({ status: "idle", message: "", source: null });
 
@@ -91,11 +112,14 @@ export default function DestinationPage() {
         }
 
         debounceRef.current = setTimeout(async () => {
+            const controller = startSuggestionRequest();
             try {
-                const results = await loadSuggestions(value.trim());
+                const results = await loadSuggestions(value.trim(), controller);
+                if (suggestRequestRef.current !== controller) return;
                 const exact = findExactDestination(value.trim(), results);
                 if (exact) chooseDestination(exact, false);
-            } catch {
+            } catch (error) {
+                if (error?.name === "AbortError" || suggestRequestRef.current !== controller) return;
                 setShowSuggestions(false);
                 setSuggestions([]);
                 setValidation("Could not load suggestions. Please make sure the backend is running.");
@@ -175,8 +199,10 @@ export default function DestinationPage() {
             navigate("/app/Budget");
             return;
         }
+        const controller = startSuggestionRequest();
         try {
-            const results = await loadSuggestions(query.trim());
+            const results = await loadSuggestions(query.trim(), controller);
+            if (suggestRequestRef.current !== controller) return;
             const exact = findExactDestination(query.trim(), results);
             if (exact) {
                 chooseDestination(exact);
@@ -184,7 +210,8 @@ export default function DestinationPage() {
                 return;
             }
             setValidation("Please choose a destination from the database suggestions.");
-        } catch {
+        } catch (error) {
+            if (error?.name === "AbortError" || suggestRequestRef.current !== controller) return;
             setValidation("Could not connect to the destination database. Please make sure the backend is running.");
         }
     }

@@ -19,8 +19,8 @@ async function apiFetch(input, init) {
     }
 }
 
-export async function fetchDestinationSuggestions(query) {
-    const response = await apiFetch(`${API_BASE_URL}/destinations/search?q=${encodeURIComponent(query)}`);
+export async function fetchDestinationSuggestions(query, { signal } = {}) {
+    const response = await apiFetch(`${API_BASE_URL}/destinations/search?q=${encodeURIComponent(query)}`, { signal });
 
     if (!response.ok) {
         throw new Error("Destination search request failed.");
@@ -51,8 +51,8 @@ export async function fetchLiveDestinations(query, { limit = 5, signal } = {}) {
     };
 }
 
-export async function fetchPopularDestinations(limit = 5) {
-    const response = await apiFetch(`${API_BASE_URL}/destinations/popular?limit=${limit}`);
+export async function fetchPopularDestinations(limit = 5, { signal } = {}) {
+    const response = await apiFetch(`${API_BASE_URL}/destinations/popular?limit=${limit}`, { signal });
 
     if (!response.ok) {
         throw new Error("Popular destinations request failed.");
