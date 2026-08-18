@@ -2,8 +2,25 @@ export const API_BASE_URL = (window.location.hostname === "localhost" || window.
     ? "http://localhost:3000/api"
     : "/api";
 
+// A network-level failure (backend down, offline, DNS, CORS) rejects with the
+// browser's own wording — "Failed to fetch" in Chrome, "Load failed" in Safari —
+// which then renders verbatim to the traveler. Every request goes through here so
+// one message covers every page. Aborts are rethrown untouched: callers tell a
+// cancelled request from a real failure by `error.name === "AbortError"`.
+async function apiFetch(input, init) {
+    try {
+        return await fetch(input, init);
+    } catch (error) {
+        if (error?.name === "AbortError") throw error;
+        const networkError = new Error("Can't reach VoyaGo right now. Check your connection and try again.");
+        networkError.name = "NetworkError";
+        networkError.cause = error;
+        throw networkError;
+    }
+}
+
 export async function fetchDestinationSuggestions(query) {
-    const response = await fetch(`${API_BASE_URL}/destinations/search?q=${encodeURIComponent(query)}`);
+    const response = await apiFetch(`${API_BASE_URL}/destinations/search?q=${encodeURIComponent(query)}`);
 
     if (!response.ok) {
         throw new Error("Destination search request failed.");
@@ -20,7 +37,7 @@ export async function fetchDestinationSuggestions(query) {
 // by degrading to seeded database results, so a 200 here is always renderable.
 export async function fetchLiveDestinations(query, { limit = 5, signal } = {}) {
     const params = new URLSearchParams({ q: query, limit: String(limit) });
-    const response = await fetch(`${API_BASE_URL}/destinations/search/live?${params}`, { signal });
+    const response = await apiFetch(`${API_BASE_URL}/destinations/search/live?${params}`, { signal });
 
     if (!response.ok) {
         throw new Error("Live location search is unavailable right now.");
@@ -35,7 +52,7 @@ export async function fetchLiveDestinations(query, { limit = 5, signal } = {}) {
 }
 
 export async function fetchPopularDestinations(limit = 5) {
-    const response = await fetch(`${API_BASE_URL}/destinations/popular?limit=${limit}`);
+    const response = await apiFetch(`${API_BASE_URL}/destinations/popular?limit=${limit}`);
 
     if (!response.ok) {
         throw new Error("Popular destinations request failed.");
@@ -73,7 +90,7 @@ export async function fetchDestinationSummary(name, { signal } = {}) {
 
     let response;
     try {
-        response = await fetch(`${API_BASE_URL}/destinations/summary?name=${encodeURIComponent(name)}`, { signal });
+        response = await apiFetch(`${API_BASE_URL}/destinations/summary?name=${encodeURIComponent(name)}`, { signal });
     } catch (error) {
         const cached = readSummaryCache()[cacheKey];
         if (cached) return { ...cached, stale: true };
@@ -101,7 +118,7 @@ export async function fetchDestinationReadiness(name, homeCurrencyCode, { signal
         params.set("homeCurrency", homeCurrencyCode);
     }
 
-    const response = await fetch(`${API_BASE_URL}/destinations/readiness?${params.toString()}`, { signal });
+    const response = await apiFetch(`${API_BASE_URL}/destinations/readiness?${params.toString()}`, { signal });
 
     if (response.status === 404) {
         return null;
@@ -117,7 +134,7 @@ export async function fetchDestinationReadiness(name, homeCurrencyCode, { signal
 
 export async function convertCurrency(amount, from, to, { signal } = {}) {
     const params = new URLSearchParams({ amount, from, to });
-    const response = await fetch(`${API_BASE_URL}/currency/convert?${params.toString()}`, { signal });
+    const response = await apiFetch(`${API_BASE_URL}/currency/convert?${params.toString()}`, { signal });
 
     if (!response.ok) {
         throw new Error("Currency conversion request failed.");
@@ -128,7 +145,7 @@ export async function convertCurrency(amount, from, to, { signal } = {}) {
 }
 
 export async function fetchCurrencies({ signal } = {}) {
-    const response = await fetch(`${API_BASE_URL}/currency`, { signal });
+    const response = await apiFetch(`${API_BASE_URL}/currency`, { signal });
 
     if (!response.ok) {
         throw new Error("Currency list request failed.");
@@ -139,7 +156,7 @@ export async function fetchCurrencies({ signal } = {}) {
 }
 
 export async function registerAccount({ name, email, username, password }) {
-    const response = await fetch(API_BASE_URL + "/auth/register", {
+    const response = await apiFetch(API_BASE_URL + "/auth/register", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -153,7 +170,7 @@ export async function registerAccount({ name, email, username, password }) {
 
 export async function createTrip({ name, description, startDate, endDate, destinationId }) {
     const token = localStorage.getItem("token");
-    const response = await fetch(`${API_BASE_URL}/trips`, {
+    const response = await apiFetch(`${API_BASE_URL}/trips`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -167,7 +184,7 @@ export async function createTrip({ name, description, startDate, endDate, destin
 }
 
 export async function loginAccount({ email, password }) {
-    const response = await fetch(API_BASE_URL + "/auth/login", {
+    const response = await apiFetch(API_BASE_URL + "/auth/login", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -194,7 +211,7 @@ async function authenticatedRequest(path, { method = "GET", body, signal } = {})
         throw error;
     }
 
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await apiFetch(`${API_BASE_URL}${path}`, {
         method,
         signal,
         headers: {
@@ -330,7 +347,7 @@ export async function fetchRoundTripFlight({ origin, destination, departDate, re
         market: "US",
         locale: "en-US",
     });
-    const response = await fetch(`${API_BASE_URL}/flights/round-trip?${params}`, { signal });
+    const response = await apiFetch(`${API_BASE_URL}/flights/round-trip?${params}`, { signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
         const error = new Error(extractApiError(data, "Live round-trip flights are unavailable for this route."));
