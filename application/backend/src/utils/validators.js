@@ -3,6 +3,7 @@ const AppError = require("./AppError");
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/;
 const CURRENCY_CODE_RE = /^[A-Z]{3}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Must match the ItineraryItem.item_type ENUM in schema.sql
 const ITINERARY_ITEM_TYPES = [
@@ -287,6 +288,55 @@ function parsePackingItemFields(body, { partial = false } = {}) {
   return out;
 }
 
+// PATCH /travelers/me accepts any subset of these fields. Home country and
+// currency may be null so a traveler can clear a previously saved preference.
+function parseTravelerProfileFields(body) {
+  const src = body ?? {};
+  const out = {};
+
+  if (src.name !== undefined) {
+    if (!isNonEmptyString(src.name)) {
+      throw new AppError(400, "name must be a non-empty string");
+    }
+    if (src.name.trim().length > 45) {
+      throw new AppError(400, "name must be 45 characters or fewer");
+    }
+    out.name = src.name.trim();
+  }
+
+  if (src.email !== undefined) {
+    if (typeof src.email !== "string" || !EMAIL_RE.test(src.email.trim())) {
+      throw new AppError(400, "email must be a valid email address");
+    }
+    if (src.email.trim().length > 100) {
+      throw new AppError(400, "email must be 100 characters or fewer");
+    }
+    out.email = src.email.trim().toLowerCase();
+  }
+
+  if (src.homeCountryId !== undefined) {
+    out.homeCountryId =
+      src.homeCountryId === null ? null : parsePositiveInt(src.homeCountryId, "homeCountryId");
+  }
+
+  if (src.homeCurrencyCode !== undefined) {
+    if (src.homeCurrencyCode === null) {
+      out.homeCurrencyCode = null;
+    } else {
+      const currencyCode =
+        typeof src.homeCurrencyCode === "string"
+          ? src.homeCurrencyCode.trim().toUpperCase()
+          : src.homeCurrencyCode;
+      if (!isValidCurrencyCode(currencyCode)) {
+        throw new AppError(400, "homeCurrencyCode must be a 3-letter ISO 4217 code or null");
+      }
+      out.homeCurrencyCode = currencyCode;
+    }
+  }
+
+  return out;
+}
+
 module.exports = {
   ITINERARY_ITEM_TYPES,
   EXPENSE_STATUSES,
@@ -303,4 +353,5 @@ module.exports = {
   parseExpenseFields,
   parseSharedExpenseFields,
   parsePackingItemFields,
+  parseTravelerProfileFields,
 };
