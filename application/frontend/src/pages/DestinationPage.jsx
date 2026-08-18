@@ -48,6 +48,8 @@ export default function DestinationPage() {
         if (initialQuery) setQuery(initialQuery);
     }, []);
 
+    useEffect(() => () => liveRequestRef.current?.abort(), []);
+
     async function loadSuggestions(value) {
         const results = await fetchDestinationSuggestions(value);
         if (results.length > 0) {
@@ -74,7 +76,11 @@ export default function DestinationPage() {
         setSelected(null);
         setValidation("");
         clearTimeout(debounceRef.current);
-        // The live results belonged to the previous query.
+        // The live results — and any lookup still in flight — belong to the
+        // previous query. Aborting also invalidates the controller identity
+        // check below, so a late response cannot repopulate the list.
+        liveRequestRef.current?.abort();
+        liveRequestRef.current = null;
         setLiveIds(new Set());
         setLive({ status: "idle", message: "", source: null });
 
@@ -114,6 +120,8 @@ export default function DestinationPage() {
 
         try {
             const { results, source } = await fetchLiveDestinations(value, { limit: 5, signal: controller.signal });
+            // A newer search, or a change to the query, superseded this one.
+            if (liveRequestRef.current !== controller) return;
 
             // Merge on destinationId: the same place must not appear twice
             // because it was both seeded locally and returned live. Local order
@@ -137,7 +145,7 @@ export default function DestinationPage() {
                     : "No live locations matched that search.",
             });
         } catch (error) {
-            if (error?.name === "AbortError") return;
+            if (error?.name === "AbortError" || liveRequestRef.current !== controller) return;
             setLive({ status: "error", source: null, message: error.message || "Live location search is unavailable right now." });
         }
     }
@@ -263,7 +271,12 @@ export default function DestinationPage() {
                         </article>
                     </div>
 
-                    <div className="relative mt-6">
+                    {/* Deliberately in normal flow rather than absolutely
+                        positioned: as an overlay this list covered the
+                        "Search live locations" button, so a pointer click
+                        aimed at the button selected the first suggestion
+                        instead. Pushing the actions down cannot do that. */}
+                    <div className="mt-6">
                         <input
                             ref={searchRef}
                             type="text"
@@ -280,7 +293,7 @@ export default function DestinationPage() {
                             className="h-12 w-full rounded-[9px] border border-white/50 bg-input-bg px-3.5 text-[15px] text-white outline-none placeholder:text-white/60 focus:border-teal focus:shadow-focus"
                         />
                         {showSuggestions && suggestions.length > 0 && (
-                            <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border border-white/20 bg-nav-bg shadow-lg">
+                            <ul className="mt-1 w-full overflow-hidden rounded-md border border-white/20 bg-nav-bg shadow-lg">
                                 {suggestionsHeader && (
                                     <li className="px-3.5 py-2 text-xs font-bold text-white/60">{suggestionsHeader}</li>
                                 )}
