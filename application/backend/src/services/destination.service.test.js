@@ -99,6 +99,42 @@ test("getReadinessByName skips the exchange rate call when the destination alrea
   assert.deepEqual(result.currency, { code: "USD", homeCurrencyCode: "USD", exchangeRate: 1, fetchedAt: null });
 });
 
+test("getReadinessByName keeps seeded readiness data when the exchange-rate key is missing", async () => {
+  const safetyAdvisories = [{ safetyAdvisoryId: 4, advisoryTitle: "Exercise normal precautions" }];
+  const healthRequirements = [{ healthRequirementId: 8, requirementName: "Routine vaccines", isRequired: 1 }];
+
+  const result = await getReadinessByName("Tokyo", {
+    dbPool: fakeDbPool({ destinationRow: fakeDestinationRow(), safetyAdvisories, healthRequirements }),
+    nominatimAdapter: fakeNominatimAdapter(),
+    exchangeRateAdapter: {
+      async getRates() {
+        throw new Error("EXCHANGE_RATE_API_KEY is not configured");
+      },
+    },
+  });
+
+  assert.deepEqual(result.coordinates, { latitude: 35.6895, longitude: 139.6917, source: "db" });
+  assert.equal(result.currency, null);
+  assert.deepEqual(result.safetyAdvisories, safetyAdvisories);
+  assert.deepEqual(result.healthRequirements, [{ ...healthRequirements[0], isRequired: true }]);
+});
+
+test("getReadinessByName degrades only currency when the exchange-rate provider fails", async () => {
+  const result = await getReadinessByName("Tokyo", {
+    dbPool: fakeDbPool({ destinationRow: fakeDestinationRow() }),
+    nominatimAdapter: fakeNominatimAdapter(),
+    exchangeRateAdapter: {
+      async getRates() {
+        throw new Error("ExchangeRate-API responded with 503");
+      },
+    },
+  });
+
+  assert.equal(result.currency, null);
+  assert.deepEqual(result.safetyAdvisories, []);
+  assert.deepEqual(result.healthRequirements, []);
+});
+
 test("getReadinessByName returns empty safety/health arrays until those tables are seeded", async () => {
   const result = await getReadinessByName("Tokyo", {
     dbPool: fakeDbPool({ destinationRow: fakeDestinationRow(), safetyAdvisories: [], healthRequirements: [] }),

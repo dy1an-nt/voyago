@@ -143,6 +143,14 @@ async function getCurrency(destination, homeCurrencyCode, exchangeRateAdapter) {
   return { code: destination.currencyCode, homeCurrencyCode, exchangeRate: rates[destination.currencyCode] ?? null, fetchedAt };
 }
 
+async function getCurrencyOrNull(destination, homeCurrencyCode, exchangeRateAdapter) {
+  try {
+    return await getCurrency(destination, homeCurrencyCode, exchangeRateAdapter);
+  } catch (err) {
+    return null;
+  }
+}
+
 // Seeded from health_safety_seeds.sql with real CDC and State Department data.
 // Both lists can legitimately come back empty - not every country has a
 // published advisory - and the data goes stale, so keep showing sourceUrl.
@@ -193,7 +201,7 @@ async function getReadinessByName(name, deps = {}) {
 
   const [coordinates, currency, safetyAdvisories, healthRequirements] = await Promise.all([
     getCoordinates(destination, nominatimAdapter),
-    getCurrency(destination, homeCurrencyCode, exchangeRateAdapter),
+    getCurrencyOrNull(destination, homeCurrencyCode, exchangeRateAdapter),
     getSafetyAdvisories(destination.countryId, dbPool),
     getHealthRequirements(destination.countryId, dbPool),
   ]);
