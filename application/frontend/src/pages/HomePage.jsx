@@ -32,7 +32,7 @@ const QUICK_ACCESS = [
         icon: "fa-bell",
         title: "Notifications",
         body: "View shared trips, documents, and updates.",
-        href: "/Notifications.html",
+        href: "/app/Notifications",
     },
 ];
 

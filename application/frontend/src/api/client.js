@@ -283,8 +283,8 @@ export async function fetchCurrentTraveler() {
     return authenticatedRequest("/travelers/me");
 }
 
-export async function fetchNotifications() {
-    return authenticatedRequest("/notifications");
+export async function fetchNotifications({ signal } = {}) {
+    return authenticatedRequest("/notifications", { signal });
 }
 
 export async function markNotificationRead(notificationId, isRead = true) {

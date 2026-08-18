@@ -119,7 +119,7 @@ export default function DashboardPage() {
                                                 </ul>
                                             )}
                                             <a
-                                                href="/Notifications.html"
+                                                href="/app/Notifications"
                                                 className="mt-4 flex items-center gap-2 text-sm font-bold text-teal hover:text-white"
                                             >
                                                 View All Tasks <i className="fa-solid fa-arrow-right" aria-hidden="true" />
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                                         </div>
                                     )}
                                     <a
-                                        href="/Notifications.html"
+                                        href="/app/Notifications"
                                         className="mt-4 flex items-center gap-2 text-sm font-bold text-teal hover:text-white"
                                     >
                                         View All Activity <i className="fa-solid fa-arrow-right" aria-hidden="true" />

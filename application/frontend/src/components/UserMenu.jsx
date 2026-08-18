@@ -58,7 +58,7 @@ export default function UserMenu({ withLabel = false }) {
                     <a href="/Profile.html" className="rounded px-3 py-2 text-sm font-bold text-white hover:bg-white/10">
                         My Profile
                     </a>
-                    <a href="/Notifications.html" className="rounded px-3 py-2 text-sm font-bold text-white hover:bg-white/10">
+                    <a href="/app/Notifications" className="rounded px-3 py-2 text-sm font-bold text-white hover:bg-white/10">
                         Notifications
                     </a>
                     <button
