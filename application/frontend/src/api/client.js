@@ -279,8 +279,8 @@ export async function deleteExpense(tripId, expenseId) {
     return authenticatedRequest(`/trips/${tripId}/expenses/${expenseId}`, { method: "DELETE" });
 }
 
-export async function fetchCurrentTraveler() {
-    return authenticatedRequest("/travelers/me");
+export async function fetchCurrentTraveler({ signal } = {}) {
+    return authenticatedRequest("/travelers/me", { signal });
 }
 
 export async function fetchNotifications({ signal } = {}) {

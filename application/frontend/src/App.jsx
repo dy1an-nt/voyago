@@ -16,6 +16,7 @@ import CurrencyPage from "./pages/CurrencyPage.jsx";
 import CurrencySelectionPage from "./pages/CurrencySelectionPage.jsx";
 import ConversionResultsPage from "./pages/ConversionResultsPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { WizardProvider } from "./context/WizardContext.jsx";
@@ -87,6 +88,14 @@ export default function App() {
                 element={
                     <ProtectedRoute>
                         <NotificationsPage />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/app/Profile"
+                element={
+                    <ProtectedRoute>
+                        <ProfilePage />
                     </ProtectedRoute>
                 }
             />

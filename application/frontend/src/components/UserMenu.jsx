@@ -55,7 +55,7 @@ export default function UserMenu({ withLabel = false }) {
             </button>
             {open && (
                 <div className="absolute right-0 top-[calc(100%+10px)] flex w-52 flex-col gap-1 rounded-md border border-glass-border bg-nav-bg p-2 shadow-lg">
-                    <a href="/Profile.html" className="rounded px-3 py-2 text-sm font-bold text-white hover:bg-white/10">
+                    <a href="/app/Profile" className="rounded px-3 py-2 text-sm font-bold text-white hover:bg-white/10">
                         My Profile
                     </a>
                     <a href="/app/Notifications" className="rounded px-3 py-2 text-sm font-bold text-white hover:bg-white/10">
