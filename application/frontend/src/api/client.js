@@ -94,9 +94,9 @@ export async function fetchDestinationReadiness(name, homeCurrencyCode) {
     return data.result;
 }
 
-export async function convertCurrency(amount, from, to) {
+export async function convertCurrency(amount, from, to, { signal } = {}) {
     const params = new URLSearchParams({ amount, from, to });
-    const response = await fetch(`${API_BASE_URL}/currency/convert?${params.toString()}`);
+    const response = await fetch(`${API_BASE_URL}/currency/convert?${params.toString()}`, { signal });
 
     if (!response.ok) {
         throw new Error("Currency conversion request failed.");
@@ -106,8 +106,8 @@ export async function convertCurrency(amount, from, to) {
     return data.result;
 }
 
-export async function fetchCurrencies() {
-    const response = await fetch(`${API_BASE_URL}/currency`);
+export async function fetchCurrencies({ signal } = {}) {
+    const response = await fetch(`${API_BASE_URL}/currency`, { signal });
 
     if (!response.ok) {
         throw new Error("Currency list request failed.");

@@ -102,9 +102,13 @@ export default function ExpensesPage() {
                     <h1 className="font-heading text-3xl">Enter Your Expenses</h1>
                     <p className="mt-1 text-white/78">Add your estimated costs in the currency you actually paid in.</p>
                 </div>
-                <p className="text-sm text-white/70">
-                    Budget currency: <strong className="text-teal">{budget.currencyCode}</strong>
-                </p>
+                <Link
+                    to={`/app/CurrencySelection?tripId=${encodeURIComponent(tripId)}`}
+                    className="text-sm text-white/70 hover:text-white"
+                >
+                    Budget currency: <strong className="text-teal">{budget.currencyCode}</strong>{" "}
+                    <i className="fa-solid fa-right-left" aria-hidden="true" />
+                </Link>
             </header>
 
             <div className="mt-6 flex flex-col gap-8">

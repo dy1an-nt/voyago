@@ -5,7 +5,7 @@ const LINKS = [
     { key: "home", label: "Home", icon: "fa-house", href: "/app/Home", isReactRoute: true },
     { key: "dashboard", label: "Dashboard", icon: "fa-table-cells", href: "/app/Dashboard", isReactRoute: true },
     { key: "trips", label: "Trips", icon: "fa-umbrella-beach", href: "/app/Trips", isReactRoute: true },
-    { key: "currency", label: "Currency", icon: "fa-dollar-sign", href: "/Currency.html" },
+    { key: "currency", label: "Currency", icon: "fa-dollar-sign", href: "/app/Currency", isReactRoute: true },
 ];
 
 // Sends the navbar search box to the (still-legacy) destination search page,

@@ -204,7 +204,7 @@ export default function DashboardPage() {
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="/Currency.html" className="text-sm font-bold text-teal hover:text-white">
+                                            <a href="/app/Currency" className="text-sm font-bold text-teal hover:text-white">
                                                 Currency Converter
                                             </a>
                                         </li>

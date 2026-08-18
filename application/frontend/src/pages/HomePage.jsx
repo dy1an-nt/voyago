@@ -25,7 +25,7 @@ const QUICK_ACCESS = [
         icon: "fa-money-bill-transfer",
         title: "Convert Currency",
         body: "Check travel costs in another currency.",
-        href: "/Currency.html",
+        href: "/app/Currency",
     },
     {
         key: "notifications",

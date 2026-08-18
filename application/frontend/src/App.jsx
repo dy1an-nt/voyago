@@ -12,6 +12,9 @@ import InterestPage from "./pages/InterestPage.jsx";
 import OthersPage from "./pages/OthersPage.jsx";
 import ItineraryPage from "./pages/ItineraryPage.jsx";
 import ExpensesPage from "./pages/ExpensesPage.jsx";
+import CurrencyPage from "./pages/CurrencyPage.jsx";
+import CurrencySelectionPage from "./pages/CurrencySelectionPage.jsx";
+import ConversionResultsPage from "./pages/ConversionResultsPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { WizardProvider } from "./context/WizardContext.jsx";
@@ -56,6 +59,25 @@ export default function App() {
                 element={
                     <ProtectedRoute>
                         <ExpensesPage />
+                    </ProtectedRoute>
+                }
+            />
+            {/* The standalone converter uses only public currency endpoints,
+                the way Currency.html did — no session required. */}
+            <Route path="/app/Currency" element={<CurrencyPage />} />
+            <Route
+                path="/app/CurrencySelection"
+                element={
+                    <ProtectedRoute>
+                        <CurrencySelectionPage />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/app/ConversionResults"
+                element={
+                    <ProtectedRoute>
+                        <ConversionResultsPage />
                     </ProtectedRoute>
                 }
             />
