@@ -92,6 +92,10 @@ export async function fetchDestinationSummary(name, { signal } = {}) {
     try {
         response = await apiFetch(`${API_BASE_URL}/destinations/summary?name=${encodeURIComponent(name)}`, { signal });
     } catch (error) {
+        // A cancelled request is not an outage. Without this an abort resolves
+        // with cached data, so a route change can land a stale summary on the
+        // page it navigated away from.
+        if (error?.name === "AbortError") throw error;
         const cached = readSummaryCache()[cacheKey];
         if (cached) return { ...cached, stale: true };
         throw error;
