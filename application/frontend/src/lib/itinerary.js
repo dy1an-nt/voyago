@@ -6,7 +6,10 @@ export function periodFor(item) {
 }
 
 export function itemType(item) {
-    return item.itemType === "Food Stop" ? "meal" : item.itemType === "Activity" ? "activity" : "accommodation";
+    if (item.itemType === "Food Stop") return "meal";
+    if (item.itemType === "Accommodation") return "accommodation";
+    if (item.itemType === "Transportation") return "transportation";
+    return "activity";
 }
 
 // Recommendation costs are appended to the description as " Estimated cost: $X."

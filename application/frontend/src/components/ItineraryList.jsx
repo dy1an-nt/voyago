@@ -30,6 +30,9 @@ function ItemCard({ item, travelers, onRemove }) {
                 <span className="text-xs font-bold uppercase tracking-wide text-teal">{kind}</span>
                 <strong className="block">{item.name}</strong>
                 <small className="text-white/70">{description}</small>
+                {item.itemType === "Transportation" && item.travelTimeMinutes != null && (
+                    <small className="mt-1 block font-bold text-teal">{item.travelTimeMinutes} minutes</small>
+                )}
             </div>
             {removable && (
                 <b className="shrink-0 whitespace-nowrap text-right">

@@ -297,8 +297,66 @@ export async function updateItineraryItem(tripId, itemId, patch) {
     return authenticatedRequest(`/trips/${tripId}/itinerary/${itemId}`, { method: "PATCH", body: patch });
 }
 
+export async function createTravelSegment(tripId, payload) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary/travel-segments`, { method: "POST", body: payload });
+}
+
 export async function fetchTripAdvisories(tripId, { signal } = {}) {
     return authenticatedRequest(`/trips/${tripId}/advisories`, { signal });
+}
+
+export async function updateActivityWarning(tripId, warningKey, status) {
+    return authenticatedRequest(`/trips/${tripId}/advisories/warnings/${warningKey}`, {
+        method: "PATCH",
+        body: { status },
+    });
+}
+
+export async function fetchHealthRequirements(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/health-requirements`, { signal });
+}
+
+export async function updateHealthRequirement(tripId, healthRequirementId, isCompleted) {
+    return authenticatedRequest(`/trips/${tripId}/health-requirements/${healthRequirementId}`, {
+        method: "PATCH",
+        body: { isCompleted },
+    });
+}
+
+export async function fetchPackingItems(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/packing-items`, { signal });
+}
+
+export async function createPackingItem(tripId, item) {
+    return authenticatedRequest(`/trips/${tripId}/packing-items`, { method: "POST", body: item });
+}
+
+export async function updatePackingItem(tripId, itemId, patch) {
+    return authenticatedRequest(`/trips/${tripId}/packing-items/${itemId}`, { method: "PATCH", body: patch });
+}
+
+export async function deletePackingItem(tripId, itemId) {
+    return authenticatedRequest(`/trips/${tripId}/packing-items/${itemId}`, { method: "DELETE" });
+}
+
+export async function fetchDestinationPlaces(destinationId, { type = "All", live = false, signal } = {}) {
+    const params = new URLSearchParams({ type });
+    const suffix = live ? "/live" : "";
+    const response = await apiFetch(`${API_BASE_URL}/destinations/${destinationId}/places${suffix}?${params}`, { signal });
+    if (!response.ok) throw new Error(live ? "Live place search failed." : "Saved places could not be loaded.");
+    return response.json();
+}
+
+export async function fetchTripGroup(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/group`, { signal });
+}
+
+export async function createTripGroup(tripId, groupName) {
+    return authenticatedRequest(`/trips/${tripId}/group`, { method: "POST", body: { groupName } });
+}
+
+export async function updateGroupApproval(tripId, approved) {
+    return authenticatedRequest(`/trips/${tripId}/group/approval`, { method: "PATCH", body: { approved } });
 }
 
 export async function fetchAccommodationRecommendations(tripId, travelers = 1, { signal } = {}) {
@@ -323,6 +381,10 @@ export async function deleteExpense(tripId, expenseId) {
 
 export async function fetchCurrentTraveler({ signal } = {}) {
     return authenticatedRequest("/travelers/me", { signal });
+}
+
+export async function updateCurrentTraveler(patch) {
+    return authenticatedRequest("/travelers/me", { method: "PATCH", body: patch });
 }
 
 export async function fetchNotifications({ signal } = {}) {

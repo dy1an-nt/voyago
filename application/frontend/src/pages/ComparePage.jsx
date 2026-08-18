@@ -4,7 +4,7 @@ import AppNavbar from "../components/AppNavbar.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorState from "../components/ErrorState.jsx";
-import { fetchDestinationSuggestions } from "../api/client.js";
+import { API_BASE_URL, fetchDestinationSuggestions } from "../api/client.js";
 import { MAX_COMPARED, useDestinationComparison } from "../hooks/useDestinationComparison.js";
 import { advisoryLabel, advisoryTone, formatCoordinates, formatExchangeRate } from "../lib/destinations.js";
 
@@ -21,6 +21,9 @@ function DestinationColumn({ destination, onRemove }) {
     const coordinates = formatCoordinates(destination.latitude, destination.longitude);
     const rate = formatExchangeRate(destination.currency);
     const required = destination.healthRequirements.filter((item) => item.isRequired);
+    const mapUrl = coordinates
+        ? `${API_BASE_URL}/maps/static?${new URLSearchParams({ lat: destination.latitude, lon: destination.longitude, zoom: 11, width: 520, height: 260, markers: `${destination.latitude},${destination.longitude}` })}`
+        : null;
 
     return (
         <article className="flex min-w-0 flex-1 flex-col rounded-md border border-white/20 bg-panel p-5">
@@ -126,6 +129,16 @@ function DestinationColumn({ destination, onRemove }) {
             <Row label="Coordinates">
                 {coordinates || <span className="text-white/60">Not on record</span>}
             </Row>
+
+            {mapUrl && (
+                <Row label="Map">
+                    <img src={mapUrl} alt={`Map of ${destination.name}`} className="w-full rounded-md border border-white/15" />
+                    <span className="mt-1 block text-[10px] text-white/55">
+                        Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="text-teal">Geoapify</a>
+                        {" · "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="text-teal">© OpenStreetMap contributors</a>
+                    </span>
+                </Row>
+            )}
 
             {destination.summary && <Row label="Overview">{destination.summary}</Row>}
 

@@ -19,6 +19,7 @@ import NotificationsPage from "./pages/NotificationsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import LoadingPage from "./pages/LoadingPage.jsx";
 import ComparePage from "./pages/ComparePage.jsx";
+import PackingPage from "./pages/PackingPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import FaqPage from "./pages/FaqPage.jsx";
 import FeaturesPage from "./pages/FeaturesPage.jsx";
@@ -68,6 +69,14 @@ export default function App() {
                 element={
                     <ProtectedRoute>
                         <ExpensesPage />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/app/Packing"
+                element={
+                    <ProtectedRoute>
+                        <PackingPage />
                     </ProtectedRoute>
                 }
             />
