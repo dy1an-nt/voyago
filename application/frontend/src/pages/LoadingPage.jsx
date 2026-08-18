@@ -28,7 +28,6 @@ export default function LoadingPage() {
     const [error, setError] = useState("");
     const [fallback, setFallback] = useState(null);
     const started = useRef(false);
-    const cancelled = useRef(false);
 
     useEffect(() => {
         // The build writes to the database, so it must run once even though
@@ -83,7 +82,6 @@ export default function LoadingPage() {
 
             try {
                 const job = await createAuthenticatedTrip(pendingTrip, { onProgress: update });
-                if (cancelled.current) return;
                 saveProgressiveItineraryJob(job);
 
                 const remaining = Math.max(0, MINIMUM_LOADING_MS - (Date.now() - startedAt));
@@ -91,13 +89,11 @@ export default function LoadingPage() {
                     update(85, "Your trip is saved. Preparing the itinerary page...");
                     await wait(remaining);
                 }
-                if (cancelled.current) return;
 
                 update(100, "Opening your itinerary while daily plans are prepared...");
                 sessionStorage.removeItem("voyagoPendingTrip");
                 navigate(`/app/Itinerary?tripId=${encodeURIComponent(job.tripId)}`, { replace: true });
             } catch (buildError) {
-                if (cancelled.current) return;
                 update(0, "We could not finish your itinerary.");
                 setError(buildError.message);
                 setFallback({ to: "/app/Others", label: "Back to trip details" });
