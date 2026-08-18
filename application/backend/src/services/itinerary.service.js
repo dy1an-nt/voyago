@@ -92,6 +92,16 @@ async function assertPoiForTrip(tripId, item, dbPool = pool) {
   return { ...item, destinationId: poi.destinationId };
 }
 
+async function resetGroupApprovals(tripId, dbPool = pool) {
+  await dbPool.execute(
+    `UPDATE GroupTraveler gt
+     JOIN GroupTrip g ON g.group_trip_id = gt.group_trip_id
+     SET gt.itinerary_approved_at = NULL
+     WHERE g.trip_id = ? AND gt.itinerary_approved_at IS NOT NULL`,
+    [tripId]
+  );
+}
+
 async function getItemWithCoordinates(tripId, itemId, dbPool = pool) {
   const [rows] = await dbPool.execute(
     `SELECT ii.itinerary_item_id AS itineraryItemId, ii.name, ii.day_number AS dayNumber,
@@ -178,6 +188,7 @@ async function insertItem(conn, tripId, item) {
       validatedItem.flightDetails,
     ]
   );
+  await resetGroupApprovals(tripId, conn ?? pool);
   return result.insertId;
 }
 
@@ -230,6 +241,7 @@ async function update(tripId, itemId, patch) {
     if (result.affectedRows === 0) {
       throw new AppError(404, "Itinerary item not found");
     }
+    await resetGroupApprovals(tripId);
     return getById(tripId, itemId);
   } catch (err) {
     throw mapDbError(err);
@@ -244,6 +256,7 @@ async function remove(tripId, itemId) {
   if (result.affectedRows === 0) {
     throw new AppError(404, "Itinerary item not found");
   }
+  await resetGroupApprovals(tripId);
 }
 
 module.exports = {
@@ -253,6 +266,7 @@ module.exports = {
   getById,
   listForTrip,
   assertPoiForTrip,
+  resetGroupApprovals,
   getItemWithCoordinates,
   createTravelSegment,
   insertItem,

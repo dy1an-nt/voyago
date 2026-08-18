@@ -48,10 +48,17 @@ services:
     volumes:
       - ./backend/database/migrate_destination_advisory.sql:/migrations/migrate_destination_advisory.sql:ro
       - ./backend/database/destination_seeds.sql:/migrations/destination_seeds.sql:ro
+      - ./backend/database/001_create_packing_item.sql:/migrations/001_create_packing_item.sql:ro
+      - ./backend/database/002_add_destination_city_country_unique.sql:/migrations/002_add_destination_city_country_unique.sql:ro
+      - ./backend/database/003_add_group_itinerary_approval.sql:/migrations/003_add_group_itinerary_approval.sql:ro
     command:
       - sh
       - -c
-      - mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/migrate_destination_advisory.sql
+      - >-
+        mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/migrate_destination_advisory.sql &&
+        mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/001_create_packing_item.sql &&
+        mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/002_add_destination_city_country_unique.sql &&
+        mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/003_add_group_itinerary_approval.sql
 
   backend:
     build:

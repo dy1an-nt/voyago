@@ -5,6 +5,7 @@ const itineraryService = require("./itinerary.service");
 const tripDestinationService = require("./tripDestination.service");
 const notificationService = require("./notification.service");
 const destinationService = require("./destination.service");
+const groupService = require("./group.service");
 
 const PLANNING_STATUS_ID = 1;
 const UPCOMING_STATUS_ID = 2;
@@ -285,6 +286,7 @@ async function updateStatus(travelerId, tripId, statusId, deps = {}) {
   const dbPool = deps.dbPool || pool;
   const getTrip = deps.getById || getById;
   const notify = deps.notifyQuietly || notificationService.notifyQuietly;
+  const assertGroupConsensus = deps.assertGroupConsensus || groupService.assertConsensus;
   const now = deps.now || new Date();
   const [statusRows] = await dbPool.execute(
     `SELECT trip_status_id, status FROM TripStatus WHERE trip_status_id = ?`,
@@ -300,6 +302,9 @@ async function updateStatus(travelerId, tripId, statusId, deps = {}) {
   const currentTrip = await getTrip(travelerId, tripId);
   if (!currentTrip) {
     throw new AppError(404, "Trip not found");
+  }
+  if (statusId === UPCOMING_STATUS_ID && Number(currentTrip.statusId) !== UPCOMING_STATUS_ID) {
+    await assertGroupConsensus(tripId, dbPool);
   }
   const requestedTrip = statusId <= UPCOMING_STATUS_ID
     ? { ...currentTrip, statusId, status: statusRows[0].status }

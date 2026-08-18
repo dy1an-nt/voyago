@@ -283,6 +283,7 @@ test("updateStatus permits the pre-trip Planning to Upcoming transition and noti
       },
     },
     getById: async () => currentTrip,
+    assertGroupConsensus: async () => true,
     notifyQuietly: async (payload) => notifications.push(payload),
   });
 
@@ -290,6 +291,23 @@ test("updateStatus permits the pre-trip Planning to Upcoming transition and noti
   assert.equal(result.status, "Upcoming");
   assert.equal(notifications.length, 1);
   assert.equal(notifications[0].title, "Kyoto Trip is now Upcoming");
+});
+
+test("updateStatus blocks a group trip from advancing without consensus", async () => {
+  const currentTrip = {
+    tripId: 8,
+    name: "Kyoto Trip",
+    statusId: 1,
+    status: "Planning",
+    startDate: "2026-09-10",
+    endDate: "2026-09-15",
+  };
+  await assert.rejects(() => updateStatus(4, 8, 2, {
+    now: new Date("2026-08-17T12:00:00Z"),
+    dbPool: { execute: async () => [[{ trip_status_id: 2, status: "Upcoming" }]] },
+    getById: async () => currentTrip,
+    assertGroupConsensus: async () => { throw new (require("../utils/AppError"))(409, "Every group member must approve"); },
+  }), /Every group member must approve/);
 });
 
 test("updateStatus ignores a manual status that conflicts with the trip dates", async () => {
