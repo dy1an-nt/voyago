@@ -20,15 +20,6 @@ const TRIP_TYPES = [
         cta: "Plan Group Trip",
         to: "/app/Destination",
     },
-    {
-        key: "shared",
-        icon: "fa-share-nodes",
-        iconVariant: "fa-solid",
-        title: "Shared Trips",
-        body: "View and join trips shared with you.",
-        cta: "View Shared Trips",
-        href: "/SharedTrip.html",
-    },
 ];
 
 export default function TripTypesPage() {

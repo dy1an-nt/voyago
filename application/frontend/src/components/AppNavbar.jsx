@@ -8,8 +8,8 @@ const LINKS = [
     { key: "currency", label: "Currency", icon: "fa-dollar-sign", href: "/app/Currency", isReactRoute: true },
 ];
 
-// Sends the navbar search box to the (still-legacy) destination search page,
-// carrying the typed query as ?q= — mirrors src/features/siteSearch.js.
+// Sends the navbar search box to the destination search page, carrying the
+// typed query as ?q=.
 function handleSearchKeyDown(event) {
     if (event.key !== "Enter") return;
     const query = event.currentTarget.value.trim();

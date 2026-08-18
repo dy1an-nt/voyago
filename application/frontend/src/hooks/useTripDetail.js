@@ -24,12 +24,11 @@ function isAbort(error) {
 }
 
 // Merges the database trip/budget/interests with the sessionStorage/localStorage
-// context the wizard left behind, mirroring itinerary.js's precedence: database
-// wins when present, then the stored wizard context, then the URL, and persists
-// the resolved values back to session/local storage for any still-legacy page
-// (EnterExpenses.html, etc.) that reads them directly. No invented defaults —
-// an unknown value resolves empty so the UI can show "Not set" rather than a
-// destination or budget the traveler never entered.
+// context the wizard left behind. Precedence: the database wins when present,
+// then the stored wizard context, then the URL. The resolved values are written
+// back so a reload keeps them. No invented defaults — an unknown value resolves
+// empty so the UI can show "Not set" rather than a destination or budget the
+// traveler never entered.
 function resolveSummary({ tripId, trip, budget, interests, interestsLoaded, urlParams, stored }) {
     const inferred = descriptionContext(trip?.description);
     const destination = trip?.destinations?.[0]?.city || stored.destination || urlParams.get("destination") || "";

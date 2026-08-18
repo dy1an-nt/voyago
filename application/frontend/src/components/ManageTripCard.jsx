@@ -54,11 +54,11 @@ export default function ManageTripCard({ trip, onDeleted }) {
                 >
                     Edit Itinerary
                 </a>
-                <a href="/Budget.html" className="hover:text-white">
+                <a
+                    href={trip.tripId ? `/app/Expenses?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
+                    className="hover:text-white"
+                >
                     Manage Budget
-                </a>
-                <a href="/SafetyHealth.html" className="hover:text-white">
-                    Safety &amp; Health
                 </a>
             </nav>
         </article>
