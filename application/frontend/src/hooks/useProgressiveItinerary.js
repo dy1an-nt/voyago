@@ -20,6 +20,12 @@ const BULK_ITEM_LIMIT = 100;
 // that owns the promise is the one whose cleanup already fired.
 const jobs = new Map();
 
+// Written by the loading page once the trip exists, read by the itinerary page
+// to finish generating the daily plans.
+export function saveProgressiveItineraryJob(job) {
+    sessionStorage.setItem(JOB_KEY, JSON.stringify(job));
+}
+
 export function readProgressiveItineraryJob() {
     try {
         return JSON.parse(sessionStorage.getItem(JOB_KEY) || "null");

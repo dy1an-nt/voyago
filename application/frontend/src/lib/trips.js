@@ -95,3 +95,20 @@ export async function loadTrips() {
     }
     return readLocalTrips();
 }
+
+// Records a just-created trip in the local list so the guest/offline fallback
+// in loadTrips() can show it before (or instead of) the database round trip.
+export function saveWizardTrip({ destination, startDate, endDate, tripId = null }) {
+    const name = String(destination || "").trim();
+    if (!name || !startDate || !endDate) return null;
+    const trip = {
+        id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+        destination: name,
+        startDate,
+        endDate,
+        createdAt: new Date().toISOString(),
+        tripId,
+    };
+    writeLocalTrips([trip, ...readLocalTrips()]);
+    return trip;
+}

@@ -17,6 +17,7 @@ import CurrencySelectionPage from "./pages/CurrencySelectionPage.jsx";
 import ConversionResultsPage from "./pages/ConversionResultsPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import LoadingPage from "./pages/LoadingPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import FaqPage from "./pages/FaqPage.jsx";
 import FeaturesPage from "./pages/FeaturesPage.jsx";
@@ -31,11 +32,10 @@ export default function App() {
     return (
         <Routes>
             <Route path="/" element={<LandingPage />} />
-            {/* /app/* avoids colliding with legacy *.html files: Vite's dev
-                htmlFallbackMiddleware tries "$uri.html" (case-insensitively)
-                before falling back to index.html, so a bare "/LogIn" would
-                resolve straight to the legacy LogIn.html. Revisit at cutover
-                once the legacy files are deleted. */}
+            {/* The /app/* prefix originally kept these routes from colliding
+                with the legacy .html pages. Those are gone, but the prefix
+                stays: it is the URL space every in-app link and bookmark now
+                uses, and renaming it would break them for no functional gain. */}
             <Route path="/app/LogIn" element={<LoginPage />} />
             <Route path="/app/SignUp" element={<SignUpPage />} />
             <Route path="/app/Home" element={<HomePage />} />
@@ -113,6 +113,14 @@ export default function App() {
             <Route path="/app/HowItWorks" element={<HowItWorksPage />} />
             <Route path="/app/PrivacyPolicy" element={<PrivacyPolicyPage />} />
             <Route path="/app/TermsOfUse" element={<TermsOfUsePage />} />
+            <Route
+                path="/app/Loading"
+                element={
+                    <ProtectedRoute>
+                        <LoadingPage />
+                    </ProtectedRoute>
+                }
+            />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );

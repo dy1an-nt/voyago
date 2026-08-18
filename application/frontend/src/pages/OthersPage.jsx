@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AppNavbar from "../components/AppNavbar.jsx";
 import StepBar from "../components/StepBar.jsx";
 import Button from "../components/Button.jsx";
@@ -27,6 +28,7 @@ export default function OthersPage() {
         region: locationRegion || "",
         zip: locationZip || "",
     });
+    const navigate = useNavigate();
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
@@ -65,9 +67,7 @@ export default function OthersPage() {
         };
         sessionStorage.setItem("voyagoPendingTrip", JSON.stringify(pendingTrip));
 
-        // Loading.html is still a legacy page outside the SPA - a real
-        // navigation is required, not client-side routing.
-        window.location.href = "/Loading.html";
+        navigate("/app/Loading");
     }
 
     const isValid = !validateFields({ ...form, travelers: Number(form.travelers) });

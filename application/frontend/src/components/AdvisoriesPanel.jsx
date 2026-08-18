@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { deleteTripInterest, fetchTripAdvisories, fetchTripInterests } from "../api/client.js";
 
 function normalized(value) {
@@ -26,6 +27,7 @@ export default function AdvisoriesPanel({ tripId }) {
     const [warning, setWarning] = useState(null);
     const [rebuilding, setRebuilding] = useState(false);
     const [rebuildMessage, setRebuildMessage] = useState("");
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (!tripId || !localStorage.getItem("token")) return undefined;
@@ -56,7 +58,7 @@ export default function AdvisoriesPanel({ tripId }) {
             await deleteTripInterest(tripId, matched.tripInterestId);
             updateStoredInterests(tripId, matched.keyword);
             sessionStorage.setItem("voyagoRebuildJob", JSON.stringify({ tripId, removedInterest: matched.keyword }));
-            window.location.href = "/Loading.html?mode=rebuild";
+            navigate("/app/Loading?mode=rebuild");
         } catch (error) {
             setRebuilding(false);
             setRebuildMessage(error.message);
