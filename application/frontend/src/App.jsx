@@ -17,6 +17,12 @@ import CurrencySelectionPage from "./pages/CurrencySelectionPage.jsx";
 import ConversionResultsPage from "./pages/ConversionResultsPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
+import FaqPage from "./pages/FaqPage.jsx";
+import FeaturesPage from "./pages/FeaturesPage.jsx";
+import HowItWorksPage from "./pages/HowItWorksPage.jsx";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage.jsx";
+import TermsOfUsePage from "./pages/TermsOfUsePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { WizardProvider } from "./context/WizardContext.jsx";
@@ -99,6 +105,14 @@ export default function App() {
                     </ProtectedRoute>
                 }
             />
+            {/* Informational pages stay public: the landing page and the
+                footer link to them before anyone has signed in. */}
+            <Route path="/app/About" element={<AboutPage />} />
+            <Route path="/app/FAQ" element={<FaqPage />} />
+            <Route path="/app/Features" element={<FeaturesPage />} />
+            <Route path="/app/HowItWorks" element={<HowItWorksPage />} />
+            <Route path="/app/PrivacyPolicy" element={<PrivacyPolicyPage />} />
+            <Route path="/app/TermsOfUse" element={<TermsOfUsePage />} />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );
