@@ -4,6 +4,7 @@ import AppNavbar from "../components/AppNavbar.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import EmptyState from "../components/EmptyState.jsx";
 import ErrorState from "../components/ErrorState.jsx";
+import StaticMap from "../components/StaticMap.jsx";
 import { API_BASE_URL, fetchDestinationSuggestions } from "../api/client.js";
 import { MAX_COMPARED, useDestinationComparison } from "../hooks/useDestinationComparison.js";
 import { advisoryLabel, advisoryTone, formatCoordinates, formatExchangeRate } from "../lib/destinations.js";
@@ -132,11 +133,12 @@ function DestinationColumn({ destination, onRemove }) {
 
             {mapUrl && (
                 <Row label="Map">
-                    <img src={mapUrl} alt={`Map of ${destination.name}`} className="w-full rounded-md border border-white/15" />
-                    <span className="mt-1 block text-[10px] text-white/55">
-                        Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="text-teal">Geoapify</a>
-                        {" · "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="text-teal">© OpenStreetMap contributors</a>
-                    </span>
+                    <StaticMap
+                        src={mapUrl}
+                        alt={`Map of ${destination.name}`}
+                        imageClassName="w-full rounded-md border border-white/15"
+                        captionClassName="mt-1 text-[10px] text-white/55"
+                    />
                 </Row>
             )}
 

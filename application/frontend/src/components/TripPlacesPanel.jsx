@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { API_BASE_URL, createItineraryItem, fetchDestinationPlaces } from "../api/client.js";
+import StaticMap from "./StaticMap.jsx";
 
 const TYPES = ["All", "Attraction", "Food Stop", "Shop", "Accommodation"];
 
@@ -84,11 +85,12 @@ export default function TripPlacesPanel({ trip, tripId, onChanged }) {
 
             {mapUrl && (
                 <div className="mt-3 overflow-hidden rounded-md border border-white/20 bg-panel">
-                    <img src={mapUrl} alt={`Map of places near ${destination.city}`} className="h-auto w-full" />
-                    <p className="px-3 py-2 text-[11px] text-white/60">
-                        Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="text-teal">Geoapify</a>
-                        {" · "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="text-teal">© OpenStreetMap contributors</a>
-                    </p>
+                    <StaticMap
+                        src={mapUrl}
+                        alt={`Map of places near ${destination.city}`}
+                        imageClassName="h-auto w-full"
+                        captionClassName="px-3 py-2 text-[11px] text-white/60"
+                    />
                 </div>
             )}
 
