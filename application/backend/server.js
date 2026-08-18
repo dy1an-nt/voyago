@@ -23,6 +23,7 @@ const tripAdvisoryRoutes = require("./src/routes/tripAdvisory.routes");
 const travelerHealthRequirementRoutes = require("./src/routes/travelerHealthRequirement.routes");
 const packingItemRoutes = require("./src/routes/packingItem.routes");
 const accommodationRecommendationRoutes = require("./src/routes/accommodationRecommendation.routes");
+const mapRoutes = require("./src/routes/map.routes");
 const { notFound, errorHandler } = require("./src/middleware/errorHandler");
 
 const app = express();
@@ -52,6 +53,7 @@ app.use("/api/trips/:tripId/group", groupRoutes);
 app.use("/api/trips/:tripId/group/members", groupMemberRoutes);
 app.use("/api/currency", currencyRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/maps", mapRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

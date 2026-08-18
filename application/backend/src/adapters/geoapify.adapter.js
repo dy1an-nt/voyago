@@ -1,10 +1,12 @@
 const AppError = require("../utils/AppError");
 
 const DEFAULT_HOST = "api.geoapify.com";
+const DEFAULT_MAP_HOST = "maps.geoapify.com";
 
 function createGeoapifyAdapter({
   apiKey = process.env.GEOCODING_API_KEY,
   apiHost = process.env.GEOCODING_API_HOST || DEFAULT_HOST,
+  mapHost = process.env.MAP_API_HOST || DEFAULT_MAP_HOST,
   fetchImpl = global.fetch,
 } = {}) {
   async function geocode(query) {
@@ -41,7 +43,43 @@ function createGeoapifyAdapter({
     };
   }
 
-  return { geocode };
+  async function getStaticMap({ latitude, longitude, zoom, width, height, markers = [] }) {
+    if (!apiKey) throw new AppError(500, "GEOCODING_API_KEY is not configured");
+
+    const host = String(mapHost).replace(/^https?:\/\//, "").replace(/\/$/, "");
+    const url = new URL(`https://${host}/v1/staticmap`);
+    url.searchParams.set("style", "osm-carto");
+    url.searchParams.set("width", String(width));
+    url.searchParams.set("height", String(height));
+    url.searchParams.set("center", `lonlat:${longitude},${latitude}`);
+    url.searchParams.set("zoom", String(zoom));
+    url.searchParams.set("format", "png");
+    url.searchParams.set("apiKey", apiKey);
+    if (markers.length > 0) {
+      url.searchParams.set(
+        "marker",
+        markers.map((marker) => `lonlat:${marker.longitude},${marker.latitude};color:#0E6E63;size:medium`).join("|")
+      );
+    }
+
+    let response;
+    try {
+      response = await fetchImpl(url);
+    } catch (error) {
+      throw new AppError(502, "The map service could not be reached");
+    }
+    if (!response.ok) {
+      throw new AppError(502, `The map service responded with ${response.status}`);
+    }
+
+    const contentType = response.headers?.get?.("content-type") || "";
+    if (!contentType.toLowerCase().startsWith("image/png")) {
+      throw new AppError(502, "The map service returned an invalid image");
+    }
+    return Buffer.from(await response.arrayBuffer());
+  }
+
+  return { geocode, getStaticMap };
 }
 
 module.exports = { createGeoapifyAdapter };
