@@ -2,16 +2,23 @@ import { useEffect, useState } from "react";
 import { fetchDatabaseTrip, fetchNotifications, fetchTripBudget } from "../api/client.js";
 import { loadTrips, tripDuration, tripStatus } from "../lib/trips.js";
 
+// One trip's detail failing degrades that card; an abort has to keep
+// propagating, or a cancelled dashboard load resolves as a half-empty one.
+function nullUnlessAborted(error) {
+    if (error?.name === "AbortError") throw error;
+    return null;
+}
+
 // Only trips actually saved to the database (a real tripId) have budget and
 // itinerary detail to fetch - trips still sitting in localStorage as an
 // unsynced wizard draft are counted in the stats above but skipped here.
-async function loadTripDetails(trips) {
+async function loadTripDetails(trips, signal) {
     const withTripId = trips.filter((trip) => trip.tripId);
     return Promise.all(
         withTripId.map(async (trip) => {
             const [detail, budget] = await Promise.all([
-                fetchDatabaseTrip(trip.tripId).catch(() => null),
-                fetchTripBudget(trip.tripId).catch(() => null),
+                fetchDatabaseTrip(trip.tripId, { signal }).catch(nullUnlessAborted),
+                fetchTripBudget(trip.tripId, { signal }).catch(nullUnlessAborted),
             ]);
             return { trip, detail, budget };
         }),
@@ -39,12 +46,13 @@ function buildNextSteps(details) {
     return steps.slice(0, 5);
 }
 
-async function loadRecentActivity() {
+async function loadRecentActivity(signal) {
     try {
-        const data = await fetchNotifications();
+        const data = await fetchNotifications({ signal });
         const notifications = Array.isArray(data?.results) ? data.results : [];
         return notifications.slice(0, 3);
-    } catch {
+    } catch (error) {
+        if (error?.name === "AbortError") throw error;
         // Recent Activity is a nice-to-have, not a requirement of the dashboard.
         return [];
     }
@@ -54,7 +62,7 @@ export function useDashboardData() {
     const [state, setState] = useState({ data: null, loading: true, error: null });
 
     useEffect(() => {
-        let cancelled = false;
+        const controller = new AbortController();
 
         if (!localStorage.getItem("token")) {
             setState({ data: null, loading: false, error: "Log in to see your personalized dashboard." });
@@ -65,7 +73,7 @@ export function useDashboardData() {
 
         (async () => {
             try {
-                const trips = await loadTrips();
+                const trips = await loadTrips({ signal: controller.signal });
                 const statuses = trips.map((trip) => tripStatus(trip));
                 const counts = {
                     finished: statuses.filter((status) => status.key === "finished").length,
@@ -74,14 +82,14 @@ export function useDashboardData() {
                 };
 
                 const [details, recentActivity] = await Promise.all([
-                    loadTripDetails(trips),
-                    loadRecentActivity(),
+                    loadTripDetails(trips, controller.signal),
+                    loadRecentActivity(controller.signal),
                 ]);
 
                 const currencyCode = details.find((entry) => entry.budget)?.budget?.currencyCode;
                 const totalSpent = details.reduce((sum, entry) => sum + (Number(entry.budget?.spent) || 0), 0);
 
-                if (cancelled) return;
+                if (controller.signal.aborted) return;
                 setState({
                     loading: false,
                     error: null,
@@ -97,13 +105,12 @@ export function useDashboardData() {
                     },
                 });
             } catch (error) {
-                if (!cancelled) setState({ data: null, loading: false, error: error.message });
+                if (error?.name === "AbortError") return;
+                setState({ data: null, loading: false, error: error.message });
             }
         })();
 
-        return () => {
-            cancelled = true;
-        };
+        return () => controller.abort();
     }, []);
 
     return state;

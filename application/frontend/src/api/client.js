@@ -305,8 +305,8 @@ export async function fetchAccommodationRecommendations(tripId, travelers = 1, {
     return authenticatedRequest(`/trips/${tripId}/accommodations?travelers=${encodeURIComponent(travelers)}`, { signal });
 }
 
-export async function fetchDatabaseTrips() {
-    return authenticatedRequest("/trips");
+export async function fetchDatabaseTrips({ signal } = {}) {
+    return authenticatedRequest("/trips", { signal });
 }
 
 export async function fetchExpenses(tripId, { signal } = {}) {

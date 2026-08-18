@@ -84,12 +84,15 @@ function normalizeDatabaseTrip(trip) {
 
 // Authenticated users read from the backend; guests (or a failed request)
 // fall back to trips saved locally by the trip wizard.
-export async function loadTrips() {
+export async function loadTrips({ signal } = {}) {
     if (localStorage.getItem("token")) {
         try {
-            const databaseTrips = await fetchDatabaseTrips();
+            const databaseTrips = await fetchDatabaseTrips({ signal });
             if (Array.isArray(databaseTrips)) return databaseTrips.map(normalizeDatabaseTrip);
-        } catch {
+        } catch (error) {
+            // A cancelled request is not an outage - falling back here would
+            // resolve an aborted load with local trips as if they were fresh.
+            if (error?.name === "AbortError") throw error;
             // Fall back to browser-saved trips if the authenticated API is unavailable.
         }
     }

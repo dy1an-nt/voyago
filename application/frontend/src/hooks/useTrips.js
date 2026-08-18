@@ -16,20 +16,20 @@ export function useTrips() {
     }, []);
 
     useEffect(() => {
-        let cancelled = false;
+        const controller = new AbortController();
         setState({ data: null, loading: true, error: null });
 
-        loadTrips()
+        loadTrips({ signal: controller.signal })
             .then((trips) => {
-                if (!cancelled) setState({ data: trips, loading: false, error: null });
+                if (controller.signal.aborted) return;
+                setState({ data: trips, loading: false, error: null });
             })
             .catch((error) => {
-                if (!cancelled) setState({ data: null, loading: false, error });
+                if (error?.name === "AbortError") return;
+                setState({ data: null, loading: false, error });
             });
 
-        return () => {
-            cancelled = true;
-        };
+        return () => controller.abort();
     }, []);
 
     return { ...state, refetch };
