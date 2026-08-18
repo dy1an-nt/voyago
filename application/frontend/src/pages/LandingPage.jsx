@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import PublicNavbar from "../components/PublicNavbar.jsx";
 
 const FEATURES = [
     { icon: "fa-plane", title: "Plan Trips", body: "Create and organize itineraries with ease." },
@@ -10,39 +11,10 @@ const FEATURES = [
 export default function LandingPage() {
     return (
         <div className="min-h-screen bg-[#0b1728] text-white">
-            <nav className="flex h-[90px] w-full items-center gap-7 bg-nav-bg px-7 max-[900px]:h-auto max-[900px]:min-h-[64px] max-[900px]:flex-wrap max-[900px]:gap-3.5 max-[900px]:px-4 max-[900px]:py-2.5">
-                <Link to="/" className="shrink-0">
-                    <img src="/public/assets/Voyago-logo-hero.png" alt="VoyaGo" className="h-14 w-auto" />
-                </Link>
-
-                <div className="ml-14 flex items-center gap-7 max-[900px]:ml-0 max-[900px]:hidden">
-                    <a href="/Info_html/Features.html" className="flex items-center gap-2 text-sm font-bold hover:text-teal">
-                        <i className="fa-solid fa-bars-staggered" /> Features
-                    </a>
-                    <a href="/Info_html/HowItWorks.html" className="flex items-center gap-2 text-sm font-bold hover:text-teal">
-                        <i className="fa-solid fa-screwdriver-wrench" /> How It Works
-                    </a>
-                    <a href="/app/Destination" className="flex items-center gap-2 text-sm font-bold hover:text-teal">
-                        <i className="fa-solid fa-umbrella-beach" /> Destinations
-                    </a>
-                    <a href="/about.html" className="flex items-center gap-2 text-sm font-bold hover:text-teal">
-                        <i className="fa-solid fa-phone" /> About Us
-                    </a>
-                </div>
-
-                <div className="ml-auto flex items-center gap-4">
-                    <Link to="/app/LogIn" className="text-sm font-bold hover:text-teal">Log In</Link>
-                    <Link
-                        to="/app/SignUp"
-                        className="rounded-xl border border-white/45 bg-primary px-5 py-2.5 text-sm font-bold shadow-[inset_0_1px_8px_rgba(255,255,255,0.35)] hover:brightness-110"
-                    >
-                        Sign Up
-                    </Link>
-                </div>
-            </nav>
+            <PublicNavbar />
 
             <main>
-                <section className="bg-[linear-gradient(rgba(5,20,40,0.25),rgba(5,20,40,0.5)),url('/public/assets/mountains-bg.jpg')] bg-cover bg-center bg-no-repeat px-10 py-16 max-[900px]:px-5">
+                <section className="bg-[linear-gradient(rgba(5,20,40,0.25),rgba(5,20,40,0.5)),url('/assets/mountains-bg.jpg')] bg-cover bg-center bg-no-repeat px-10 py-16 max-[900px]:px-5">
                     <div className="mx-auto flex max-w-6xl flex-col items-start gap-6">
                         <p className="font-body text-sm font-bold uppercase tracking-wide text-teal">
                             Plan Smarter, Travel Safer, Experience More.
@@ -89,7 +61,7 @@ export default function LandingPage() {
 
             <footer className="grid grid-cols-4 gap-8 border-t border-white/10 bg-nav-bg px-10 py-12 max-[900px]:grid-cols-1 max-[900px]:px-5">
                 <div className="flex flex-col gap-3">
-                    <img src="/public/assets/Voyago-logo-hero.png" alt="VoyaGo" className="h-10 w-auto" />
+                    <img src="/assets/Voyago-logo-hero.png" alt="VoyaGo" className="h-10 w-auto" />
                     <p className="text-sm text-white/78">
                         Build your journey with confidence. Create trips, explore destinations, manage
                         expenses, and receive travel guidance tailored to your plans.
@@ -98,13 +70,13 @@ export default function LandingPage() {
 
                 <div className="flex flex-col gap-2">
                     <h3 className="font-bold text-white">Company</h3>
-                    <a href="/about.html" className="text-sm text-white/78 hover:text-teal">About Us</a>
+                    <Link to="/app/About" className="text-sm text-white/78 hover:text-teal">About Us</Link>
                 </div>
 
                 <div className="flex flex-col gap-2">
                     <h3 className="font-bold text-white">Support</h3>
-                    <a href="/Info_html/PrivacyPolicy.html" className="text-sm text-white/78 hover:text-teal">Privacy Policy</a>
-                    <a href="/Info_html/TermsOfUse.html" className="text-sm text-white/78 hover:text-teal">Terms of Use</a>
+                    <Link to="/app/PrivacyPolicy" className="text-sm text-white/78 hover:text-teal">Privacy Policy</Link>
+                    <Link to="/app/TermsOfUse" className="text-sm text-white/78 hover:text-teal">Terms of Use</Link>
                 </div>
 
                 <div className="flex flex-col gap-2">

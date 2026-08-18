@@ -24,3 +24,6 @@ npm-debug.log*
 .vscode/
 .idea
 desktop.ini
+# Private keys are distributed out of band, never committed.
+*.pem
+*.key

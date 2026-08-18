@@ -3,6 +3,7 @@ const requireAuth = require("../middleware/auth");
 const requireTripOwnership = require("../middleware/tripOwnership");
 const itineraryService = require("../services/itinerary.service");
 const { parsePositiveInt, parseItineraryItemFields } = require("../utils/validators");
+const AppError = require("../utils/AppError");
 
 // Mounted at /api/trips/:tripId/itinerary — mergeParams exposes :tripId here
 const router = express.Router({ mergeParams: true });
@@ -28,6 +29,21 @@ router.post("/bulk", async (req, res, next) => {
     const created = await itineraryService.createMany(req.tripId, items);
     res.status(201).json(created);
   } catch (err) { next(err); }
+});
+
+router.post("/travel-segments", async (req, res, next) => {
+  try {
+    const fromItemId = parsePositiveInt(req.body?.fromItemId, "fromItemId");
+    const toItemId = parsePositiveInt(req.body?.toItemId, "toItemId");
+    const mode = req.body?.mode;
+    if (!Object.hasOwn(itineraryService.TRANSPORT_SPEED_KMH, mode)) {
+      throw new AppError(400, `mode must be one of: ${Object.keys(itineraryService.TRANSPORT_SPEED_KMH).join(", ")}`);
+    }
+    const created = await itineraryService.createTravelSegment(req.tripId, fromItemId, toItemId, mode);
+    res.status(201).json(created);
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.get("/", async (req, res, next) => {

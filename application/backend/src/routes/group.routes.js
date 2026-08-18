@@ -3,14 +3,15 @@ const requireAuth = require("../middleware/auth");
 const requireTripOwnership = require("../middleware/tripOwnership");
 const groupService = require("../services/group.service");
 const { isNonEmptyString } = require("../utils/validators");
+const { parsePositiveInt } = require("../utils/validators");
 const AppError = require("../utils/AppError");
 
 // Mounted at /api/trips/:tripId/group — mergeParams exposes :tripId here
 const router = express.Router({ mergeParams: true });
 
-router.use(requireAuth, requireTripOwnership);
+router.use(requireAuth);
 
-router.post("/", async (req, res, next) => {
+router.post("/", requireTripOwnership, async (req, res, next) => {
   try {
     const { groupName } = req.body ?? {};
     if (!isNonEmptyString(groupName)) {
@@ -25,14 +26,28 @@ router.post("/", async (req, res, next) => {
 
 router.get("/", async (req, res, next) => {
   try {
-    const group = await groupService.getDetail(req.tripId);
+    const tripId = parsePositiveInt(req.params.tripId, "tripId");
+    const group = await groupService.getDetailForTraveler(tripId, req.traveler.travelerId);
     res.json(group);
   } catch (err) {
     next(err);
   }
 });
 
-router.patch("/", async (req, res, next) => {
+router.patch("/approval", async (req, res, next) => {
+  try {
+    if (typeof req.body?.approved !== "boolean") {
+      throw new AppError(400, "approved must be a boolean");
+    }
+    const tripId = parsePositiveInt(req.params.tripId, "tripId");
+    const group = await groupService.setApproval(tripId, req.traveler.travelerId, req.body.approved);
+    res.json(group);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/", requireTripOwnership, async (req, res, next) => {
   try {
     const { groupName } = req.body ?? {};
     if (!isNonEmptyString(groupName)) {
@@ -45,7 +60,7 @@ router.patch("/", async (req, res, next) => {
   }
 });
 
-router.delete("/", async (req, res, next) => {
+router.delete("/", requireTripOwnership, async (req, res, next) => {
   try {
     await groupService.remove(req.tripId);
     res.status(204).end();

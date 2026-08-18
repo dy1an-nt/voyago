@@ -31,7 +31,7 @@ export default function DashboardPage() {
 
     const mostRecentTripId = trips?.find((trip) => trip.tripId)?.tripId;
     const expensesHref = mostRecentTripId
-        ? `/EnterExpenses.html?tripId=${encodeURIComponent(mostRecentTripId)}`
+        ? `/app/Expenses?tripId=${encodeURIComponent(mostRecentTripId)}`
         : "/app/Trips";
 
     return (
@@ -118,12 +118,12 @@ export default function DashboardPage() {
                                                     ))}
                                                 </ul>
                                             )}
-                                            <a
-                                                href="/Notifications.html"
+                                            <Link
+                                                to="/app/Notifications"
                                                 className="mt-4 flex items-center gap-2 text-sm font-bold text-teal hover:text-white"
                                             >
                                                 View All Tasks <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-                                            </a>
+                                            </Link>
                                         </article>
                                     </div>
                                 </div>
@@ -142,9 +142,9 @@ export default function DashboardPage() {
                                     ) : (
                                         <div className="mt-3 flex flex-col gap-3">
                                             {data.upcomingTrips.map(({ trip, duration }) => (
-                                                <a
+                                                <Link
                                                     key={trip.id}
-                                                    href={trip.tripId ? `/app/Itinerary?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
+                                                    to={trip.tripId ? `/app/Itinerary?tripId=${encodeURIComponent(trip.tripId)}` : "/app/Trips"}
                                                     className="flex items-center gap-3 rounded-md border border-white/15 bg-panel-dark p-3 hover:border-teal/50"
                                                 >
                                                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-white/10 text-teal">
@@ -159,7 +159,7 @@ export default function DashboardPage() {
                                                             {duration} {duration === 1 ? "day" : "days"}
                                                         </span>
                                                     </div>
-                                                </a>
+                                                </Link>
                                             ))}
                                         </div>
                                     )}
@@ -182,31 +182,31 @@ export default function DashboardPage() {
                                             ))}
                                         </div>
                                     )}
-                                    <a
-                                        href="/Notifications.html"
+                                    <Link
+                                        to="/app/Notifications"
                                         className="mt-4 flex items-center gap-2 text-sm font-bold text-teal hover:text-white"
                                     >
                                         View All Activity <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-                                    </a>
+                                    </Link>
                                 </article>
 
                                 <article className="rounded-md border border-white/20 bg-panel p-5">
                                     <h2 className="font-heading text-xl font-normal">Quick Actions</h2>
                                     <ul className="mt-3 flex flex-col gap-2">
                                         <li>
-                                            <a href="/app/Destination" className="text-sm font-bold text-teal hover:text-white">
+                                            <Link to="/app/Destination" className="text-sm font-bold text-teal hover:text-white">
                                                 Create New Trip
-                                            </a>
+                                            </Link>
                                         </li>
                                         <li>
-                                            <a href={expensesHref} className="text-sm font-bold text-teal hover:text-white">
+                                            <Link to={expensesHref} className="text-sm font-bold text-teal hover:text-white">
                                                 Add Expenses
-                                            </a>
+                                            </Link>
                                         </li>
                                         <li>
-                                            <a href="/Currency.html" className="text-sm font-bold text-teal hover:text-white">
+                                            <Link to="/app/Currency" className="text-sm font-bold text-teal hover:text-white">
                                                 Currency Converter
-                                            </a>
+                                            </Link>
                                         </li>
                                     </ul>
                                 </article>

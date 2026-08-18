@@ -1,5 +1,5 @@
 const { createSkyscannerAdapter } = require("../adapters/skyscanner.adapter");
-const { createNominatimAdapter } = require("../adapters/nominatim.adapter");
+const { defaultNominatimAdapter } = require("../adapters/nominatim.adapter");
 const { createGeoapifyAdapter } = require("../adapters/geoapify.adapter");
 const AppError = require("../utils/AppError");
 const { estimateRoundTrip, findAirport, findNearestMajorAirport } = require("./flightFallback.service");
@@ -17,7 +17,7 @@ const roundTripCache = new Map();
 function createOriginGeocoder(deps = {}) {
   if (deps.geocoder) return deps.geocoder;
   if (process.env.GEOCODING_API_KEY) return createGeoapifyAdapter();
-  return createNominatimAdapter();
+  return defaultNominatimAdapter;
 }
 
 async function searchAirports(query, deps = {}) {
@@ -173,7 +173,7 @@ async function resolveSearchablePlace(adapter, query, options, deps = {}) {
     }
   }
 
-  const geocoder = deps.geocoder ?? createNominatimAdapter();
+  const geocoder = deps.geocoder ?? defaultNominatimAdapter;
   const coordinates = await geocoder.geocode(query);
   const airport = findNearestMajorAirport(coordinates);
   if (!airport) throw new AppError(404, `No searchable airport or city was found for ${query}`);
@@ -197,7 +197,9 @@ async function resolveFallbackAirport(location, deps = {}) {
       if (error.statusCode !== 404) throw error;
     }
   }
-  const geocoder = isUSAddress ? createOriginGeocoder(deps) : (deps.geocoder ?? createNominatimAdapter());
+  const geocoder = isUSAddress
+    ? createOriginGeocoder(deps)
+    : (deps.geocoder ?? defaultNominatimAdapter);
   const coordinates = await geocoder.geocode(location);
   if (!coordinates) throw new AppError(404, `The address could not be located: ${location}`);
   const airport = findNearestMajorAirport(coordinates);

@@ -3,6 +3,7 @@ const AppError = require("./AppError");
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/;
 const CURRENCY_CODE_RE = /^[A-Z]{3}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Must match the ItineraryItem.item_type ENUM in schema.sql
 const ITINERARY_ITEM_TYPES = [
@@ -252,6 +253,90 @@ function parseSharedExpenseFields(body, { partial = false } = {}) {
   return out;
 }
 
+// partial=false (create): requires name; category defaults to Other and
+// isPacked defaults to false. partial=true (patch): validates only supplied fields.
+function parsePackingItemFields(body, { partial = false } = {}) {
+  const src = body ?? {};
+  const out = {};
+  const has = (key) => src[key] !== undefined;
+
+  if (!partial || has("name")) {
+    if (!isNonEmptyString(src.name)) throw new AppError(400, "name is required");
+    if (src.name.trim().length > 100) {
+      throw new AppError(400, "name must be 100 characters or fewer");
+    }
+    out.name = src.name.trim();
+  }
+
+  if (!partial || has("category")) {
+    const category = has("category") ? src.category : "Other";
+    if (!isNonEmptyString(category)) throw new AppError(400, "category must be a non-empty string");
+    if (category.trim().length > 50) {
+      throw new AppError(400, "category must be 50 characters or fewer");
+    }
+    out.category = category.trim();
+  }
+
+  if (!partial || has("isPacked")) {
+    const isPacked = has("isPacked") ? src.isPacked : false;
+    if (typeof isPacked !== "boolean") {
+      throw new AppError(400, "isPacked must be a boolean");
+    }
+    out.isPacked = isPacked;
+  }
+
+  return out;
+}
+
+// PATCH /travelers/me accepts any subset of these fields. Home country and
+// currency may be null so a traveler can clear a previously saved preference.
+function parseTravelerProfileFields(body) {
+  const src = body ?? {};
+  const out = {};
+
+  if (src.name !== undefined) {
+    if (!isNonEmptyString(src.name)) {
+      throw new AppError(400, "name must be a non-empty string");
+    }
+    if (src.name.trim().length > 45) {
+      throw new AppError(400, "name must be 45 characters or fewer");
+    }
+    out.name = src.name.trim();
+  }
+
+  if (src.email !== undefined) {
+    if (typeof src.email !== "string" || !EMAIL_RE.test(src.email.trim())) {
+      throw new AppError(400, "email must be a valid email address");
+    }
+    if (src.email.trim().length > 100) {
+      throw new AppError(400, "email must be 100 characters or fewer");
+    }
+    out.email = src.email.trim().toLowerCase();
+  }
+
+  if (src.homeCountryId !== undefined) {
+    out.homeCountryId =
+      src.homeCountryId === null ? null : parsePositiveInt(src.homeCountryId, "homeCountryId");
+  }
+
+  if (src.homeCurrencyCode !== undefined) {
+    if (src.homeCurrencyCode === null) {
+      out.homeCurrencyCode = null;
+    } else {
+      const currencyCode =
+        typeof src.homeCurrencyCode === "string"
+          ? src.homeCurrencyCode.trim().toUpperCase()
+          : src.homeCurrencyCode;
+      if (!isValidCurrencyCode(currencyCode)) {
+        throw new AppError(400, "homeCurrencyCode must be a 3-letter ISO 4217 code or null");
+      }
+      out.homeCurrencyCode = currencyCode;
+    }
+  }
+
+  return out;
+}
+
 module.exports = {
   ITINERARY_ITEM_TYPES,
   EXPENSE_STATUSES,
@@ -267,4 +352,6 @@ module.exports = {
   parseBudgetFields,
   parseExpenseFields,
   parseSharedExpenseFields,
+  parsePackingItemFields,
+  parseTravelerProfileFields,
 };

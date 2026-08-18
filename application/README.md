@@ -35,10 +35,13 @@ all recommendations.
 |---|---|
 | **Accounts** | Registration and login with hashed passwords and JWT sessions |
 | **Destination search** | Search a MySQL backed catalog by name or city |
+| **Live discovery and maps** | Explicit Nominatim location search plus Geoapify nearby places and static maps, with seeded database fallback |
 | **Destination summaries** | City, country, overview, and stored U.S. State Department advisory level |
-| **Travel readiness** | Health requirements, safety advisories, and activity warnings |
+| **Travel readiness** | Persistent health checklists, sourced safety advisories, and dismissible activity warnings |
 | **Trip wizard** | Destination → Budget → Interests → Trip details, then itinerary generation |
-| **Itinerary** | Day-by-day activities and meals, editable with AI-assisted replacements |
+| **Itinerary** | Day-by-day activities, meals, nearby places, and persisted travel-time segments |
+| **Packing** | Per-trip categorized packing lists with packed state |
+| **Group planning** | Itinerary approval state and consensus enforcement for trip groups |
 | **Flight recommendation** | Nearest-airport lookup from a city/state/ZIP origin, with round trip pricing |
 | **Accommodation** | Candidate lodging suggestions with nightly and total cost |
 | **Budget** | Flight, accommodation, activities, food, and transportation totalled against the trip budget |
@@ -58,11 +61,8 @@ all recommendations.
 - **Testing:** Node's built-in test runner (`node --test`)
 - **Deployment:** Docker Compose, nginx, GitHub Actions → GHCR → EC2
 
-The frontend is mid-migration from a vanilla multi-page site to a React single-page app. The SPA
-serves `/` and owns Landing, LogIn, SignUp, Home, Dashboard, Trips, and trip creation; the
-remaining flows (itinerary, budget, expenses, currency, notifications, info pages) are still the
-original `.html` pages. Both are built and served together, so the migration proceeds page by page
-without taking the site down.
+The React single-page application owns the complete traveler workflow. React Router handles app
+and information routes; nginx redirects supported legacy `.html` URLs to their React equivalents.
 
 ---
 
@@ -126,7 +126,7 @@ cp .env.example .env
 | `JWT_SECRET` | Signing secret for auth tokens |
 | `EXCHANGE_RATE_API_KEY` | Live currency conversion |
 | `NOMINATIM_USER_AGENT` | Required User-Agent for Nominatim geocoding |
-| `GEOCODING_API_KEY` / `GEOCODING_API_HOST` | Geoapify origin geocoding |
+| `GEOCODING_API_KEY` / `GEOCODING_API_HOST` | Geoapify origin geocoding, nearby places, and static maps |
 | `SKYSCANNER_API_KEY` / `SKYSCANNER_API_HOST` | Flight search via RapidAPI |
 | `GEMINI_API_KEY` / `GEMINI_TIMEOUT_MS` | AI itinerary recommendations |
 
@@ -195,6 +195,9 @@ backend/database/health_safety_seeds.sql
 backend/database/notification_seeds.sql
 ```
 
+The one-shot migrator then applies numbered migrations in order. Migrations `001` through `004`
+add destination uniqueness, packing items, group itinerary approvals, and activity-warning state.
+
 The entity-relationship model is in `backend/database/voyagoERD.mwb`, with exported diagrams in the
 milestone folders.
 
@@ -210,17 +213,20 @@ ownership, so a traveler can only reach their own trips.
 | `GET /api/health` | Service and database health |
 | `/api/auth` | Register, log in |
 | `/api/travelers` | Current traveler profile |
-| `/api/destinations` | Search, summary, readiness, popular |
+| `/api/destinations` | Seeded/live search, summary, readiness, popular, and nearby places |
+| `/api/maps/static` | Validated Geoapify static-map proxy |
 | `/api/flights` | Airport search, flight search, round-trip recommendation |
 | `/api/currency` | Live conversion between supported currencies |
 | `/api/notifications` | List and mark notifications read |
 | `/api/trips` | Create, list, update, and delete trips |
 | `/api/trips/:tripId/destinations` | Destinations attached to a trip |
 | `/api/trips/:tripId/interests` | Traveler interests for a trip |
-| `/api/trips/:tripId/itinerary` | Itinerary items |
+| `/api/trips/:tripId/itinerary` | Itinerary items and travel-time segments |
+| `/api/trips/:tripId/health-requirements` | Persistent trip health checklist |
+| `/api/trips/:tripId/packing-items` | Per-trip packing list |
 | `/api/trips/:tripId/budget` | Trip budget |
 | `/api/trips/:tripId/recommendations` | AI itinerary recommendations |
-| `/api/trips/:tripId/advisories` | Safety and health advisories |
+| `/api/trips/:tripId/advisories` | Safety, health, and persistent activity-warning status |
 | `/api/trips/:tripId/accommodations` | Accommodation recommendations |
 | `/api/trips/:tripId/expenses` | Recorded expenses |
 | `/api/trips/:tripId/expenses/:expenseId/shares` | Shared expense splits |

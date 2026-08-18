@@ -2,8 +2,25 @@ export const API_BASE_URL = (window.location.hostname === "localhost" || window.
     ? "http://localhost:3000/api"
     : "/api";
 
-export async function fetchDestinationSuggestions(query) {
-    const response = await fetch(`${API_BASE_URL}/destinations/search?q=${encodeURIComponent(query)}`);
+// A network-level failure (backend down, offline, DNS, CORS) rejects with the
+// browser's own wording — "Failed to fetch" in Chrome, "Load failed" in Safari —
+// which then renders verbatim to the traveler. Every request goes through here so
+// one message covers every page. Aborts are rethrown untouched: callers tell a
+// cancelled request from a real failure by `error.name === "AbortError"`.
+async function apiFetch(input, init) {
+    try {
+        return await fetch(input, init);
+    } catch (error) {
+        if (error?.name === "AbortError") throw error;
+        const networkError = new Error("Can't reach VoyaGo right now. Check your connection and try again.");
+        networkError.name = "NetworkError";
+        networkError.cause = error;
+        throw networkError;
+    }
+}
+
+export async function fetchDestinationSuggestions(query, { signal } = {}) {
+    const response = await apiFetch(`${API_BASE_URL}/destinations/search?q=${encodeURIComponent(query)}`, { signal });
 
     if (!response.ok) {
         throw new Error("Destination search request failed.");
@@ -13,8 +30,29 @@ export async function fetchDestinationSuggestions(query) {
     return Array.isArray(data.results) ? data.results : [];
 }
 
-export async function fetchPopularDestinations(limit = 5) {
-    const response = await fetch(`${API_BASE_URL}/destinations/popular?limit=${limit}`);
+// Explicit, user-triggered live lookup. Unlike /destinations/search, which is
+// database-only and safe to call as the traveler types, this one reaches an
+// external geocoder — so it is never debounced or fired automatically, only in
+// response to a deliberate action. The provider failing is handled server-side
+// by degrading to seeded database results, so a 200 here is always renderable.
+export async function fetchLiveDestinations(query, { limit = 5, signal } = {}) {
+    const params = new URLSearchParams({ q: query, limit: String(limit) });
+    const response = await apiFetch(`${API_BASE_URL}/destinations/search/live?${params}`, { signal });
+
+    if (!response.ok) {
+        throw new Error("Live location search is unavailable right now.");
+    }
+
+    const data = await response.json();
+    return {
+        query: data.query ?? query,
+        source: data.source ?? "live",
+        results: Array.isArray(data.results) ? data.results : [],
+    };
+}
+
+export async function fetchPopularDestinations(limit = 5, { signal } = {}) {
+    const response = await apiFetch(`${API_BASE_URL}/destinations/popular?limit=${limit}`, { signal });
 
     if (!response.ok) {
         throw new Error("Popular destinations request failed.");
@@ -47,13 +85,17 @@ function cacheDestinationSummary(cacheKey, result) {
 // Falls back to the last successfully fetched summary for this destination
 // when the API is unreachable, so a backend outage doesn't blank the page
 // for destinations the user already viewed this session.
-export async function fetchDestinationSummary(name) {
+export async function fetchDestinationSummary(name, { signal } = {}) {
     const cacheKey = name.trim().toLowerCase();
 
     let response;
     try {
-        response = await fetch(`${API_BASE_URL}/destinations/summary?name=${encodeURIComponent(name)}`);
+        response = await apiFetch(`${API_BASE_URL}/destinations/summary?name=${encodeURIComponent(name)}`, { signal });
     } catch (error) {
+        // A cancelled request is not an outage. Without this an abort resolves
+        // with cached data, so a route change can land a stale summary on the
+        // page it navigated away from.
+        if (error?.name === "AbortError") throw error;
         const cached = readSummaryCache()[cacheKey];
         if (cached) return { ...cached, stale: true };
         throw error;
@@ -74,13 +116,13 @@ export async function fetchDestinationSummary(name) {
     return data.result;
 }
 
-export async function fetchDestinationReadiness(name, homeCurrencyCode) {
+export async function fetchDestinationReadiness(name, homeCurrencyCode, { signal } = {}) {
     const params = new URLSearchParams({ name });
     if (homeCurrencyCode) {
         params.set("homeCurrency", homeCurrencyCode);
     }
 
-    const response = await fetch(`${API_BASE_URL}/destinations/readiness?${params.toString()}`);
+    const response = await apiFetch(`${API_BASE_URL}/destinations/readiness?${params.toString()}`, { signal });
 
     if (response.status === 404) {
         return null;
@@ -94,9 +136,9 @@ export async function fetchDestinationReadiness(name, homeCurrencyCode) {
     return data.result;
 }
 
-export async function convertCurrency(amount, from, to) {
+export async function convertCurrency(amount, from, to, { signal } = {}) {
     const params = new URLSearchParams({ amount, from, to });
-    const response = await fetch(`${API_BASE_URL}/currency/convert?${params.toString()}`);
+    const response = await apiFetch(`${API_BASE_URL}/currency/convert?${params.toString()}`, { signal });
 
     if (!response.ok) {
         throw new Error("Currency conversion request failed.");
@@ -106,8 +148,8 @@ export async function convertCurrency(amount, from, to) {
     return data.result;
 }
 
-export async function fetchCurrencies() {
-    const response = await fetch(`${API_BASE_URL}/currency`);
+export async function fetchCurrencies({ signal } = {}) {
+    const response = await apiFetch(`${API_BASE_URL}/currency`, { signal });
 
     if (!response.ok) {
         throw new Error("Currency list request failed.");
@@ -118,7 +160,7 @@ export async function fetchCurrencies() {
 }
 
 export async function registerAccount({ name, email, username, password }) {
-    const response = await fetch(API_BASE_URL + "/auth/register", {
+    const response = await apiFetch(API_BASE_URL + "/auth/register", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -132,7 +174,7 @@ export async function registerAccount({ name, email, username, password }) {
 
 export async function createTrip({ name, description, startDate, endDate, destinationId }) {
     const token = localStorage.getItem("token");
-    const response = await fetch(`${API_BASE_URL}/trips`, {
+    const response = await apiFetch(`${API_BASE_URL}/trips`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -146,7 +188,7 @@ export async function createTrip({ name, description, startDate, endDate, destin
 }
 
 export async function loginAccount({ email, password }) {
-    const response = await fetch(API_BASE_URL + "/auth/login", {
+    const response = await apiFetch(API_BASE_URL + "/auth/login", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -168,10 +210,12 @@ function extractApiError(data, fallback) {
 async function authenticatedRequest(path, { method = "GET", body, signal } = {}) {
     const token = localStorage.getItem("token");
     if (!token) {
-        throw new Error("Please log in to continue.");
+        const error = new Error("Please log in to continue.");
+        error.status = 401;
+        throw error;
     }
 
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await apiFetch(`${API_BASE_URL}${path}`, {
         method,
         signal,
         headers: {
@@ -183,10 +227,13 @@ async function authenticatedRequest(path, { method = "GET", body, signal } = {})
 
     const data = response.status === 204 ? null : await response.json().catch(() => ({}));
     if (!response.ok) {
-        if (response.status === 401) {
-            throw new Error("Your login has expired. Please log in again.");
-        }
-        throw new Error(extractApiError(data, `Request failed (${response.status})`));
+        const error = response.status === 401
+            ? new Error("Your login has expired. Please log in again.")
+            : new Error(extractApiError(data, `Request failed (${response.status})`));
+        // Callers distinguish an expired session from a plain failure so the
+        // page can offer a re-login instead of a generic error.
+        error.status = response.status;
+        throw error;
     }
     return data;
 }
@@ -203,8 +250,8 @@ export async function createTripBudget(tripId, payload) {
     return authenticatedRequest(`/trips/${tripId}/budget`, { method: "POST", body: payload });
 }
 
-export async function fetchTripBudget(tripId) {
-    return authenticatedRequest(`/trips/${tripId}/budget`);
+export async function fetchTripBudget(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/budget`, { signal });
 }
 
 export async function addTripInterest(tripId, keyword) {
@@ -226,8 +273,8 @@ export async function createItineraryItem(tripId, item) {
     return authenticatedRequest(`/trips/${tripId}/itinerary`, { method: "POST", body: item });
 }
 
-export async function fetchTripInterests(tripId) {
-    return authenticatedRequest(`/trips/${tripId}/interests`);
+export async function fetchTripInterests(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/interests`, { signal });
 }
 
 export async function deleteTripInterest(tripId, interestId) {
@@ -242,28 +289,86 @@ export async function deleteItineraryItem(tripId, itemId) {
     return authenticatedRequest(`/trips/${tripId}/itinerary/${itemId}`, { method: "DELETE" });
 }
 
-export async function fetchDatabaseTrip(tripId) {
-    return authenticatedRequest(`/trips/${tripId}`);
+export async function fetchDatabaseTrip(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}`, { signal });
 }
 
 export async function updateItineraryItem(tripId, itemId, patch) {
     return authenticatedRequest(`/trips/${tripId}/itinerary/${itemId}`, { method: "PATCH", body: patch });
 }
 
-export async function fetchTripAdvisories(tripId) {
-    return authenticatedRequest(`/trips/${tripId}/advisories`);
+export async function createTravelSegment(tripId, payload) {
+    return authenticatedRequest(`/trips/${tripId}/itinerary/travel-segments`, { method: "POST", body: payload });
 }
 
-export async function fetchAccommodationRecommendations(tripId, travelers = 1) {
-    return authenticatedRequest(`/trips/${tripId}/accommodations?travelers=${encodeURIComponent(travelers)}`);
+export async function fetchTripAdvisories(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/advisories`, { signal });
 }
 
-export async function fetchDatabaseTrips() {
-    return authenticatedRequest("/trips");
+export async function updateActivityWarning(tripId, warningKey, status) {
+    return authenticatedRequest(`/trips/${tripId}/advisories/warnings/${warningKey}`, {
+        method: "PATCH",
+        body: { status },
+    });
 }
 
-export async function fetchExpenses(tripId) {
-    return authenticatedRequest(`/trips/${tripId}/expenses`);
+export async function fetchHealthRequirements(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/health-requirements`, { signal });
+}
+
+export async function updateHealthRequirement(tripId, healthRequirementId, isCompleted) {
+    return authenticatedRequest(`/trips/${tripId}/health-requirements/${healthRequirementId}`, {
+        method: "PATCH",
+        body: { isCompleted },
+    });
+}
+
+export async function fetchPackingItems(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/packing-items`, { signal });
+}
+
+export async function createPackingItem(tripId, item) {
+    return authenticatedRequest(`/trips/${tripId}/packing-items`, { method: "POST", body: item });
+}
+
+export async function updatePackingItem(tripId, itemId, patch) {
+    return authenticatedRequest(`/trips/${tripId}/packing-items/${itemId}`, { method: "PATCH", body: patch });
+}
+
+export async function deletePackingItem(tripId, itemId) {
+    return authenticatedRequest(`/trips/${tripId}/packing-items/${itemId}`, { method: "DELETE" });
+}
+
+export async function fetchDestinationPlaces(destinationId, { type = "All", live = false, signal } = {}) {
+    const params = new URLSearchParams({ type });
+    const suffix = live ? "/live" : "";
+    const response = await apiFetch(`${API_BASE_URL}/destinations/${destinationId}/places${suffix}?${params}`, { signal });
+    if (!response.ok) throw new Error(live ? "Live place search failed." : "Saved places could not be loaded.");
+    return response.json();
+}
+
+export async function fetchTripGroup(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/group`, { signal });
+}
+
+export async function createTripGroup(tripId, groupName) {
+    return authenticatedRequest(`/trips/${tripId}/group`, { method: "POST", body: { groupName } });
+}
+
+export async function updateGroupApproval(tripId, approved) {
+    return authenticatedRequest(`/trips/${tripId}/group/approval`, { method: "PATCH", body: { approved } });
+}
+
+export async function fetchAccommodationRecommendations(tripId, travelers = 1, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/accommodations?travelers=${encodeURIComponent(travelers)}`, { signal });
+}
+
+export async function fetchDatabaseTrips({ signal } = {}) {
+    return authenticatedRequest("/trips", { signal });
+}
+
+export async function fetchExpenses(tripId, { signal } = {}) {
+    return authenticatedRequest(`/trips/${tripId}/expenses`, { signal });
 }
 
 export async function createExpense(tripId, expense) {
@@ -274,12 +379,16 @@ export async function deleteExpense(tripId, expenseId) {
     return authenticatedRequest(`/trips/${tripId}/expenses/${expenseId}`, { method: "DELETE" });
 }
 
-export async function fetchCurrentTraveler() {
-    return authenticatedRequest("/travelers/me");
+export async function fetchCurrentTraveler({ signal } = {}) {
+    return authenticatedRequest("/travelers/me", { signal });
 }
 
-export async function fetchNotifications() {
-    return authenticatedRequest("/notifications");
+export async function updateCurrentTraveler(patch) {
+    return authenticatedRequest("/travelers/me", { method: "PATCH", body: patch });
+}
+
+export async function fetchNotifications({ signal } = {}) {
+    return authenticatedRequest("/notifications", { signal });
 }
 
 export async function markNotificationRead(notificationId, isRead = true) {
@@ -293,7 +402,7 @@ export async function markAllNotificationsRead() {
     return authenticatedRequest("/notifications/read-all", { method: "PATCH" });
 }
 
-export async function fetchRoundTripFlight({ origin, destination, departDate, returnDate, adults = 1 }) {
+export async function fetchRoundTripFlight({ origin, destination, departDate, returnDate, adults = 1 }, { signal } = {}) {
     const params = new URLSearchParams({
         origin,
         destination,
@@ -304,7 +413,7 @@ export async function fetchRoundTripFlight({ origin, destination, departDate, re
         market: "US",
         locale: "en-US",
     });
-    const response = await fetch(`${API_BASE_URL}/flights/round-trip?${params}`);
+    const response = await apiFetch(`${API_BASE_URL}/flights/round-trip?${params}`, { signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
         const error = new Error(extractApiError(data, "Live round-trip flights are unavailable for this route."));

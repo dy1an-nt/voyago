@@ -74,6 +74,7 @@ export default function AccommodationCarousel({ tripId, travelers, onCostChange 
             return;
         }
 
+        const controller = new AbortController();
         let cancelled = false;
         const resultKey = `voyagoAccommodationRecommendations:${tripId}`;
 
@@ -89,7 +90,7 @@ export default function AccommodationCarousel({ tripId, travelers, onCostChange 
             }
 
             try {
-                const result = cached || (await fetchAccommodationRecommendations(tripId, travelers));
+                const result = cached || (await fetchAccommodationRecommendations(tripId, travelers, { signal: controller.signal }));
                 if (cancelled) return;
                 const found = Array.isArray(result.recommendations) ? result.recommendations : [];
                 if (!found.length) {
@@ -100,6 +101,9 @@ export default function AccommodationCarousel({ tripId, travelers, onCostChange 
                 setDisclaimer(result.disclaimer || "Prices are estimates.");
                 setStatus("ready");
 
+                // A previously chosen stay only lives in localStorage — there is
+                // no endpoint to persist a selection against the trip — so it is
+                // re-matched by id against this fetch's results.
                 const storageKey = `voyagoAccommodation:${tripId}`;
                 try {
                     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -107,30 +111,31 @@ export default function AccommodationCarousel({ tripId, travelers, onCostChange 
                     if (index >= 0) {
                         setSelectedId(saved.accommodationId);
                         setActiveIndex(index);
-                        onCostChange(Number(saved.totalCost) || 0);
+                        onCostChange({ amount: Number(saved.totalCost) || 0, status: "ready" });
                     }
                 } catch {
                     localStorage.removeItem(storageKey);
                 }
             } catch (error) {
-                if (!cancelled) {
-                    setErrorMessage(error?.message || "Accommodation recommendations could not be loaded.");
-                    setStatus("error");
-                }
+                if (cancelled || error?.name === "AbortError") return;
+                setErrorMessage(error?.message || "Accommodation recommendations could not be loaded.");
+                setStatus("error");
             }
         }
 
         load();
         return () => {
             cancelled = true;
+            controller.abort();
         };
+        // onCostChange is a fresh callback on every parent render.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tripId, travelers]);
 
     function handleSelect(item) {
         localStorage.setItem(`voyagoAccommodation:${tripId}`, JSON.stringify(item));
         setSelectedId(item.accommodationId);
-        onCostChange(Number(item.totalCost) || 0);
+        onCostChange({ amount: Number(item.totalCost) || 0, status: "ready" });
     }
 
     if (status === "logged-out") return <div className="rounded-md border border-white/20 bg-panel p-5 text-sm text-white/70">Log in to view accommodation recommendations.</div>;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchDatabaseTrip, fetchRoundTripFlight } from "../api/client.js";
+import { fetchRoundTripFlight } from "../api/client.js";
 
 const FLIGHT_RESULT_KEY = "voyagoFlightRecommendation:v5";
 
@@ -7,6 +7,9 @@ function isExplicitUSLocation(value) {
     return /\b\d{5}(?:-\d{4})?\b/.test(String(value || "")) || /,\s*(?:CA|California)(?:\s*,|\s|$)/i.test(String(value || ""));
 }
 
+// A U.S. origin that comes back matched to a foreign airport is a provider
+// mismatch, not a recommendation — the traveler would be quoted a departure
+// city they never entered.
 function recommendationMatchesRequest(request, result) {
     if (!request || !result?.originPlace) return false;
     if (!isExplicitUSLocation(request.origin)) return true;
@@ -61,11 +64,18 @@ function stopsText(count) {
     return value === 0 ? "Non-stop" : `${value} stop${value === 1 ? "" : "s"}`;
 }
 
-export default function FlightRecommendation({ tripId, onCostChange }) {
+export default function FlightRecommendation({ tripId, trip, onCostChange }) {
     const [state, setState] = useState({ status: "loading", message: "", result: null, context: null });
 
     useEffect(() => {
+        const controller = new AbortController();
         let cancelled = false;
+
+        function settle(next, amount, rowStatus) {
+            if (cancelled) return;
+            setState(next);
+            onCostChange({ amount, status: rowStatus });
+        }
 
         async function load() {
             const saved = savedTripContext(tripId);
@@ -75,71 +85,70 @@ export default function FlightRecommendation({ tripId, onCostChange }) {
                 try {
                     const prepared = JSON.parse(cached);
                     if (recommendationMatchesRequest(prepared.request, prepared.result)) {
-                        if (!cancelled) {
-                            setState({ status: "ready", message: "", result: prepared.result, context: prepared.request });
-                            onCostChange(Number(prepared.result.totalPrice) || 0);
-                        }
+                        settle(
+                            { status: "ready", message: "", result: prepared.result, context: prepared.request },
+                            Number(prepared.result.totalPrice) || 0,
+                            "ready",
+                        );
                         return;
                     }
                 } catch {
-                    // fall through to a fresh lookup
+                    // Unreadable cache entry — fall through to a fresh lookup.
                 }
-                if (cacheKey) localStorage.removeItem(cacheKey);
+                localStorage.removeItem(cacheKey);
             }
 
-            let trip = null;
-            if (tripId && localStorage.getItem("token")) {
-                trip = await fetchDatabaseTrip(tripId).catch(() => null);
-            }
             const context = buildContext(trip, saved);
             const missing = Object.entries(context).filter(([key, value]) => key !== "adults" && !value).map(([key]) => key);
             if (missing.length) {
-                if (!cancelled) {
-                    setState({
+                // Only the Flight row is unknown. Report it as unavailable and
+                // let the budget owner re-total, so the rest of the table still
+                // adds up instead of reading "Unavailable" everywhere.
+                settle(
+                    {
                         status: "error",
                         message: "Enter a current location, destination, departure date, and return date to receive a live flight recommendation.",
                         result: null,
                         context,
-                    });
-                    onCostChange(0);
-                }
+                    },
+                    0,
+                    "unavailable",
+                );
                 return;
             }
 
             try {
-                const result = await fetchRoundTripFlight(context);
+                const result = await fetchRoundTripFlight(context, { signal: controller.signal });
                 if (!recommendationMatchesRequest(context, result)) {
                     throw new Error("The flight provider returned an airport outside the United States for this U.S. address.");
                 }
-                if (!cancelled) {
-                    setState({ status: "ready", message: "", result, context });
-                    onCostChange(Number(result.totalPrice) || 0);
-                }
+                settle({ status: "ready", message: "", result, context }, Number(result.totalPrice) || 0, "ready");
             } catch (error) {
-                if (!cancelled) {
-                    setState({ status: "error", message: error.message, result: null, context });
-                    onCostChange(0);
-                }
+                if (error?.name === "AbortError") return;
+                settle({ status: "error", message: error.message, result: null, context }, 0, "unavailable");
             }
         }
 
         load();
         return () => {
             cancelled = true;
+            controller.abort();
         };
+        // onCostChange is a fresh callback on every parent render.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tripId]);
+    }, [tripId, trip]);
 
     if (state.status === "loading") {
-        return (
-            <div className="rounded-md border border-white/20 bg-panel p-5 text-sm text-white/70">Finding your best flight…</div>
-        );
+        return <div className="rounded-md border border-white/20 bg-panel p-5 text-sm text-white/70">Finding your best flight…</div>;
     }
 
     if (state.status === "error") {
         return (
             <div className="rounded-md border border-white/20 bg-panel p-5">
                 <p className="text-sm text-danger-text">{state.message}</p>
+                <p className="mt-1 text-sm text-white/70">
+                    Departing from {state.context?.displayOrigin || state.context?.origin || "Not set"}
+                </p>
             </div>
         );
     }

@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { evaluateAdvisories, overlapsNorthernSummer } = require("./tripAdvisory.service");
+const { evaluateAdvisories, overlapsNorthernSummer, warningKey, getForTrip, setWarningStatus } = require("./tripAdvisory.service");
 
 const trip = (startDate, endDate) => ({ startDate, endDate });
 const destination = (countryName) => [{ countryName }];
@@ -66,4 +66,53 @@ test("Japan cycling in August produces a heatstroke warning without hiking", () 
 
 test("summer overlap accepts MySQL Date objects", () => {
   assert.equal(overlapsNorthernSummer(new Date("2026-06-01T00:00:00Z"), new Date("2026-06-08T00:00:00Z")), true);
+});
+
+test("warningKey is stable for the same generated warning", () => {
+  const warning = { sourceUrl: "https://example.com", title: "Heat", interest: "Hiking" };
+  assert.equal(warningKey(warning), warningKey({ ...warning }));
+  assert.match(warningKey(warning), /^[a-f0-9]{64}$/);
+});
+
+test("getForTrip decorates warnings with the traveler state", async () => {
+  const dbPool = {
+    async execute() {
+      const key = warningKey({ sourceUrl: ITALY_HEAT_FOR_TEST, title: "Extreme-heat risk for outdoor activity", interest: "hiking" });
+      return [[{ warningKey: key, status: "Ignored", updatedAt: "2026-08-18" }]];
+    },
+  };
+  const result = await getForTrip(4, trip("2026-07-01", "2026-07-08"), {
+    travelerId: 9,
+    dbPool,
+    listDestinations: async () => destination("Italy"),
+    listInterests: async () => interests("hiking"),
+  });
+  assert.equal(result.activityWarnings[0].status, "Ignored");
+});
+
+const ITALY_HEAT_FOR_TEST = "https://www.salute.gov.it/new/it/tema/ondate-di-calore/";
+
+test("setWarningStatus persists only a warning generated for the trip", async () => {
+  const writes = [];
+  const dbPool = {
+    async execute(sql, params) {
+      if (sql.includes("FROM TravelerActivityWarningState")) return [[]];
+      if (sql.includes("INSERT INTO TravelerActivityWarningState")) {
+        writes.push(params);
+        return [{ affectedRows: 1 }];
+      }
+      throw new Error(`unexpected query: ${sql}`);
+    },
+  };
+  const warning = evaluateAdvisories({
+    trip: trip("2026-07-01", "2026-07-08"),
+    destinations: destination("Italy"),
+    interests: interests("hiking"),
+  }).activityWarnings[0];
+  await setWarningStatus(4, 9, warningKey(warning), "Resolved", trip("2026-07-01", "2026-07-08"), {
+    dbPool,
+    listDestinations: async () => destination("Italy"),
+    listInterests: async () => interests("hiking"),
+  });
+  assert.deepEqual(writes[0], [9, 4, warningKey(warning), "Resolved"]);
 });

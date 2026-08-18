@@ -45,13 +45,31 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+    # The whole directory is mounted rather than each file, so adding a
+    # migration is one new NNN_name.sql and no wiring here. Previously a new
+    # file needed both a mount and another link in the command chain, and
+    # missing either one meant it silently never ran while the deploy still
+    # reported success.
     volumes:
-      - ./backend/database/migrate_destination_advisory.sql:/migrations/migrate_destination_advisory.sql:ro
-      - ./backend/database/destination_seeds.sql:/migrations/destination_seeds.sql:ro
+      - ./backend/database:/migrations:ro
+    # Every numbered file is re-applied on every deploy, so each one must be
+    # idempotent (CREATE TABLE IF NOT EXISTS, or an ALTER guarded by a lookup
+    # against information_schema). There is no ledger of what has already run.
+    # `set -e` stops at the first failure, and because the backend waits on
+    # this service completing successfully, a failed migration keeps the old
+    # backend from starting against a schema it does not match.
     command:
       - sh
       - -c
-      - mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/migrate_destination_advisory.sql
+      - |
+        set -e
+        echo "==> applying migrate_destination_advisory.sql"
+        mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < /migrations/migrate_destination_advisory.sql
+        for f in /migrations/[0-9]*.sql; do
+          [ -e "$$f" ] || continue
+          echo "==> applying $$(basename "$$f")"
+          mysql -h mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" < "$$f"
+        done
 
   backend:
     build:

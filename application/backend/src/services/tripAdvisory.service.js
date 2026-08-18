@@ -1,5 +1,8 @@
 const tripDestinationService = require("./tripDestination.service");
 const tripInterestService = require("./tripInterest.service");
+const crypto = require("node:crypto");
+const pool = require("../db/pool");
+const AppError = require("../utils/AppError");
 
 const YELLOW_FEVER_ALL_ARRIVALS = new Set([
   "angola", "benin", "bolivia", "burkina faso", "burundi", "cameroon", "central african republic",
@@ -87,12 +90,61 @@ function evaluateAdvisories({ trip, destinations, interests }) {
   return { vaccinationRequirements, activityWarnings };
 }
 
-async function getForTrip(tripId, trip, deps = {}) {
-  const [destinations, interests] = await Promise.all([
-    (deps.listDestinations || tripDestinationService.listForTrip)(tripId),
-    (deps.listInterests || tripInterestService.listForTrip)(tripId),
-  ]);
-  return evaluateAdvisories({ trip, destinations, interests });
+function warningKey(warning) {
+  return crypto.createHash("sha256")
+    .update(`${warning.sourceUrl}|${warning.title}|${warning.interest}`)
+    .digest("hex");
 }
 
-module.exports = { getForTrip, evaluateAdvisories, overlapsNorthernSummer };
+async function listWarningStates(tripId, travelerId, dbPool = pool) {
+  if (!travelerId) return [];
+  const [rows] = await dbPool.execute(
+    `SELECT warning_key AS warningKey, status, updated_at AS updatedAt
+     FROM TravelerActivityWarningState
+     WHERE trip_id = ? AND traveler_id = ?`,
+    [tripId, travelerId]
+  );
+  return rows;
+}
+
+async function getForTrip(tripId, trip, deps = {}) {
+  const [destinations, interests, states] = await Promise.all([
+    (deps.listDestinations || tripDestinationService.listForTrip)(tripId),
+    (deps.listInterests || tripInterestService.listForTrip)(tripId),
+    listWarningStates(tripId, deps.travelerId, deps.dbPool || pool),
+  ]);
+  const advisories = evaluateAdvisories({ trip, destinations, interests });
+  const stateByKey = new Map(states.map((state) => [state.warningKey, state]));
+  return {
+    ...advisories,
+    activityWarnings: advisories.activityWarnings.map((warning) => {
+      const key = warningKey(warning);
+      const state = stateByKey.get(key);
+      return { ...warning, warningKey: key, status: state?.status || "Active", updatedAt: state?.updatedAt || null };
+    }),
+  };
+}
+
+async function setWarningStatus(tripId, travelerId, key, status, trip, deps = {}) {
+  const dbPool = deps.dbPool || pool;
+  const advisories = await getForTrip(tripId, trip, { ...deps, travelerId, dbPool });
+  if (!advisories.activityWarnings.some((warning) => warning.warningKey === key)) {
+    throw new AppError(404, "Activity warning not found for this trip");
+  }
+  await dbPool.execute(
+    `INSERT INTO TravelerActivityWarningState (traveler_id, trip_id, warning_key, status)
+     VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE status = VALUES(status), updated_at = NOW()`,
+    [travelerId, tripId, key, status]
+  );
+  return getForTrip(tripId, trip, { ...deps, travelerId, dbPool });
+}
+
+module.exports = {
+  getForTrip,
+  setWarningStatus,
+  listWarningStates,
+  warningKey,
+  evaluateAdvisories,
+  overlapsNorthernSummer,
+};

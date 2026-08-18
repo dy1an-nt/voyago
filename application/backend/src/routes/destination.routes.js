@@ -4,6 +4,25 @@ const AppError = require("../utils/AppError");
 
 const router = express.Router();
 
+router.get("/search/live", async (req, res, next) => {
+  try {
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    if (!q) {
+      throw new AppError(400, "q query parameter is required");
+    }
+    if (q.length > 200) {
+      throw new AppError(400, "q query parameter must be 200 characters or fewer");
+    }
+    const parsedLimit = Number.parseInt(req.query.limit, 10);
+    const limit = Number.isInteger(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 10) : 5;
+
+    const { results, source } = await destinationService.searchLive(q, { limit });
+    res.json({ query: q, results, source });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get("/search", async (req, res, next) => {
   try {
     const q = typeof req.query.q === "string" ? req.query.q.trim() : "";

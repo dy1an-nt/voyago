@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import AppNavbar from "../components/AppNavbar.jsx";
 import TripCard from "../components/TripCard.jsx";
 import ManageTripCard from "../components/ManageTripCard.jsx";
@@ -26,23 +27,23 @@ export default function TripsPage() {
                     ) : (
                         <div className="mt-6 grid grid-cols-3 gap-5 max-[900px]:grid-cols-1">
                             {(trips ?? []).length === 0 && (
-                                <a
-                                    href="/app/Destination"
+                                <Link
+                                    to="/app/Destination"
                                     className="flex h-[214px] items-center justify-center rounded-md border-2 border-dashed border-white/35 bg-panel-dark p-4 text-center text-white/85"
                                 >
                                     No trips yet. Create your first trip.
-                                </a>
+                                </Link>
                             )}
                             {(trips ?? []).map((trip) => (
                                 <TripCard key={trip.id} trip={trip} />
                             ))}
-                            <a
-                                href="/app/Destination"
+                            <Link
+                                to="/app/Destination"
                                 className="flex h-[214px] flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-white/45 bg-panel-dark text-white hover:border-teal"
                             >
                                 <i className="fa-solid fa-plus text-2xl" aria-hidden="true" />
                                 <span className="font-bold">Create New Trip</span>
-                            </a>
+                            </Link>
                         </div>
                     )}
 
@@ -55,9 +56,9 @@ export default function TripsPage() {
                         <p className="mt-1 text-white/78">Review and update your saved itineraries.</p>
 
                         {!loading && (trips ?? []).length === 0 && (
-                            <a href="/app/Destination" className="mt-4 block text-teal hover:text-white">
+                            <Link to="/app/Destination" className="mt-4 block text-teal hover:text-white">
                                 No trips yet. Create your first trip.
-                            </a>
+                            </Link>
                         )}
 
                         {!loading && (trips ?? []).length > 0 && (

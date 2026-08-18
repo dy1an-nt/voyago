@@ -1,8 +1,9 @@
 import { createContext, useCallback, useMemo, useState } from "react";
 
 // Keys the trip wizard accumulates across Destination -> Budget -> Interest ->
-// Others, mirrored 1:1 with sessionStorage so the still-legacy Loading.html /
-// Itinerary.html (outside the React app) keep reading the same data.
+// Others, mirrored 1:1 with sessionStorage. The mirror outlived the legacy
+// pages that needed it: the loading page reads voyagoPendingTrip on a fresh
+// mount, and a reload of any wizard step must not lose what was entered.
 const WIZARD_KEYS = [
     "voyagoDestination",
     "voyagoDestinationId",
@@ -20,7 +21,7 @@ const WIZARD_KEYS = [
 ];
 
 // Starting a new trip must not inherit the previous trip's answers. These keys
-// can't simply be cleared when a trip finishes, since Loading.html/Itinerary.html
+// can't simply be cleared when a trip finishes, since the loading and itinerary pages
 // read voyagoBudget/voyagoTravelers/voyagoStartDate/voyagoEndDate right after -
 // so clear on entry to the wizard instead, gated on voyagoTripId (only set once
 // a trip has actually been created or opened, i.e. "a previous trip happened").

@@ -25,14 +25,14 @@ const QUICK_ACCESS = [
         icon: "fa-money-bill-transfer",
         title: "Convert Currency",
         body: "Check travel costs in another currency.",
-        href: "/Currency.html",
+        href: "/app/Currency",
     },
     {
         key: "notifications",
         icon: "fa-bell",
         title: "Notifications",
         body: "View shared trips, documents, and updates.",
-        href: "/Notifications.html",
+        href: "/app/Notifications",
     },
 ];
 
@@ -42,11 +42,11 @@ export default function HomePage() {
 
     const displayName = user?.name || user?.username || user?.email || "Traveler";
 
-    // EnterExpenses needs a tripId, so point the shortcut at the most recent
-    // real trip; otherwise leave it on Trips.html (mirrors tripList.js).
+    // The expenses page needs a tripId, so point the shortcut at the most
+    // recent real trip; otherwise leave it on Trips (mirrors tripList.js).
     const mostRecentTripId = trips?.find((trip) => trip.tripId)?.tripId;
     const expensesHref = mostRecentTripId
-        ? `/EnterExpenses.html?tripId=${encodeURIComponent(mostRecentTripId)}`
+        ? `/app/Expenses?tripId=${encodeURIComponent(mostRecentTripId)}`
         : "/app/Trips";
 
     const previewTrips = (trips ?? []).filter((trip) => trip.destination && trip.startDate && trip.endDate).slice(0, 2);
@@ -75,9 +75,9 @@ export default function HomePage() {
                     <h2 className="mt-8 font-heading text-2xl font-normal">Quick Access</h2>
                     <div className="mt-4 grid grid-cols-4 gap-5 max-[900px]:grid-cols-1">
                         {QUICK_ACCESS.map((card) => (
-                            <a
+                            <Link
                                 key={card.key}
-                                href={card.key === "expenses" ? expensesHref : card.href}
+                                to={card.key === "expenses" ? expensesHref : card.href}
                                 className="flex flex-col gap-3 rounded-md border border-white/20 bg-panel p-5 hover:border-teal/50"
                             >
                                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-panel-dark text-teal">
@@ -85,7 +85,7 @@ export default function HomePage() {
                                 </span>
                                 <h3 className="font-heading text-lg font-normal">{card.title}</h3>
                                 <p className="text-sm text-white/78">{card.body}</p>
-                            </a>
+                            </Link>
                         ))}
                     </div>
 
@@ -105,23 +105,23 @@ export default function HomePage() {
                     ) : (
                         <div className="mt-4 grid grid-cols-3 gap-5 max-[900px]:grid-cols-1">
                             {previewTrips.length === 0 && (
-                                <a
-                                    href="/app/Destination"
+                                <Link
+                                    to="/app/Destination"
                                     className="flex h-[214px] items-center justify-center rounded-md border-2 border-dashed border-white/35 bg-panel-dark p-4 text-center text-white/85"
                                 >
                                     No trips yet. Create your first trip.
-                                </a>
+                                </Link>
                             )}
                             {previewTrips.map((trip) => (
                                 <TripCard key={trip.id} trip={trip} />
                             ))}
-                            <a
-                                href="/app/Destination"
+                            <Link
+                                to="/app/Destination"
                                 className="flex h-[214px] flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-white/45 bg-panel-dark text-white hover:border-teal"
                             >
                                 <i className="fa-solid fa-plus text-2xl" aria-hidden="true" />
                                 <span className="font-bold">Create a New Trip</span>
-                            </a>
+                            </Link>
                         </div>
                     )}
                 </section>
