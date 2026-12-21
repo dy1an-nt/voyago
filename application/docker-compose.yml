@@ -30,11 +30,15 @@ services:
       - ./backend/database/health_safety_seeds.sql:/docker-entrypoint-initdb.d/05-health_safety_seeds.sql:ro
     ports:
       - "127.0.0.1:3307:3306"
+    # 127.0.0.1, not localhost: localhost uses the socket, which the image's
+    # temporary init server also answers on. That reported healthy while the
+    # seeds were still loading, so migrate hit a closed port on first boot.
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 90s
 
   migrate:
     image: mysql:8.0
