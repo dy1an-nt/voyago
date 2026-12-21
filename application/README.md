@@ -93,7 +93,6 @@ application/
 │   │   └── lib/, utils/       # shared helpers
 │   └── vite.config.mjs        # single index.html entry
 ├── deploy/                    # deploy.sh, nginx config, deployment README
-├── credentials/               # access instructions (no secrets committed)
 └── docker-compose.yml         # backend + MySQL for local and production
 ```
 
@@ -131,8 +130,7 @@ are optional locally. Replace every password and `JWT_SECRET` anywhere else.
 | `SKYSCANNER_API_KEY` / `SKYSCANNER_API_HOST` | Flight search via RapidAPI |
 | `GEMINI_API_KEY` / `GEMINI_TIMEOUT_MS` | AI itinerary recommendations |
 
-No secrets are committed to the repo. See `application/credentials/` for access instructions
-(SSH, DB, API keys), provided to authorized team members.
+No secrets are committed to the repo.
 
 ---
 
@@ -204,8 +202,8 @@ backend/database/health_safety_seeds.sql
 The one-shot migrator then applies numbered migrations in order. Migrations `001` through `004`
 add destination uniqueness, packing items, group itinerary approvals, and activity-warning state.
 
-The entity-relationship model is in `backend/database/voyagoERD.mwb`, with exported diagrams in the
-milestone folders.
+The entity-relationship model is in `backend/database/voyagoERD.mwb`, exported to
+[`documentation/images/erd.png`](../documentation/images/erd.png).
 
 ---
 
@@ -264,66 +262,20 @@ network access or API keys.
 
 ## Contributing
 
-- All work is committed to `master`; see `documentation/git_guidelines.md` for the team's git
-  conventions (commit style, branching for larger features, and pull rules).
-- Follow `documentation/coding_standards.md` for code style.
+- Follow [`documentation/coding_standards.md`](../documentation/coding_standards.md) for code style.
 - Run and verify changes locally (frontend dev server + backend + DB) before pushing.
 
 ---
 
 ## Deployment
 
-> The EC2 server has been retired and the workflow is manual only. This section describes the pipeline as it ran.
-
-The application was deployed to an AWS EC2 instance behind nginx. A push to `master` touching
-`application/**` (or the workflow itself) runs `.github/workflows/deploy.yml`, which has three
-jobs:
-
-1. **`build`** — builds the backend image and pushes it to GHCR. This tag must match the `image:`
-   in `docker-compose.yml`; if they diverge, the server pulls a stale image and the deploy still
-   reports success.
-2. **`frontend`** — runs `npm ci && npm run build`, then rsyncs `dist/` to the server. Neither
-   build runs on the instance: it is memory-constrained.
-3. **`deploy`** — connects over SSH and runs `deploy/deploy.sh`, which pulls the latest code,
-   reclaims disk if space is low, pulls the new image, restarts containers, publishes the uploaded
-   frontend build, installs and validates the nginx config, then reloads.
-
-nginx serves the **built** frontend from `application/frontend/dist` and reverse-proxies `/api` to
-the backend container. Unmatched paths fall back to `index.html` so React Router owns client-side
-routes, and legacy `.html` URLs redirect to their React equivalents. A `git pull` alone no longer ships
-frontend changes — they have to be built and uploaded, so use the pipeline rather than editing
-files on the server.
-
-The deploy verifies its own work before reporting success: it requires the hashed JS bundle
-referenced by `index.html` to load, an unknown path to fall back to the SPA, and `/api/health` to
-report a reachable database. A plain `200` on `index.html` is not treated as proof, because that
-stays `200` over a white screen.
-
-To deploy manually:
-
-```bash
-gh workflow run deploy.yml -R dy1an-nt/voyago --ref master
-```
-
-See [`application/deploy/README.md`](deploy/README.md) for the server rules.
+The EC2 server has been retired. See [`deploy/README.md`](deploy/README.md) for how the pipeline worked.
 
 ---
 
 ## License
 
 MIT. See [`LICENSE`](../LICENSE).
-
----
-
-## Team Contributions
-
-| Member | Role(s) | Contributions |
-|---|---|---|
-| **Dylan Gabe Teopaco** | Team Lead, Backend | Backend architecture, API design, deployment pipeline, third party integration, bug fixes |
-| **Rosa Melton** | Database | Schema design, ERD, seed data, migrations, documentation, QA and data cleanup |
-| **Yuya Hamase** | Technical Writer, Frontend | Trip flow, itinerary generation and editing, recommendations, advisories and warnings |
-| **Patricia Ann Payumo** | Technical Writer, Backend | Frontend pages, styling consistency, informational pages, navigation |
-| **Gokul Krishna Radhakrishnan Nair** | Frontend | Responsive UI, about and team pages, loading and error states, layout fixes |
 
 ---
 
@@ -334,9 +286,7 @@ and health requirements on U.S. CDC guidance, both stored in the project databas
 retrieved from the external services listed under *API Overview*, each used under its own terms of
 service.
 
-**AI assistance.** Claude, Chatgpt, and Copilot was used as a productivity aid during development — for code
-review, debugging, and iteration. Consistent with the course policy in the course README,
-AI was not a substitute for the team's own understanding, judgment, or ownership: all committed
-work is understood and defensible by the team member who committed it.
+**AI assistance.** Claude, ChatGPT, and Copilot were used during development, including on the React
+rewrite.
 
 Built for CSC648/848 — Software Engineering, San Francisco State University.

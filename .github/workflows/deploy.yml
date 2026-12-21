@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/csc648-848-su26-project-sciber-dragons-05-backend
+  IMAGE: ghcr.io/${{ github.repository_owner }}/voyago-backend
 
 jobs:
   build:

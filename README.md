@@ -40,6 +40,15 @@ flowchart LR
     Adapters --> External["Gemini, Geoapify, Nominatim,<br/>ExchangeRate-API, Skyscanner, Tripadvisor"]
 ```
 
+The core of the data model, designed by Rosa Melton:
+
+<details>
+<summary>Entity-relationship diagram</summary>
+
+![Entity-relationship diagram of the core VoyaGo tables](documentation/images/erd.png)
+
+</details>
+
 ## Engineering decisions
 
 - **AI is optional.** Gemini's itinerary must fill every expected day and time slot with a valid cost. If it times out or returns something unusable, a local generator fills the same slots. See [`recommendation.service.js`](application/backend/src/services/recommendation.service.js).
@@ -93,6 +102,6 @@ AI coding tools (Claude, ChatGPT, and Copilot) were used during development, inc
 ## More documentation
 
 - [Developer guide](application/README.md): configuration, API routes, and database setup
-- [Milestones](milestones/): requirements, design documents, and ERDs from the course
+- [Coding standards](documentation/coding_standards.md)
 
 [MIT License](LICENSE)

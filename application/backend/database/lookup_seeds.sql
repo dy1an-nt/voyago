@@ -14,16 +14,6 @@
 SET NAMES utf8mb4;
 
 -- -----------------------------------------------------
--- ADDING USER `professor` AS PART OF DOCKER INIT
--- -----------------------------------------------------
-CREATE USER IF NOT EXISTS 'professor'@'%' IDENTIFIED BY '';
-
-GRANT SELECT ON *.* TO 'professor'@'%';
-GRANT SELECT, CREATE, ALTER ON VoyaGoDB.* TO 'professor'@'%';
-
-FLUSH PRIVILEGES;
-
--- -----------------------------------------------------
 -- Seed data for `VoyaGoDB`.`Continent`
 -- omitting Antarctica because we're not doing that sorry
 -- -----------------------------------------------------

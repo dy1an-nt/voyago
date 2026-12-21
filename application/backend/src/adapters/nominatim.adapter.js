@@ -1,7 +1,7 @@
 const AppError = require("../utils/AppError");
 
 const BASE_URL = "https://nominatim.openstreetmap.org";
-const DEFAULT_USER_AGENT = "SciberDragons/1.0 (voyago@sfsu.edu)";
+const DEFAULT_USER_AGENT = "VoyaGo/1.0 (https://github.com/dy1an-nt/voyago)";
 
 function normalizeResult(raw) {
   return {
@@ -40,8 +40,7 @@ function normalizePlaceResult(raw) {
 
 const MIN_INTERVAL_MS = 1000;
 
-// Nominatim's usage policy requires a descriptive User-Agent on every request
-// (see application/credentials/API_Keys_info.md) — requests without one get blocked.
+// Nominatim's usage policy blocks requests that lack a descriptive User-Agent.
 function createNominatimAdapter({
   fetchImpl = fetch,
   baseUrl = BASE_URL,

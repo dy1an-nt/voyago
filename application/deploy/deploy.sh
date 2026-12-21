@@ -40,7 +40,7 @@ set -euo pipefail
 
 REPO_DIR="/var/www/voyago"
 APP_DIR="$REPO_DIR/application"
-SITE_URL="http://18.221.127.14"
+SITE_URL="${SITE_URL:-http://localhost}"
 HEALTH_URL="$SITE_URL/api/health"
 # A backend image pull needs the new layers unpacked while the old image is
 # still resident - on this instance's small root volume that's come within a
