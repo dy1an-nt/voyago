@@ -15,13 +15,13 @@ function ItemCard({ item, travelers, onRemove }) {
     const cost = itemCost(item);
 
     return (
-        <div className="relative flex items-start justify-between gap-3 rounded-md border border-white/15 bg-panel-dark p-4">
+        <div className="relative flex items-start justify-between gap-3 rounded-md border border-white/15 bg-panel-dark p-4 pr-10">
             {removable && (
                 <button
                     type="button"
                     onClick={() => onRemove(item)}
                     aria-label={`Remove ${item.name}`}
-                    className="absolute right-2 top-2 text-white/50 hover:text-danger-text"
+                    className="absolute right-3 top-3 leading-none text-white/50 hover:text-danger-text"
                 >
                     &times;
                 </button>

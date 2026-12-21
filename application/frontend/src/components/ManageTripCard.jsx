@@ -2,9 +2,7 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import Badge from "./Badge.jsx";
 import { deleteDatabaseTrip } from "../api/client.js";
-import { formatDate, removeLocalTrip, tripDuration, tripStatus } from "../lib/trips.js";
-
-const BADGE_STATUS = { coming: "upcoming", "in-progress": "progress", finished: "completed" };
+import { TRIP_BADGE_STATUS, formatDate, removeLocalTrip, tripDuration, tripStatus } from "../lib/trips.js";
 
 export default function ManageTripCard({ trip, onDeleted }) {
     const [deleting, setDeleting] = useState(false);
@@ -27,7 +25,7 @@ export default function ManageTripCard({ trip, onDeleted }) {
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <h3 className="font-bold">
-                        {duration} {duration === 1 ? "day" : "days"} trip in {trip.destination}
+                        {duration}-day trip to {trip.destination}
                     </h3>
                     <p className="mt-1 text-sm text-white/78">
                         <time dateTime={trip.startDate}>{formatDate(trip.startDate)}</time>
@@ -36,7 +34,7 @@ export default function ManageTripCard({ trip, onDeleted }) {
                     </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
-                    <Badge status={BADGE_STATUS[status.key]}>{status.label}</Badge>
+                    <Badge status={TRIP_BADGE_STATUS[status.key]}>{status.label}</Badge>
                     <button
                         type="button"
                         onClick={handleDelete}

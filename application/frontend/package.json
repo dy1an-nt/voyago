@@ -1,26 +1,15 @@
 {
-  "name": "csc648-848-su26-project-sciber-dragons-05",
+  "name": "voyago-frontend",
   "version": "1.0.0",
-  "description": "Software Engineering Repository",
-  "main": "index.js",
+  "description": "React single-page app for VoyaGo",
   "scripts": {
     "dev": "docker compose -f ../docker-compose.yml -f ../docker-compose.override.yml up -d --wait && vite --open /index.html",
     "build": "vite build",
-    "preview": "vite preview",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "preview": "vite preview"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/sfsu-joseo/csc648-848-su26-project-sciber-dragons-05.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Sciber Dragons",
+  "license": "MIT",
   "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com"
-  },
-  "homepage": "https://github.com",
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.5",
     "autoprefixer": "^10.5.4",

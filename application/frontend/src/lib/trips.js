@@ -3,6 +3,9 @@ import { fetchDatabaseTrips } from "../api/client.js";
 const TRIPS_STORAGE_KEY = "voyagoTrips";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// tripStatus() keys mapped to the Badge component's variants.
+export const TRIP_BADGE_STATUS = { coming: "upcoming", "in-progress": "progress", finished: "completed" };
+
 function readLocalTrips() {
     try {
         const trips = JSON.parse(localStorage.getItem(TRIPS_STORAGE_KEY));
@@ -55,7 +58,7 @@ export function tripStatus(trip) {
     today.setHours(0, 0, 0, 0);
     const start = parseLocalDate(trip.startDate);
     const end = parseLocalDate(trip.endDate);
-    if (today < start) return { key: "coming", label: "Coming" };
+    if (today < start) return { key: "coming", label: "Upcoming" };
     if (today > end) return { key: "finished", label: "Finished" };
     return { key: "in-progress", label: "In Progress" };
 }
