@@ -1,4 +1,6 @@
-# VoyaGo
+# VoyaGo developer guide
+
+For an overview and screenshots, start with the [project README](../README.md).
 
 **Plan smarter · Travel safer · Experience more**
 
@@ -7,8 +9,6 @@ create trips, generate itineraries, estimate budgets, track expenses, view safet
 information, and receive trip related notifications. It uses a React frontend built with Vite, an
 Express REST API, and a MySQL database seeded with destination, currency, itinerary, and
 health/safety data.
-
-**Live deployment:** http://18.221.127.14/
 
 ---
 
@@ -90,10 +90,8 @@ application/
 │   │   ├── context/           # auth and wizard state
 │   │   ├── hooks/             # per-resource data fetching
 │   │   ├── api/client.js      # fetch wrappers for the backend
-│   │   ├── lib/, utils/       # shared helpers
-│   │   └── features/          # legacy per-page modules (still in use)
-│   ├── *.html, Info_html/     # legacy pages not yet migrated
-│   └── vite.config.mjs        # every .html is a build entry, auto-discovered
+│   │   └── lib/, utils/       # shared helpers
+│   └── vite.config.mjs        # single index.html entry
 ├── deploy/                    # deploy.sh, nginx config, deployment README
 ├── credentials/               # access instructions (no secrets committed)
 └── docker-compose.yml         # backend + MySQL for local and production
@@ -103,7 +101,7 @@ application/
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 22+ (the test script uses glob patterns that older versions do not expand)
 - npm
 - Docker and Docker Compose (or a local MySQL 8 instance)
 
@@ -117,6 +115,9 @@ The backend requires a `.env` in `application/backend/`, based on `.env.example`
 cd application/backend
 cp .env.example .env
 ```
+
+The example file holds working local defaults, so no edits are needed to boot the stack. External API keys
+are optional locally. Replace every password and `JWT_SECRET` anywhere else.
 
 | Variable | Purpose |
 |---|---|
@@ -165,6 +166,12 @@ curl http://localhost:3000/api/health
 
 Expected: `{"status":"ok","db":true}`
 
+Create a demo account with a planned trip (safe to re-run):
+
+```bash
+npm run seed:demo
+```
+
 ### Frontend
 
 ```bash
@@ -192,7 +199,6 @@ backend/database/lookup_seeds.sql
 backend/database/destination_seeds.sql
 backend/database/itinerary_seeds.sql
 backend/database/health_safety_seeds.sql
-backend/database/notification_seeds.sql
 ```
 
 The one-shot migrator then applies numbered migrations in order. Migrations `001` through `004`
@@ -282,7 +288,7 @@ jobs:
 
 nginx serves the **built** frontend from `application/frontend/dist` and reverse-proxies `/api` to
 the backend container. Unmatched paths fall back to `index.html` so React Router owns client-side
-routes, while legacy `.html` pages still resolve as real files. A `git pull` alone no longer ships
+routes, and legacy `.html` URLs redirect to their React equivalents. A `git pull` alone no longer ships
 frontend changes — they have to be built and uploaded, so use the pipeline rather than editing
 files on the server.
 
@@ -294,7 +300,7 @@ stays `200` over a white screen.
 To deploy manually:
 
 ```bash
-gh workflow run deploy.yml -R dy1an-nt/csc648-848-su26-project-sciber-dragons-05-backup2 --ref master
+gh workflow run deploy.yml -R dy1an-nt/Voyago-app --ref master
 ```
 
 See [`application/deploy/README.md`](deploy/README.md) for the live URL and server access.
@@ -303,7 +309,7 @@ See [`application/deploy/README.md`](deploy/README.md) for the live URL and serv
 
 ## License
 
-No license has been chosen yet.
+MIT. See [`LICENSE`](../LICENSE).
 
 ---
 
@@ -327,10 +333,8 @@ retrieved from the external services listed under *API Overview*, each used unde
 service.
 
 **AI assistance.** Claude, Chatgpt, and Copilot was used as a productivity aid during development — for code
-review, debugging, and iteration. Consistent with the course policy in the repository root README,
+review, debugging, and iteration. Consistent with the course policy in the course README,
 AI was not a substitute for the team's own understanding, judgment, or ownership: all committed
 work is understood and defensible by the team member who committed it.
 
 Built for CSC648/848 — Software Engineering, San Francisco State University.
-
-© 2026 Sciber Dragons. All rights reserved.
