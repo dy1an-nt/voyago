@@ -1,15 +1,8 @@
 name: Deploy to EC2
 
-# Automated deploy when application code lands on master.
+# Manual only: the EC2 instance this targets has been retired. While it was
+# live, every push to master that touched application/** ran this workflow.
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'application/**'
-      # A change to how deploying works should itself deploy - otherwise a fix
-      # to this file sits unapplied until some unrelated application change
-      # happens to carry it to the server.
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 # Never run two deploys at once (they race on the server and one fails);

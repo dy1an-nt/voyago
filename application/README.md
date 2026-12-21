@@ -273,7 +273,9 @@ network access or API keys.
 
 ## Deployment
 
-The application is deployed to an AWS EC2 instance behind nginx. A push to `master` touching
+> The EC2 server has been retired and the workflow is manual only. This section describes the pipeline as it ran.
+
+The application was deployed to an AWS EC2 instance behind nginx. A push to `master` touching
 `application/**` (or the workflow itself) runs `.github/workflows/deploy.yml`, which has three
 jobs:
 
@@ -300,10 +302,10 @@ stays `200` over a white screen.
 To deploy manually:
 
 ```bash
-gh workflow run deploy.yml -R dy1an-nt/Voyago-app --ref master
+gh workflow run deploy.yml -R dy1an-nt/voyago --ref master
 ```
 
-See [`application/deploy/README.md`](deploy/README.md) for the live URL and server access.
+See [`application/deploy/README.md`](deploy/README.md) for the server rules.
 
 ---
 

@@ -1,6 +1,6 @@
 # VoyaGo
 
-[![CI](https://github.com/dy1an-nt/Voyago-app/actions/workflows/ci.yml/badge.svg)](https://github.com/dy1an-nt/Voyago-app/actions/workflows/ci.yml)
+[![CI](https://github.com/dy1an-nt/voyago/actions/workflows/ci.yml/badge.svg)](https://github.com/dy1an-nt/voyago/actions/workflows/ci.yml)
 
 **A full-stack travel planner that checks whether you're ready for a trip, not just where you're going.**
 
@@ -48,13 +48,17 @@ flowchart LR
 - **Trip status updates are safe under concurrent reads.** Status follows the trip dates through a conditional `UPDATE`, so only one request records the change and sends the notification. See [`trip.service.js`](application/backend/src/services/trip.service.js).
 - **Deploys verify themselves.** The script rolls back an invalid nginx config, then checks that the JavaScript bundle loads, deep links resolve, and the API can reach its database. See [`deploy.sh`](application/deploy/deploy.sh).
 
+## Deployment
+
+VoyaGo ran on AWS EC2 behind nginx. GitHub Actions built the backend image and the frontend, then shipped both on every push to `master`. The server has since been shut down to save costs, so the workflow is now manual and there is no live demo. The [deployment guide](application/deploy/README.md) covers how it worked.
+
 ## Run it locally
 
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and Node.js 22 or later. No API keys are required: features without a key show their fallback state.
 
 ```bash
-git clone https://github.com/dy1an-nt/Voyago-app.git
-cd Voyago-app/application
+git clone https://github.com/dy1an-nt/voyago.git
+cd voyago/application
 cp backend/.env.example backend/.env
 docker compose up -d --build --wait      # MySQL, migrations, API on :3000
 
@@ -89,7 +93,6 @@ AI coding tools (Claude, ChatGPT, and Copilot) were used during development, inc
 ## More documentation
 
 - [Developer guide](application/README.md): configuration, API routes, and database setup
-- [Deployment](application/deploy/README.md): pipeline and server rules
 - [Milestones](milestones/): requirements, design documents, and ERDs from the course
 
 [MIT License](LICENSE)

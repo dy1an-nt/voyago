@@ -1,9 +1,11 @@
 # Deployment
 
+> The EC2 server has been retired and the deploy workflow is manual only. This guide describes the
+> pipeline as it ran.
+
 The site runs on an EC2 server behind **nginx**, serving the **built** frontend — a Vite bundle,
 not the source directory.
 
-- **Live URL:** http://18.221.127.14
 - **Web root on server:** `/var/www/voyago/application/frontend/dist`
 - **Entry file:** `index.html`
 - **Repo that deploys:** `dy1an-nt/csc648-848-su26-project-sciber-dragons-05-backup2`
