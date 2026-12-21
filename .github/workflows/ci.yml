@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master, 'feature/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: application/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: application/backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: application/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: application/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  # Follows the README's quick start literally, so the documented setup, the
+  # migrations, and the main write paths are proven against a real MySQL.
+  stack:
+    name: Docker Compose smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: application
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: cp backend/.env.example backend/.env
+      # The local override bind-mounts the source over /app and expects the
+      # image's node_modules, exactly as it does on a developer's machine.
+      - run: docker compose up -d --build --wait --wait-timeout 300
+      - run: curl --fail --silent --show-error http://localhost:3000/api/health
+      - run: npm run seed:demo
+        working-directory: application/backend
+      - if: failure()
+        run: docker compose logs --tail 100
