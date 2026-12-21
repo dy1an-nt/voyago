@@ -95,7 +95,7 @@ Built by five students for CSC 648 (Software Engineering) at San Francisco State
 | [**Rosa Melton**](https://github.com/murlokian) | Database schema, ERD, seed data, migrations, and QA |
 | [**Yuya Hamase**](https://github.com/YuyaHamase) | Trip flow, itinerary generation, recommendations, and advisories |
 | [**Patricia Ann Payumo**](https://github.com/tsuchiii) | Original frontend pages, styling, navigation, and technical writing |
-| [**Gokul Krishna Radhakrishnan Nair**](https://github.com/gokuleducator) | Original responsive UI, team pages, loading and error states |
+| [**Gokul Krishna Radhakrishnan Nair**](https://github.com/gokulkrishnaradhakrishnannair) | Original responsive UI, team pages, loading and error states |
 
 AI coding tools (Claude, ChatGPT, and Copilot) were used during development, including on the React rewrite.
 
