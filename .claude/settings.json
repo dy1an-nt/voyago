@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(gh workflow run *)",
+      "Bash(gh pr merge *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Bash(docker compose down -v*)",
+      "Bash(docker compose down --volumes*)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear *)",
+      "Edit(/.claude/settings*.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/scripts/check.sh)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"
+            ],
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
